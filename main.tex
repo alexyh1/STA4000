@@ -84,7 +84,7 @@ into another. In recent years, it has found widespread applications in computer 
 Topics include: Monge and Kantorovich formulation, Wasserstein distances,
 c-cyclical monotonicity, dual problems, entropic regularization, statistical
 convergence, generalized optimal transport problems (Weak
-OT, unbalanced OT, Wasserstein barycenters, etc). Computational approaches and numerical algorithms will also be introduced. Weekly discussions involve literature reviews on recent papers and presenting proofs from the textbook(s). Final report and presentation will be done on the paper ``Breakdown properties of optimal transport maps: general transportation costs" by Alberto González-Sanz and Marco Avella Medina including proposed extensions. While these notes closely follow the main text of ``Optimal Transport for Machine Learners" by Gabriel Peyré, I will try to make it instructional by including my own examples / explanations, data exercises and independent results. Code implementations for all figures are available at \url{https://github.com/alexyh1/STA4000}.
+OT, unbalanced OT, Wasserstein barycenters, etc). Computational approaches and numerical algorithms will also be introduced. Weekly discussions involve literature reviews on recent papers and presenting proofs from the textbook(s). Final report and presentation will be done on the paper ``Breakdown properties of optimal transport maps: general transportation costs" by Alberto González-Sanz and Marco Avella Medina including proposed extensions. The focus of this report is on the detailed study of the underlying theoretical arguments rather than the applications of optimal transport methods. While these notes follow the main text of ``Optimal Transport for Machine Learners" by Gabriel Peyré, I will try to make it instructional by generalizing the textbook, data exercises and independent results. Code implementations for all figures are available at \url{https://github.com/alexyh1/STA4000}.
 \newline
 \newline
 Pre/Co-Requisites: MAT1000 Real Analysis I, STA2111 Probability Theory I.
@@ -105,71 +105,194 @@ Supplemental Texts: Statistical Optimal Transport by Chewi et al, Topics in Opti
 \begin{spacing}{1}
 % ===================BODY TEXT GOES HERE======================
 
-\section{Monge Formulation}
+\section{Measure Theory}
 
-We will first proceed with some prerequisite knowledge for formulating the Optimal Transport problem.
+We will first start with some basic prerequisites in measure-theoretic probability before exploring the optimal transport problem. For this chapter only, the proofs of major theorems will be deferred to the appendix for brevity. 
 
-\subsection{Measures}
-\begin{definition}[Probability Simplex]
-    The probability simplex of length $n$ is defined by $\Sigma_n = \{a \in \mathbb{R}^n_{\geq 0}: \sum_{i = 1}^n a_i = 1\}$.
+\bigskip
+Recall that the underlying motivation for measure theory is to define a consistent notion of size of subsets in an underlying space, which will be important in formulating mass transportation in the OT problem. Consider the classical example of defining a length function on \(\mathbb R\) on its entire power set. Ideally, such an extension should satisfy the following properties:
+
+\begin{enumerate}
+    \item (Normalization) $\lambda([a,b])=b-a$ for $a \leq b$.
+    \item (Translation invariance) $\lambda(A+x)=\lambda(A)$ $\forall A \subset \mathbb{R}, x \in \mathbb{R}$.
+    \item (Countable additivity) For any pairwise disjoint sequence of sets $\{A_n\}$,
     \newline
+   $\lambda(\bigcup_{n = 1}^\infty A_n) = \sum_{n = 1}^\infty \lambda(A_n).$
+\end{enumerate}
+
+However, the existence of non-Lebesgue-measurable sets via the Vitali construction implies that these properties cannot simultaneously hold on the entire power set \(\mathcal P(\mathbb R)\). It is therefore necessary to restrict our attention to a family of measurable subsets that preserves the fundamental operations of set theory. This motivates the introduction of \(\sigma\)-algebras.
+
+\begin{definition}[$\sigma$-Algebras]
+    A $\sigma$-algebra $\mathcal M \subset \mathcal P(X)$ satisfies the following conditions;
+    \begin{enumerate}
+        \item $\emptyset, X \in \mathcal M$.
+        \item (Closed under complements) $\forall A \in \mathcal M, A^c \in \mathcal M$.
+        \item (Closed under countable unions) If $A_n \in \mathcal M \ \forall n \in \mathbb{N}$ then $\bigcup_{n = 1}^\infty A_n \in \mathcal M$.
+    \end{enumerate}
+\end{definition}
+
+Then a set $M \subset X$ is called measurable if $M \in \mathcal M$.
+
+\bigskip
+$\sigma$-algebras are also closed under countable intersections by using closure under complements and De-Morgan's Law. 
+
+\bigskip
+We define a special case of the $\sigma$-algebra for topological spaces $(X, \mathcal T)$, namely Borel $\sigma$-algebras denoted $\sigma(\mathcal T) = \bigcap_\mathcal A \{\mathcal A \text{ is a } \sigma\text{-algebra; } \mathcal A \supset \mathcal M\}$ as the intersection of $\sigma$-algebras is another $\sigma$-algebra. Beyond this, we define the product $\sigma$-algebra between two measure spaces $X, Y$ as $\mathcal M \otimes \mathcal N = \sigma(\{M \times N: M \in \mathcal M, N \in \mathcal N\})$, which can be extended to finite products by induction. 
+
+\bigskip
+
+Having established a consistent underlying family of measurable sets, we can move on to a well-behaved definiton of sizes of subsets of $X$ via measures.
+
+\begin{definition}[Measures]
+    Let $(X, \mathcal M)$ be a measurable space. A function $\mu : \mathcal M \rightarrow [0, \infty]$ is a measure on $(X, \mathcal M)$ if
+    \begin{enumerate}
+        \item $\mu(\emptyset) = 0,$
+        \item (Countable additivity) For any pairwise disjoint sequence of sets $\{A_n\}$, $\mu(\bigcup_{n = 1}^\infty A_n) = \sum_{n = 1}^\infty \mu(A_n).$
+    \end{enumerate}
+\end{definition}
+
+It is not hard to show the following properties that $\mu$ is monotone (i.e. $\mu(A) \leq \mu(B) \ \forall A \subset B$), subadditive ($\mu(\bigcup_{n = 1}^\infty A_n) \leq \sum_{n = 1}^\infty \mu(A_n)$ for every family $\{A_n\}_{n = 1}^\infty \subset \mathcal M$), and continuous from below ($\mu(A_n) \uparrow \mu(A)$ for $A_n \uparrow A$), and analogously continuity from above requires the additional condition that $\mu(X)<\infty$.
+
+\bigskip
+
+We call $\mu$ a probabilty measure when $\mu(X) = 1$. This is particularly intuitive in the context of probability theory as the null and full events are guaranteed w.p. 0 and 1 respectively, and probabilities being well-defined for negations (complements), conjunction (union) and disjunction (intersection) of measurable events. 
+
+\bigskip
+
+While in general we allow the possibility of sets with infinite measure, we discriminate between different notions as many key results only hold for a subfamily of these sets. For one, $\mu$ is $\sigma$-finite if $X = \bigcup_{n = 1}^\infty E_n$ and $\mu(E_n) < \infty \ \forall n$ i.e. one can decompose a set of infinite measure into countably many pieces of finite measure. We say that $\mu$ is semifinite if whenever $\mu(E) < \infty$ there exists a subset $F \subset E$ such that $0 < \mu(F) < \infty$.
+
+\bigskip
+
+Below are definitions specific to Peyré when working in probabilistic contexts.
+
+\begin{definition}[Probability Simplex]
+    The probability simplex of length $n$ is defined by 
+    \[
+    \Sigma_n = \{a \in \mathbb{R}^n_{\geq 0}: \sum_{i = 1}^n a_i = 1\}.
+    \]
     Elements of the $\Sigma_n$ are commonly called probability vectors.
 \end{definition}
 
 \begin{definition}[Discrete Measure]
-A discrete measure with weights $a$ $x_1, ..., x_n \in X$ is defined by $\mu = \sum_{i = 1}^n a_i \delta_{x_i}$ where $\delta_{x_i}$ is the Dirac measure located at $x_i \in \mathbb{R}$.
+A discrete measure with weights $a \in \mathbb{R}_{\geq 0}^n$, $x_1, ..., x_n \in X$ is defined by $\mu = \sum_{i = 1}^n a_i \delta_{x_i}$ where $\delta_{x_i}$ is the Dirac measure located at $x_i \in X$.
 \newline
-$\mu$ is a probability measure if $a \in \Sigma_n$ ($\mu: X \rightarrow [0, \infty]$ such that $\mu(X) = 1$, monotonicity, sub-additivity and $\sigma$-additivity hold).
+$\mu$ is a discrete probability measure if $a \in \Sigma_n$.
 \end{definition}
 
-We require sufficient regularity conditions for many of the results in the book; unless otherwise mentioned, we will be working with positive Borel measures $\mu \in \mathcal{M}(X)$ on a topological metric space $(X, d)$ where $\mu$ is defined on all Borel sets (Complements, unions, or intersections of open sets in $X$). In general, we will be working on positive probability measures denoted $\mu \in \mathcal{M}(X)$. We usually also assume that the metric space $(X, d)$ is Polish such that it is complete (Every Cauchy sequence converges) and there exists a countable dense set in $X$ (Ex. The general topology on $\mathbb{R}$ is Polish, whereas the topology induced by the discrete metric is not).
+We require sufficient regularity conditions for many of the results in the book; unless otherwise mentioned, we will be working with positive Borel measures $\mu \in \mathcal{M}(X)$ on a topological metric space $(X, d)$ where $\mu$ is defined on all Borel sets (Complements, unions, or intersections of open sets in $X$). In general, we will be working on positive probability measures denoted $\mu \in \mathcal{M}(X)$. We usually also assume that the metric space $(X, d)$ is Polish such that it is complete (Every Cauchy sequence converges) and separable (There exists a countable dense set in $X$).
 
 \begin{definition}[Support of Measure]
-    The support of a Borel measure $\mu$ on a metric space ($X$, d) is given by $\text{supp}(\mu) = \{x \in X: \mu(B_{\varepsilon}(x)) > 0 \ \forall \varepsilon > 0\}$.
+    The support of a Borel measure $\mu$ on a metric space $(X, d)$ is given by 
+    \[
+    \text{supp}(\mu) = \{x \in X: \mu(B_{\varepsilon}(x)) > 0 \ \forall \varepsilon > 0\}.
+    \]
 \end{definition}
 
 \begin{definition}[Radon Measure]
-A Radon measure $\mu$ on a metric space $X$ is a Borel measure such that $\mu(K) < \infty$ for all compact sets $K \subset X$, $\mu(E) = \inf\{\mu(U): U \supset E, U \text{ is open}\}$ for Borel sets $E$ and $\mu(A) = \sup\{\mu(B): B \subset A, B \text{ is compact}\}$.
+A Radon measure $\mu$ on a metric space $X$ is a Borel measure such that $\mu(K) < \infty$ for all compact sets $K \subset X$,
+    \[
+    \mu(E) = \inf\{\mu(U): U \supset E, U \text{ is open}\} = \sup\{\mu(V): V \subset E, V \text{ is compact}\}.
+    \]
 \end{definition}
 
-We can restrict our attention to Radon measures as every Polish space is a Radon space, such that Borel probability measures in a Polish space (Which we consider) are indeed Radon measures by definition.
+We can restrict our attention to Radon measures as every Borel probability measure in a Polish space is Radon by Ulam's tightness theorem. As an aside, general finite Borel measures are outer regular by open sets and inner regular by closed sets, but separability of the space is sufficient for Ulam so the completeness assumption is superfluous. We repeat the regularity conditions below for convenience.
+
+\begin{theorem}[Regularity of Finite Borel Measures]
+    Let $(X, \mathcal M, \mu)$ be a finite Borel measure space. Then for any measurable $A$,
+    \[
+    \mu(E) = \inf\{\mu(U): U \supset E, U \text{ is open}\} = \sup\{\mu(V): V \subset E, V \text{is closed}\}.
+    \]
+    If $X$ is separable, then $\mu$ is inner regular by compact sets and is a finite Radon measure (Ulam's Tightness Theorem).
+\end{theorem}
+
+Having defined abstract measure spaces, we can generalize the Riemann integral into the Lebesgue integral as the latter is poorly behaved under the interchanging of limits and integration.
+
+\begin{definition}[Lebesgue Integral]
+    Let $f: (X, \mathcal M, \mu) \rightarrow (\mathbb{R}, \mathcal M^*, \lambda)$ where $\mathcal M^* = \{E \subset \mathbb{R}: \lambda(A) = \lambda(A \cap E) + \lambda(A \cap E^c) \ \forall A \subset \mathbb{R}\}$. If $f$ is measurable (i.e. $f^{-1}(V) \in \mathcal M \ \forall V \in \mathcal M^*$, then the Lebesgue Integral of $f$ wrt $\mu$ is defined by
+    \[
+    \displaystyle \int_X f \ d\mu = \sup \{\int_X h \ d\mu; h \text{ is simple, }h \leq f \}.
+    \]
+    $h$ is a simple function in $X$ if $h = \sum_{i = 1}^n a_i \mathbf{1}_{E_i}$ where $a_i \in \mathbb{R}$ and $E_i$ is measurable $\forall i$, then the Lebesgue integral of $h$ is given by
+    \[
+    \displaystyle \int_X h \ d\mu = \sum_{i = 1}^n a_i \mu(E_i).
+    \]
+\end{definition}
+
+The Lebesgue integral enjoys some additional properties as certain functions not Riemann such as $\mathbf{1}_{\mathbb{Q} \cap [0, 1]}$ are Lebesgue well-defined, as well as sufficient conditions for interchanging limits and integrals and other inequalities (e.g. Monotone Convergence Theorem, Dominated Convergence Theorem, Fatou's Lemma). For discrete measures below the Lebesgue integral has a closed functional form.
 
 \begin{proposition}[Discretization of Lebesgue Integral]
-    Suppose $f$ is a measurable function ($\{x: f(x) < t\}$ are Borel sets wrt $\mu$), then 
+    Suppose $f$ is a measurable function; then if $\mu$ is a discrete measure as in Def 1.4, 
     \[
     \langle f, \mu \rangle = \displaystyle \int_X f(x)d\mu(x) = \sum_{i = 1}^n a_i f(x_i).
     \]
 \end{proposition}
 
-The discretization follows from Riesz-Markov-Kakutani's Theorem such that integration on a finite compact space and measure admits a continuous linear functional on the Banach space of continuous functions and vice-versa.
+\begin{proof}
+The discretization follows by definition of the Lebesgue integral where $
+s=\sum_{i=1}^n f(x_i)\mathbf 1_{\{x_i\}}$ is a simple function such that $s \leq f$ and $s = f$ $\mu$-a.e. so the supremum is attained.
+\end{proof}
 
-\begin{definition}[Relative Density]
-    If $\mu$ is absolutely continuous to a reference measure $\lambda$ denoted $\mu << \lambda$ ($\lambda(A) = 0 \Rightarrow \mu(A) = 0$) then the relative density is its Radon-Nikodym derivative $\rho_\mu = \frac{d\mu}{d\lambda}$, and for all continuous functions $h$ on $X$, 
+One of the most useful applications specific to Lebesgue integrals is in the context of probability theory between two probability measures as we can admit an almost-everywhere defined probability density function under certain regularity conditions.
+
+\begin{theorem}[Radon-Nikodym Theorem]
+    Let $\mu, \nu$ be $\sigma$-finite measures on $(X, \mathcal M)$ with $\nu << \mu$ i.e. $\nu(E) = 0$ whenever $\mu(E) = 0$, then there exists a measurable unique $\mu$-a.e. function $f: X \rightarrow [0, \infty)$ such that
+    \[
+    \nu(E) = \displaystyle \int_E f \ d\mu \text{ for all measurable } E \in \mathcal M.
+    \]
+    The function $f$ is called the Radon-Nikodym derivative denoted as $f = \frac{d\nu}{d\mu}$.
+\end{theorem}
+
+Below is a convenient form of the chain rule when computing Lebesgue integrals and densities directly.
+
+\begin{proposition}[Relative Density]
+    If $\mu$ is absolutely continuous to a reference measure $\lambda$ denoted $\mu << \lambda$ and both measures are $\sigma$-finite, then the relative density is its Radon-Nikodym derivative $\rho_\mu = \frac{d\mu}{d\lambda}$, and for all $h \in L^+ \cup L^1$, 
     \[
     \displaystyle \int_X h(x)d\mu(x) = \displaystyle \int_X h(x) \rho_\mu(x) d\lambda(x).
     \]
+\end{proposition}
+
+\begin{proof}
+    The statement is true for indicator functions $h = \mathbf 1_{A}$ where $A$ is measurable and also true for simple functions by linearity; simple functions are dense in the space of non-negative measurable functions so it is true for $h \in L^+$ by the Monotone Convergence Theorem via simple approximations, and finally this can be extended to $h \in L^+$ by decomposing $h = h^+ - h^-$ into its positive and negative parts.
+\end{proof}
+
+While in the optimal transport problem we commonly work with positive measures, the subtraction of two such measures $\mu - \nu$ can admit negative values. We cover a brief exposition of signed measures and extend several previously mentioned results. 
+
+\begin{definition}[Signed Measures]
+    Let $(X, \mathcal M)$ be a measure space, then $\nu: \mathcal M \rightarrow [-\infty, \infty]$ is a signed measure on $(X, \mathcal M)$ if
+    \begin{enumerate}
+        \item $\nu(\emptyset) = 0$,
+        \item $\nu$ does not take both $-\infty$ and $\infty$,
+        \item (Countable additivity) For any pairwise disjoint sequence of sets $\{A_n\}$,
+        \newline
+        $\nu(\bigcup_{n = 1}^\infty A_n) = \sum_{n = 1}^\infty \nu(A_n).$
+    \end{enumerate}
 \end{definition}
+
+Unlike positive measures, signed measures need not be monotone but it is not hard to show that any subset $F \subset E$ with $\lvert \nu(E) \rvert < \infty$ must also satisfy $\lvert \nu(F) \rvert < \infty$. Since $\nu$ can allow positive and negative masses to cancel out, we define the following norm. Moreover, one can decompose $\nu$ into positive and negative parts via the Hahn and Jordan Decompositions.
 
 \begin{definition}[Total Variation]
-    The total variation of a finite signed Radon measure $\mu$ on a compact space $X$ is given by $\lvert \mu \rvert_{TV} = \sup_{f \in \mathcal{C}(X)}\{\langle f, \mu \rangle: \lvert f \rvert _\infty \leq 1\}$
+    The total variation of a finite signed Radon measure $\nu$ on a compact space $X$ is given by 
+    \[
+    \lvert \nu \rvert_{TV} = \sup_{f \in \mathcal{C}(X)}\{\langle f, \nu \rangle: \lvert f \rvert _\infty \leq 1\}
+    \]
+    where $\lvert f \rvert_\infty = \inf\{M \geq 0; \lvert f \rvert \leq M \ a.e. \}$ denotes the essential supremum of $f$.
 \end{definition}
-
-It follows trivially that total variation of probability measures are always equal to 1.
 
 \begin{definition}[Absolute Value of Measures]
-    The measure-theoretic equivalent definition of total variation is given by its absolute value denoted as $\lvert \mu \rvert (A) = \sup_{A = \cup_i B_i} \sum_i \lvert \mu(B_i) \rvert$ ie finite or countable measurable partitions of $A$.
+    The measure-theoretic equivalent definition of total variation is given by its absolute value denoted as $\lvert \nu \rvert (A) = \sup_{A = \cup_i B_i} \sum_i \lvert \nu(B_i) \rvert$ i.e. finite or countable measurable partitions of $A$. Alternatively one can use the Jordan Decomposition for signed measures separated into positive and negative parts $\lvert \nu \rvert = \nu^+ + \nu^-$ which is a Corollary of the Hahn Decomposition Theorem, stated below for completeness.
 \end{definition}
 
-\begin{example}
-    Let $\mu$ be a measure that is absolutely continuous to the Lebesgue measure such that $d\mu = (3x -2) \mathds{1}_{[-1, 1]}dx$. Then the total variation of $\mu$ via 1.7 and 1.8 is given by 
+\begin{theorem}[Hahn Decomposition Theorem]
+    Let $(X, \mathcal M, \nu)$ be a signed measure space, then there exists a $\nu$-a.e. unique decomposition $X = P \sqcup N$ where $\nu(E) \geq 0$ for all $E \subset P$ and $\nu(F) \leq 0$ for all $F \subset N$.
+\end{theorem}
+
+\begin{theorem}[Jordan Decomposition Theorem]
+    Let $(X, \mathcal M, \nu)$ be a signed measure space, then there exists a pair of mutually singular measures $\nu^+ \perp \nu^-$ (i.e. there exists measurable $S$ such that $\nu^+(S) = \nu^-(S^c) = 0$) such that
     \[
-    \lvert \mu([-1, 1]) \rvert = \lvert \mu([-1, \frac{2}{3}])| + \lvert \mu((\frac{2}{3}, 1]) \rvert,
+    \nu = \nu^+ - \nu^-; \ \nu^+(E) = \nu(E \cap P), \nu^-(F) = - \nu(E \cap N).
     \]
-    Then the Lebesgue integrals can be easily computed via 1.6 as
-    \[
-    \lvert \mu \rvert ([-1, 1]) =  \bigg \lvert \displaystyle \int_{-1}^{\frac{2}{3}} (3x-2)dx \bigg \rvert + \displaystyle \int_{\frac{2}{3}}^1 (3x-2)dx = \frac{25}{6}+\frac{1}{6} = \frac{13}{3}. \hfill \tag*{\(\square\)}
-    \]
-\end{example}
+    Where $P$ and $N$ are the positive and negative parts from the Hahn decomposition respectively.
+\end{theorem}
 
 Notice that we can verify that the definitions of total variation are indeed equivalent via the following proposition.
 
@@ -180,20 +303,26 @@ Notice that we can verify that the definitions of total variation are indeed equ
 \begin{proof}
     To show the forward inequality, it follows that
     \[
-    \bigg \lvert \displaystyle \int f d\mu \bigg \rvert \leq \displaystyle \int \lvert f \rvert \ d \lvert \mu \rvert \leq \lvert f \rvert_\infty \lvert \mu \rvert (X).
+    \bigg \lvert \displaystyle \int f \ d\mu \bigg \rvert \leq \displaystyle \int \lvert f \rvert \ d \lvert \mu \rvert \leq \lvert f \rvert_\infty \lvert \mu \rvert (X).
     \]
-    For the reverse inequality, let $\mu = \mu^+ - \mu^-$ via Jordan decomposition such that $\lvert \mu \rvert = \mu^+ + \mu^-$, then $s = \frac{d\mu}{d\lvert \mu \rvert}$ = -1 or 1 excluding null sets, such that $d \mu = s \ d \lvert \mu \rvert$. By regularity of Radon measures on compact spaces we can find a sequence of continuous functions $f_k \in L^1 (\lvert \mu \rvert)$ (i.e. $\displaystyle \int \lvert f_k \rvert \ d\mu < \infty$) that approximates $s$ with $\lvert f_k \rvert_\infty \leq 1$, therefore
+    For the reverse inequality, let $\mu = \mu^+ - \mu^-$ via Jordan decomposition such that $\lvert \mu \rvert = \mu^+ + \mu^-$, then $s = \frac{d\mu}{d\lvert \mu \rvert}$ = -1 or 1 a.e., such that $d \mu = s \ d \lvert \mu \rvert$. By regularity of Radon measures on compact spaces we can find a sequence of continuous functions $f_k \in L^1 (\lvert \mu \rvert)$ (i.e. $\displaystyle \int \lvert f_k \rvert \ d\mu < \infty$) that approximates $s$ with $\lvert f_k \rvert_\infty \leq 1$, therefore
     \[
     \displaystyle \int f_k d\mu \rightarrow \displaystyle \int s d\mu = \lvert \mu \rvert (X) . \qedhere
     \]   
 \end{proof}
 
+For continuous measures $d\mu = \rho_\mu d\lambda$ and $d\nu = \rho_\nu d\lambda$ we obtain $\lvert \mu - \nu \rvert_{TV} = \displaystyle \int_X \lvert \rho_\mu(x) - \rho_\nu(x) \rvert d\lambda(x)$, whereas the discrete formula is given by $\lvert \mu - \nu \rvert_{TV} = \sum_{k} \lvert a_k - b_k \rvert$ when $\mu = \sum_k a_k \delta_{z_k}$ and $\nu = \sum_k b_k \delta_{z_k}$ (Unionize supports and set missing coefficients to 0).
+\newline
+For probability measures, integration cleanly simplifies to $\displaystyle \int_X f(x) d\mu(x) = \mathbb{E}(f(X))$.
+
 \begin{remark}
-    For continuous measures $d\mu = \rho_\mu d\lambda$ and $d\nu = \rho_\nu d\lambda$ we obtain $\lvert \mu - \nu \rvert_{TV} = \displaystyle \int_X \lvert \rho_\mu(x) - \rho_\nu(x) \rvert d\lambda(x)$, whereas the discrete formula is given by $\lvert \mu - \nu \rvert_{TV} = \sum_{k} \lvert a_k - b_k \rvert$ when $\mu = \sum_k a_k \delta_{z_k}$ and $\nu = \sum_k b_k \delta_{z_k}$ (Unionize supports and set missing coefficients to 0).
-    \newline
-    For probability measures, integration cleanly simplifies to $\displaystyle \int_X f(x) d\mu(x) = \mathbb{E}(f(X))$.
+    The Radon-Nikodym Theorem and the chain rule / relative density proposition can be extended to when $\nu$ is a finite signed measure which is left as a corollary via the Hahn and Jordan Decomposition Theorems. 
 \end{remark}
 
+We have established the measure-theoretic foundations and will introduce further results throughout the subsequent optimal transport material. 
+
+\newpage
+\section{Monge Formulation}
 
 \subsection{Push-Forwards}
 \begin{definition}[Push-Forward]
@@ -268,8 +397,12 @@ Notice that Monge's problem does not guarantee the existence of such a map; cons
 \end{proposition}
 
 \begin{proof}
-    It suffices to construct a map from $[0, 1]$ to $\nu$; choose a Borel isomorphism $i$ from the support of $\nu$ onto a Borel subset of $[0, 1]$, let $\beta = i_\#\nu$, and consider the inverse of the cdf of $\beta$, then this map sends Lebesgue measure on $[0, 1]$ to $\beta$ and is defined a.s. on $i(\text{supp}(\nu))$ and composing it with $i^{-1}$ and the source isomorphism completes the proof. \qedhere
+    It suffices to construct a map from $[0, 1]$ to $\nu$; choose a Borel isomorphism $i$ from the support of $\nu$ onto a Borel subset of $[0, 1]$, let $\beta = i_\#\nu$, and consider the quantile function of $\beta$, then this map sends Lebesgue measure on $[0, 1]$ by the Integral probability transform to $\beta$ and is defined a.e. on $i(\text{supp}(\nu))$ and composing it with $i^{-1}$ and the source isomorphism completes the proof. \qedhere
 \end{proof}
+
+\begin{remark}
+    Prop 2.5 only establishes feasibility of a transport map and does not guarantee existence of a Monge optimal solution.
+\end{remark}
 
 \begin{definition}[Monge Distance]
     Suppose $X = Y$ and $c(x, y) = d(x, y)^p$ for some $p > 0$ and metric $d$, then the Monge Distance is defined as 
@@ -308,7 +441,7 @@ Notice that Monge's problem does not guarantee the existence of such a map; cons
     Since $\varepsilon$ is arbitrary, this completes the proof. 
 \end{proof}
 
-In many cases Monge's distance is not well-defined, as well as $\tilde{\mathcal{W}_p}$ fails to be a metric; consider the case where $\mu \sim N(0, 1)$ and $\nu = \delta_1$, then $T = 1$ such that all the mass of $\mu$ is pushed to 1 with finite cost, but $\nu$ to $\mu$ is infeasible such that $\tilde{\mathcal{W}}_p(\nu, \mu) = \infty$. Neverless, we introduce several regularity conditions for existence and uniqueness of Monge's problem.
+In many cases Monge's distance is not well-defined; furthermore, $\tilde{\mathcal{W}_p}$ fails to be a metric. Consider the case where $\mu \sim N(0, 1)$ and $\nu = \delta_1$, then $T = 1$ such that all the mass of $\mu$ is pushed to 1 with finite cost, but $\nu$ to $\mu$ is infeasible such that $\tilde{\mathcal{W}}_p(\nu, \mu) = \infty$. Nevertheless, we introduce several regularity conditions for existence and uniqueness of Monge's problem.
 
 \subsection{Regularity Conditions for Monge's Problem}
 
@@ -318,10 +451,10 @@ In many cases Monge's distance is not well-defined, as well as $\tilde{\mathcal{
 \end{theorem}
 
 \begin{proof}
-    See Villani \cite{villani} Theorem 2.12 which proves the stronger statement for the Kantorovich case; Monge follows immediately.
+    See Section`\ref{sec:cyclical-monotonicity} after establishing $c$-cyclical monotonicity.
 \end{proof}
 
-It easily follows that $\psi$ is unique $\mu$-almost everywhere up to an additive constant. 
+It easily follows that $\psi$ is unique $\mu$-a.e. up to an additive constant. 
 
 \begin{example}
     Let $\mu \sim N(0, 1)$ and $\nu \sim \text{Unif}[0, 1]$, then $T(x) = \Phi(x)$ and $T_\# \mu = \nu$ with Monge distance
@@ -337,7 +470,11 @@ Let $\Omega \in \mathbb{R}^d$ be endowed with the normalized Lebesgue measure $\
 \end{theorem}
 
 \begin{proof}
-    See Santambrogio \cite{santambrogio} Theorem 1.53.
+    By Brenier's Theorem there exists a unique convex-gradient $T = \nabla \psi$ such that $T_\# \lambda = \nu$. Since $\nu$ is absolutely continuous then the reverse Brenier map $S$ from $\lambda$ to $\nu$ also exists and the two maps are inverses of each other almost everywhere, so $T \circ S = \text{Id}$ $\nu$-a.e. and $S \circ T = \text{Id}$ $\lambda$-a.e. Now let $s = S \circ u$, then we have
+    \[
+    s_\# \lambda = S_\#(u_\#\lambda) = S_\#\nu = \lambda, \ T \circ s = T \circ S \circ u = u \ \lambda\text{-a.e.}
+    \]
+    Therefore $s$ is measure preserving and is unique a.e. since $T$ is unique a.e.
 \end{proof}
 
 \begin{remark}
@@ -446,13 +583,18 @@ To solve 1.22 numerically it is possible to linearize the problem to a weighted 
     By using $\mathcal{C}_\mu^{-1}(z) \leq x$ iff $z \leq \mathcal{C}_\mu(x)$. If $\mu$ is atomless, the last claim follows from the Integral Probability Transform.
 \end{proof}
 
-\begin{remark}
-    If $\mu$ is atomless then $T = \mathcal{C}_\nu^{-1} \circ \mathcal{C}_\mu$ is the Monge Optimal Transport map in 1D via Brenier's theorem when $c(x, y) = \lvert x - y \rvert^2$. An analogous closed-form solution for the 1D Kantorovich case will be discussed in Section 2. In fact, optimal transport maps compose for probability measures $\mu, \gamma, \nu$ such that $T_{\mu \rightarrow \gamma} = \mathcal{C}_\gamma^{-1} \circ \mathcal{C}_\mu, \ T_{\gamma \rightarrow \nu} = \mathcal{C}_\nu^{-1} \circ \mathcal{C}_\gamma$ then $T_{\mu \rightarrow \nu} = T_{\gamma \rightarrow \nu} \circ T_{\mu \rightarrow \gamma}$ satisfies the push-foward condition and is well-defined almost everywhere; this is a unique example of the gluing lemma.
+\begin{proposition}[1D Monge Map Solution]
+    If $\mu$ is atomless then $T = \mathcal{C}_\nu^{-1} \circ \mathcal{C}_\mu$ is the Monge Optimal Transport map in 1D via Brenier's theorem when $c(x, y) = \lvert x - y \rvert^2$, or more generally for any convex $c(x, y) = h(x-y)$.
+\end{proposition}
+
+\begin{proof}
+    Deferred to the proof of Prop 3.8 which proves the more general condition for Kantorovich 1D solutions.
+\end{proof}
+
+     This transport map particularly exploits both the 1D geometry and convexity of the cost function such that the rearrangement is optimal. An analogous closed-form solution for the 1D Kantorovich case will be discussed in Section 2. In fact, optimal transport maps compose for probability measures $\mu, \gamma, \nu$ such that $T_{\mu \rightarrow \gamma} = \mathcal{C}_\gamma^{-1} \circ \mathcal{C}_\mu, \ T_{\gamma \rightarrow \nu} = \mathcal{C}_\nu^{-1} \circ \mathcal{C}_\gamma$ then $T_{\mu \rightarrow \nu} = T_{\gamma \rightarrow \nu} \circ T_{\mu \rightarrow \gamma}$ satisfies the push-foward condition and is well-defined almost everywhere; this is a unique example of the gluing lemma.
 \end{remark}
 
 The Monge 1D closed-form solution $T$ for continuous measures does not hold for discrete measures / when atoms exist and is generalized in the Kantorovich setting to couplings instead of maps.
-
-\newpage
 
 \begin{proposition}[1D Monge Distance]
     For $\mu, \nu \in \mathcal{M}_1^+(\mathbb{R})$ with finite $p$-th moments, then for $p \geq 1$ we have
@@ -462,7 +604,7 @@ The Monge 1D closed-form solution $T$ for continuous measures does not hold for 
 \end{proposition}
 
 \begin{proof}
-    Deferred until Section 2.
+    Deferred until Section 3 after motivating Wasserstein distances.
 \end{proof}
 
 An alternative algorithm to build multivariate transport maps is via the Knothe-Rosenblatt triangular rearrangement, which in general does not return the candidate map but instead transports particles along each axis sequentially. 
@@ -519,12 +661,12 @@ Below is a simple numerical example for 2D anisotropic Gaussian distributions
 \end{proposition}
 
 \begin{proof}
-    See Galichon 2009 \cite{galichon}.
+    See Galichon 2009 \cite{galichon} for a full rigorous treatment.
 \end{proof}
 
 \subsection{Gaussian Measures and the Bures Metric}
 
-Gaussians are arguably the most important family of distributions; optimal transport gives us geometric properties of its parameters.
+Gaussians are arguably the most important family of distributions; optimal transport gives us geometric properties of its parameters. In particular, the linear structure of the Monge optimal map makes the problem much more tractable.
 
 \begin{proposition}[Transport of 1D Gaussians]
     Let $\mu \sim N(m_\mu, \sigma_\mu^2)$ and $\nu \sim N(m_\nu, \sigma_\nu^2)$ be two non-degenerate Gaussian distributions on $\mathbb{R}$, then
@@ -533,7 +675,7 @@ Gaussians are arguably the most important family of distributions; optimal trans
     \]
     is the optimal transport map and satisfies the push-forward constraint, and under Brenier's Theorem, $T = \nabla \psi$ where $\psi(x) = \frac{\sigma_\nu}{2\sigma_\mu} (x - m_\mu)^2 + m_\nu x$ and the Monge distance follows as 
     \[
-    \mathcal{W}_2(\mu, \nu)^2 = \displaystyle \int_\mathbb{R} (\frac{\sigma_\nu}{\sigma_\mu}(x - m_\mu) + m_\nu - x)^2 d\mu(x) = (m_\mu - m_\nu)^2 + (\sigma_\mu - \sigma_\nu)^2.
+    \tilde{\mathcal{W}}_2(\mu, \nu)^2 = \displaystyle \int_\mathbb{R} (\frac{\sigma_\nu}{\sigma_\mu}(x - m_\mu) + m_\nu - x)^2 d\mu(x) = (m_\mu - m_\nu)^2 + (\sigma_\mu - \sigma_\nu)^2.
     \]
     It cleanly follows that the squared Monge-2 distance is the Euclidean metric across $(\mu, \sigma) \in \mathbb{R} \times \mathbb{R}_{>0}$ space.
 \end{proposition}
@@ -591,17 +733,20 @@ Under symmetry of Brenier's Theorem we have $A\Sigma_\mu A = \Sigma_\nu$. We pro
     \[
     \mathcal{B}^2(\Sigma, \Lambda) = \min_{Q^T Q = I} \lvert \Sigma^{\frac{1}{2}} - \Lambda^{\frac{1}{2}}Q \rvert_F^2 = \text{tr}(\Sigma) + \text{tr}(\Lambda) - 2\text{tr}((\Sigma^{\frac{1}{2}}\Lambda \Sigma^{\frac{1}{2}})^\frac{1}{2}).
     \]
-    Symmetry, positivity and separation follow immediately.
+    Non-negativity is immediate and symmetry follows from orthogonal invariance of the Frobenius norm. If $\mathcal{B}^2(\Sigma, \Lambda) = 0$ then $\Sigma^\frac{1}{2} = \Lambda^\frac{1}{2}Q$ for some orthogonal $Q$ so $\Sigma = \Sigma^\frac{1}{2} (\Sigma^\frac{1}{2})^T = \Lambda^\frac{1}{2}Q Q^T (\Lambda^\frac{1}{2})^T = \Lambda^\frac{1}{2} (\Lambda^\frac{1}{2})^T = \Lambda$. Conversely if $\Sigma = \Lambda$ letting $Q = I$ completes the proof.
     \newline
     
-    For the triangle inequality, choose almost optimal orthogonal matrices $Q_1, Q_2$ such that
+    For the triangle inequality, choose optimal orthogonal matrices $Q_1$ between $\Sigma$ and $\Lambda$ and $Q_2$ between $\Lambda$ and $\Gamma$. Notice that $Q_2Q_1$ is orthogonal so combine the triangle equality of Frobenius norm with orthogonal invariance such that
     \[
-    \lvert \Sigma^{\frac{1}{2}} - \Gamma^{\frac{1}{2}}Q_2Q_1 \rvert_F \leq \lvert \Sigma^{\frac{1}{2}} - \Lambda^{\frac{1}{2}}Q_1 \rvert_F + \lvert \Lambda^\frac{1}{2}Q_2 \rvert_F
+    \mathcal{B}(\Sigma, \Gamma) \leq \lvert \Sigma^\frac{1}{2} - \Gamma^\frac{1}{2}Q_2Q_1 \rvert_F \leq \lvert \Sigma^\frac{1}{2} - \Lambda^\frac{1}{2} Q_1 \rvert_F + \lvert \Lambda^\frac{1}{2} Q_1 - \Gamma^\frac{1}{2} Q_2Q_1 \rvert_F 
     \]
-    Setting the matrices to be optimal proves the metric property.
+    \[
+    = \mathcal{B}(\Sigma, \Lambda) + \lvert \Lambda^\frac{1}{2} - \Gamma^\frac{1}{2} Q_1 Q_2 \rvert_F = \mathcal{B}(\Sigma, \Lambda) + \lvert \Lambda^\frac{1}{2} - \Gamma^\frac{1}{2}Q_2 \rvert_F = \mathcal{B}(\Sigma, \Lambda) + \mathcal{B}(\Lambda, \Gamma)
+    \]
+    Which proves that $\mathcal{B}$ is a metric.
 
     \newline
-    To prove convexity, use the equivalent factor formulation $\mathcal{B}^2(\Sigma, \Lambda) = \min_{UU^T = \Sigma, VV^T = \Lambda} \rvert U - V \rvert_F^2$ and once again choose almost optimal factors $(U_0, V_0)$ and $(U_1, V_1)$, then define block factors 
+    To prove convexity, use the equivalent factor formulation $\mathcal{B}^2(\Sigma, \Lambda) = \min_{UU^T = \Sigma, VV^T = \Lambda} \rvert U - V \rvert_F^2$ and once again choose optimal factors $(U_0, V_0)$ for $(\Sigma_0, \Lambda_0)$ and $(U_1, V_1)$ for $(\Sigma_1, \Lambda_1)$, then define block factors 
     \[
     U_t = [\sqrt{1-t}U_0, \sqrt{t}U_1], \ V_t = [\sqrt{1-t}V_0, \sqrt{t}V_1]
     \]
@@ -715,7 +860,7 @@ Recall the lack of mass splitting in the Monge formulation implies there may be 
     \]
     Equivalently for all test functions $f$ on $X$ and $g$ on $Y$ we have
     \[
-    \displaystyle \int_{X \times Y} f(x)d\pi(x, y) = \int_X f d\pi_1, \ \int_{X \times Y}g(y)d\pi(x, y) = \int_Y g d\pi_2.
+    \displaystyle \int_{X \times Y} f(x)\ d\pi(x, y) = \int_X f \ d\pi_1, \ \int_{X \times Y}g(y) \ d\pi(x, y) = \int_Y g \ d\pi_2.
     \]
 \end{definition}
 
@@ -737,7 +882,7 @@ Unlike the Monge push-forward constraint, the feasible set is never empty, given
     \[
     \displaystyle \int_{X \times Y} h(x, y)d(\mu \otimes \nu)(x, y) = \int_X \bigg (\int_Y h(x, y)d\nu(y)\bigg)d\mu(x)
     \]
-    for all bounded measurable $h$.
+    for all bounded measurable $h$. Equivalently $\mu \otimes \nu$ is the product measure on the sigma-algebra $\mathcal A\otimes\mathcal B =\sigma\big(\{A\times B:A\in\mathcal A,\ B\in\mathcal B\}\big)$ where $\mathcal A$ and $\mathcal B$ are sigma algebras for $X$ and $Y$ respectively and uniquely represented by $\mu \otimes \nu (A \times B) = \mu(A) \nu(B)$ for $A \in \mathcal A, B \in \mathcal B$.
 \end{definition}
 
 Even though the feasibility set is non-empty, the tensor coupling is almost never optimal in practice.
@@ -745,7 +890,7 @@ Even though the feasibility set is non-empty, the tensor coupling is almost neve
 \newpage
 
 \begin{proposition}[Degeneracy of Tensor Coupling]
-    Assume $X, Y$ are compact metric spaces and $c \in \mathcal{C}(X \times Y)$; the following statements are equivalent;
+    Assume $X, Y$ are compact metric spaces and $c: X \times Y \rightarrow [0, \infty]$ is cts; the following statements are equivalent;
     \begin{enumerate}
         \item $\mu \otimes \nu = \text{argmin}_{\pi \in \Gamma(\mu, \nu)} \displaystyle \int c \ d\pi,$
         \item Every feasible coupling is optimal,
@@ -757,18 +902,27 @@ Even though the feasibility set is non-empty, the tensor coupling is almost neve
     We show that for $x_0, x_1 \in \text{supp}(\mu)$ and $y_0, y_1 \in \text{supp}(\nu)$ then \[
     c(x_0, y_0) + c(x_1, y_1) = c(x_1, y_0) + c(x_0, y_1).
     \]
-    Suppose by contradiction equality fails such that (rearranging $y_0, y_1$ if necessary)
+    Suppose by contradiction equality fails such that WLOG (rearranging $y_0, y_1$ if necessary)
     \[
     c(x_0, y_0) + c(x_1, y_1) > c(x_1, y_0) + c(x_0, y_1)
     \]
-    and by continuity this holds true for small neighborhoods $U_0, U_1$ for $x_0, x_1$ and $V_0, V_1$ for $y_0, y_1$ respectively. Then these neighborhoods have positive marginal mass as the four points lie in the support of the respective measures. Denote $\mu_i, \nu_i$ the respective measures with domains restricted to $U_i, V_i$, and choose $\lambda$ such that $0 \leq \lambda \leq \min\{\mu(U_0)\nu(V_0), \mu(U_1)\nu(V_1)\}$. Then the exchanged measure 
+    and by continuity this holds true for small disjoint neighborhoods $U_0, U_1$ for $x_0, x_1$ and $V_0, V_1$ for $y_0, y_1$ respectively. Since $x_0, x_1 \in \text{supp}(\mu), \ y_0, y_1 \in \text{supp}(\nu)$ we have $\mu(U_i), \nu(V_i) > 0$ for $i = 0, 1$. Denote $\mu_i, \nu_i$ the normalized respective measures by a factor of $\mu(U_i), \nu(V_i)$ respectively with domains restricted to $U_i, V_i$, and choose $\lambda$ such that 
+    \newline
+    $0 < \lambda \leq \min\{\mu(U_0)\nu(V_0), \mu(U_1)\nu(V_1)\}$. Then consider the exchanged measure 
     \[
-    \tilde{\pi} = \mu \otimes \nu - \lambda (\mu_0 \otimes \nu_0) - \lambda (\mu_1 \otimes \nu_1) + \lambda(\mu_0 \otimes \nu_1) + \lambda(\mu_1 \otimes \nu_0)
+    \tilde{\pi} = \mu \otimes \nu - \lambda (\mu_0 \otimes \nu_0) - \lambda (\mu_1 \otimes \nu_1) + \lambda(\mu_0 \otimes \nu_1) + \lambda(\mu_1 \otimes \nu_0).
     \]
-    is non-negative and has the same marginals as $\mu \otimes \nu$. Then the strict equality on the neighborhoods imply that $\displaystyle \int c \ d\tilde{\pi} < \int c\ d(\mu \otimes \nu)$ arriving at a contradiction. Therefore $(1) \rightarrow (2)$ and the reverse implication follows trivially.
+    Notice that $\tilde{\pi}$ is non-negative as $\lambda(\mu_i \otimes \nu_i) \leq (\mu_i \otimes \nu_i)_{| U_i \times V_i}$ for $i = 0, 1$ so $\mu \otimes \nu - \lambda(\mu_0 \otimes \nu_0) - \lambda(\mu_1 \otimes \nu_1) \geq 0$ and the remaining terms are non-negative. Furthermore, $\tilde{\pi}_1 = \mu - \lambda \mu_0 - \lambda \mu_1 + \lambda \mu_0 + \lambda \mu_1 = \mu$ and by symmetry $\tilde{\pi}_2 = \nu$ so $\tilde{\pi} \in \Gamma(\mu, \nu)$. Since $c$ is cts then it is measurable so by Fubini-Tonelli's, 
+    \[
+    \displaystyle \int c \, d(\tilde{\pi} - \mu \otimes \nu) =  \lambda \left( \iint c \, d\mu_0 d\nu_1 + \iint c \, d\mu_1 d\nu_0 - \iint c\, d\mu_0d\nu_0 - \iint c \, d\mu_1d\nu_1\right) 
+    \]
+    \[
+    = \lambda \left( \displaystyle \iint c \, d\mu_0d(\nu_1 - \nu_0) + \iint c \, d\mu_1d(\nu_0 - \nu_1)\right) < 0
+    \]
+    As the final inequality follows from substituting the assumption which contradicts $\mu \otimes \nu$ being the optimal coupling. Therefore we must have $c(x_0, y_0) + c(x_1, y_1) = c(x_1, y_0) + c(x_0, y_1).$ for all $x_0, x_1, y_0, y_1$ which implies that every feasible coupling incurs the same cost so we have $(2) \rightarrow (1)$ and the reverse implication is trivial.
     \bigskip
     
-    Then fixing $x^* \in \text{supp}(\mu), y^* \in \text{supp}(\nu)$ and using the equality above we get $c(x, y) = c(x, y^*) + c(x^*, y) - c(x^*, y^*)$ thus $c = u + v$ on the product support. Every coupling is concentrated on said support and $\displaystyle \int c \ d\pi = \int u \ d\mu + \int v \ d\nu$ only depends on the marginals, hence all couplings are optimal.
+    Then fixing $x^* \in \text{supp}(\mu), y^* \in \text{supp}(\nu)$ and using the equality above we get $c(x, y) = c(x, y^*) + c(x^*, y) - c(x^*, y^*)$ thus $c = u + v$ on the product support where $u(x) = c(x, y^*) - c(x^*, y^*), v(y) = c(x^*, y)$.. Every feasible coupling is concentrated on supp$(\mu) \times \text{supp}(\nu)$  and $\displaystyle \int c \ d\pi = \int u \ d\mu + \int v \ d\nu$ only depends on the marginals, hence all couplings are optimal.
 
     
 \end{proof}
@@ -786,7 +940,7 @@ We can now define a rigorous formulation of the Kantorovich Problem;
         where $U, V$ are random variables.
     \end{definition}
 
-Unlike Monge's problem, Kantorovich achieves an optimum under fairly weak regularity conditions.
+Unlike Monge's problem, Kantorovich achieves an optimum under fairly generous regularity conditions.
 
 \begin{proposition}[Existence of Kantorovich Solution(s) under Compact Spaces]
     Assume $X, Y$ are compact metric spaces and $c$ is lower semi-continuous, then the Kantorovich problem admits a minimizer.
@@ -795,9 +949,9 @@ Unlike Monge's problem, Kantorovich achieves an optimum under fairly weak regula
 \begin{proof}
     Non-emptiness of constraint set has been proven; $X \times Y$ is compact hence Polish and all Borel probabiliy measures on the product are tight, therefore by Prokhorov the constraint set is relatively compact wrt weak convergence. To show that the constraint set is closed via weak convergence, let $\{\pi_n\} \subset \Gamma(\mu, \nu)$ such that $\pi_n \rightarrow \pi$ weakly, pick $f \in \mathcal{C}(X)$ and take the marginal projection $p_X: X \times Y \rightarrow X$, compose to get $f \circ p_X \in \mathcal{C}(X \times Y)$ such that with the push-forward definition, $(p_X)_\#\pi_n = \mu$ so
     \[
-    \displaystyle \int_X f d\mu = \int_X f d[(p_X)_\#\pi_n] = \int_{X \times Y} (f\circ p_X) d\pi_n \rightarrow \int_{X \times Y} (f \circ p_X) d\pi = \int_X f d[(p_X)_\#\pi] = \int_X f d\mu
+    \displaystyle \int_X f \ d\mu = \int_X f \ d[(p_X)_\#\pi_n] = \int_{X \times Y} (f\circ p_X) \ d\pi_n \rightarrow \int_{X \times Y} (f \circ p_X) \ d\pi = \int_X f \ d[(p_X)_\#\pi] = \int_X f \ d\mu
     \]
-    Hence $(p_X)_\#\pi = \mu$ and repeat the argument to get $(p_Y)_\#\pi = \nu$ therefore the product is closed, hence the constraint set is closed and compact.
+    Hence $(p_X)_\#\pi = \mu$ and by symmetry $(p_Y)_\#\pi = \nu$ therefore the product is closed, hence the constraint set is closed and compact.
 
     Finally, the $c$ is bounded (Since $c$ is continuous on a compact set), the functional $J(\pi_n) =  \displaystyle \int c \ d\pi_n \rightarrow \int c \ d\pi = J(\pi)$ is weakly lower semi-continuous, thus the infimum is attained on the compact constraint set by Portmanteau, completing the proof.
 \end{proof}
@@ -813,10 +967,10 @@ Kantorovich's formulation mathematically allows for mass splitting as Definition
 \begin{example}
     Recall that for the counterexample with $\mu \sim \delta_0$ (WLOG $X = \{0\}$) and $\nu \sim N(0, 1)$ yields no Monge solution; under Kantorovich's formulation the optimal coupling becomes $\pi = \delta_1 \otimes N(0, 1)$ with optimal loss
     \[
-    \mathcal{L}_c(\mu, \nu) = \inf_{\pi \in \Gamma(\mu, \nu)} \displaystyle \int_{X \times \mathbb{R}} \lvert x - y \rvert^2 d\pi(x, y) = \int_{X \times \mathbb{R}} \lvert x - y \rvert^2 \delta_0(dx)\nu(dy) = \int_\mathbb{R} \lvert 0 - y \rvert^2 \phi(y)dy = \mathbb{E}(Y^2) = 1.
+    \mathcal{L}_c(\mu, \nu) = \inf_{\pi \in \Gamma(\mu, \nu)} \displaystyle \int_{X \times \mathbb{R}} \lvert x - y \rvert^2 d\pi(x, y) = \int_{X \times \mathbb{R}} \lvert x - y \rvert^2 d\delta_0(x)d\nu(y) = \int_\mathbb{R} \lvert 0 - y \rvert^2 \phi(y)dy = \mathbb{E}(Y^2) = 1.
     \]
 
-    Where $\phi$ is the pdf of the standard normal distribution. Furthermore, the optimal coupling is unique (This does not hold true in general). \hfill \(\square\)
+    Where $\phi$ is the pdf of the standard normal distribution. Furthermore, the optimal coupling is unique. This this not necessarily true in general, e.g. consider the unit square $[0,1]^2$ with $\mu=\frac12(\delta_{(0,0)}+\delta_{(1,1)})$ and  $\nu=\frac12(\delta_{(0,1)}+\delta_{(1,0)}$ under Euclidean distance cost.
 
 \end{example}
 
@@ -878,24 +1032,6 @@ Kantorovich invented the first form of linear programming such that the transpor
     Concavity follows from taking the LHS minimum.
 \end{proof}
 
-In fact, the optimal transport matrix for Kantorovich's formulation is sparse for sufficiently large dimensions $n, m$; 
-
-\begin{proposition}[Rank-controlled Sparse Minimizers]
-    Let $\mathcal{A}: \mathbb{R}^{n \times m } \rightarrow \mathbb{R}^q$ be linear, $\textbf{d} \in \mathbb{R}^q$ and $C \in \mathbb{R}^{n \times m}$, then when $\inf_{P \geq 0, \mathcal{A}(P) \leq \textbf{d}} \langle C, P \rangle$ yields a solution $P^*$, then $P^*$ has at most $\text{rank}(\mathcal{A}) = \dim(\text{Im}(\mathcal{A}))$ non-zero entries.
-\end{proposition}
-
-\begin{proof}
-    See \cite{peyre} Proposition 3.7.
-\end{proof}
-
-\begin{proposition}
-    Assume $a_i, b_j > 0$ and $\Sigma_i a_i = \Sigma_j b_j = 1$, then the linear program admits an optimal matrix with at most $n + m - 1$ non-zero entries.
-\end{proposition}
-
-\begin{proof}
-    The feasible set is non-empty and compact (Recall Proposition 2.6) so the minimum exists and is finite. Then for $\mathcal{A}(P) = (P \mathds{1}_m, P^T \mathds{1}_n) \in \mathbb{R}^{n + m}, \ \text{rank}(\mathcal{A}) = n + m - 1$. and Proposition 2.14 completes the proof.
-\end{proof}
-
 In practice, libraries such as Python Optimal Transport (POT) uses methods such as the Network Simplex Algorithm for Exact Optimal Transport in $O(N^3)$ time; regularization methods or alternative algorithms will be introduced later for faster computation of transport solutions.
 
 \bigskip
@@ -921,7 +1057,6 @@ We will now restrict our attention to the special case $n = m$ and uniform weigh
 
 $\mathcal{P}^\text{Perm}_n$ can be made convex by relaxing the set to the finite set of all bistochastic matrices.
 
-\newpage
 \begin{definition}[Birkhoff Polytope]
     The Birkhoff polytope is the convex set of all bistochastic matrices \[
     \mathcal{B}_n = \{P \in \mathbb{R}^{n \times n}_+: P \mathds{1}_n = \mathds{1}_n, P^T \mathds{1}_n = \mathds{1}_n  \}.
@@ -961,7 +1096,7 @@ In fact, every transport matrix (which is bistochastic) can be decomposed into a
 \end{corollary}
 
 \begin{proof}
-    Let $\mathcal{K}$ be the convex hull of $\mathcal{P}_n^{\text{perm}}$ such that $\mathcal{K} \subset \mathcal{B}_n$. Suppose by contradiction $P \in \mathcal{B}_n \backslash \mathcal{K} \neq \emptyset$ such that strict separation provides a linear form $l$ such that $l(P) < \min_{Q \in \mathcal{K}} l(Q)$; 2.19 and 2.20 yields $\min_{Q \in \mathcal{B}_n} l(Q) = \min_{\sigma \in \text{Perm}(n)} l(P_\sigma) = \min_{Q \in \mathcal{K}} l(Q)$ contradicts $P \in \mathcal{B}_n$ therefore $\mathcal{K} = \mathcal{B}_n$.
+    Let $\mathcal{K}$ be the convex hull of $\mathcal{P}_n^{\text{perm}}$ such that $\mathcal{K} \subset \mathcal{B}_n$. Suppose by contradiction $P \in \mathcal{B}_n \backslash \mathcal{K} \neq \emptyset$ such that strict separation provides a linear form $l$ such that $l(P) < \min_{Q \in \mathcal{K}} l(Q)$; 3.19 and 3.20 yields $\min_{Q \in \mathcal{B}_n} l(Q) = \min_{\sigma \in \text{Perm}(n)} l(P_\sigma) = \min_{Q \in \mathcal{K}} l(Q)$ contradicts $P \in \mathcal{B}_n$ therefore $\mathcal{K} = \mathcal{B}_n$.
     \newline
     \newline
     Then the $n$ rows and $n$ column equations combined have rank $2n - 1$ and $\mathds{1}_n \mathds{1}_n^T / n$ lies in the affine space, so $\mathcal{B}_n$ has dimension $n^2 - (2n - 1) = (n - 1)^2$, then Caratheodory's theorem in the affine hull reduces the convex decomposition to $(n - 1)^2 + 1$ permutation matrices at most, notwithstanding those with zero coefficients. 
@@ -975,31 +1110,64 @@ The BvN decomposition for transport plans have a worst case time complexity of $
 
 \newpage
 \subsection{$c$-Cyclical Monotonicity}
+\label{sec:cyclical-monotonicity}
 
-A necessary condition for discrete Kantorovich optimal transport couplings is that the support must be $c$-cyclically monotone (wrt cost function $c$) as outlined in the definition below.
+A necessary condition for Kantorovich optimal transport couplings is that the support must be $c$-cyclically monotone (wrt cost function $c$) as outlined in the definition below. As promised, we return to the proof of Brenier's Theorem after covering several results from convex analysis.
 
 \begin{definition}[$c$-Cyclical Monotonicity]
     A set $\Gamma \subset X \times Y$ is $c$-cyclically monotone if $\forall k \geq 2$, every finite family $(x_i, y_i)_{i = 1}^k \subset \Gamma$ and every permutation $\sigma$ of $\{1, ..., k\}$ satisfies 
     \[
     \sum_{i = 1}^k c(x_i, y_i) \leq \sum_{i = 1}^k c(x_i, y_{\sigma(i)}).
     \]
-    Equivalently, $\sum_{i = 1}^k c(x_i, y_i) \leq \sum_{i = 1}^k c(x_i, y_{i + 1})$.
+    Equivalently, $\sum_{i = 1}^k c(x_i, y_i) \leq \sum_{i = 1}^k c(x_{i + 1}, y_i)$.
 \end{definition}
+
+Intuitively, this is necessary for OT solutions as one should not be able to decrease the total transport cost by simply reshuffling transport allocations. One may consider the pedagogical example by Villani; imagine that you are have been hired by a large amount of bakeries and bread producers to be in charge of distributing produce across the city. Suppose you attempt to decrease total costs by redirecting some bread from bakery $y_1$ to $y_2$ instead, then the exccess bread at $y_2$ gets sent to $y_3$ and so on so forth, once a cycle is completed, then if this rearrangement reduces the total cost incurred, then the original plan was not optimal to begin with.
 
 \begin{theorem}[$c$-Cyclical Monotonicity of Optimal Plans]
     Assume that $c: X \times Y \rightarrow [0, \infty]$ is cts and the Kantorovich value is finite, then any $\pi$ solving Definition 2.5 has a $c$-cyclically monotone support.
 \end{theorem}
 
 \begin{proof}
-    See Gangbo and McCann \cite{gangbo} Theorem 2.3. 
+    Suppose by contradiction that $S = \text{supp}(\pi)$ is not $c$-cyclically monotone i.e.$\exists k \geq 2$ and $(x_i, y_i)_{i = 1}^k \subset S$ such that $\sum_{i = 1}^k c(x_i, y_i) > \sum_{i = 1}^k c(x_{i + 1}, y_i)$ denoting $x_{k + 1} = x_1$. Then by cty of $c$ there exist neighborhoods $U_i, V_i$ of $x_i, y_i$ respectively for all $i$ such that $\pi(U_i \times V_i) > 0$ and $\sum_{i = 1}^k c(\tilde{x}_i, \tilde{y}_i) > \sum_{i = 1}^k c(\tilde{x}_{i + 1}', \tilde{y}_i')$ for all $i$, $\tilde{x}_i, \tilde{x}_{i}' \in U_i$, $\tilde{y}_i, \tilde{y}_i' \in V_i$. 
+    \bigskip
+    Now let $\{\pi_i\}_{i = 1}^k$ be a family of probability measures on $\mathbb{R}^d \times \mathbb{R}^d$ such that $\pi_i(A) = \pi(A | U_i \times V_i)$ for any Borel $A$. Then $\pi_i^{(1)}, \pi_i^{(2)}$ denote the marginals of $\pi_i$ and define $\pi^* = \pi + \frac{M}{k} \sum_{i = 1}^k (\pi_{i + 1}^{(1)} \otimes \pi_i^{(2)} - \pi_i)$ with $M$ chosen post-hoc. Then for Borel $A \subset \mathbb{R}^d \times \mathbb{R}^d$,
+    
+    \[
+    \pi^*(A) \geq \pi(A) - \frac{M}{k} \sum_{i = 1}^k \pi_i^*(A) = \pi(A) - \frac{M}{k} \sum_{i = 1}^k \pi(A | U_i \times V_i)
+    \]
+    \[
+    = \pi(A) - \frac{M}{k} \sum_{i = 1}^k \frac{\pi(A \cap (U_i \times V_i))}{\pi(U_i \times V_i)} \geq \pi(A) - \frac{M \pi(A)}{k} \sum_{i = 1}^k \frac{1}{\pi(U_i \times V_i)} \geq 0
+    \]
+    by letting $M \leq \min_{i} \pi(U_i \times V_i)$. We claim that $\pi^* \in \Gamma(\mu, \nu)$. For Borel $B \subset \mathbb{R}^d$,
+
+    \[
+    \pi^*(B \times \mathbb{R}^d) = \pi(B \times \mathbb{R}^d) + \frac{M}{k} \sum_{i = 1}^k (\pi_{i + 1}^{* \ (1)} (B) - \pi_i^*(B \times \mathbb{R}^d))
+    \]
+    \[
+    = \mu(B) + \frac{M}{k} \sum_{i = 1}^k (\pi_{i+1}^{* \ (1)}(B) - \pi_i^{* \ (1)}(B) = \mu(B) + (\pi_{k + 1}^{* \ (1)}(B) - \pi_1^{* \ (1)}(B)) = \mu(B)
+    \]
+    and by symmetry $\pi(\mathbb{R}^d \times B) = \nu(B)$.
+
+    \bigskip
+    But recall the continuity of $c$ and its property on open neighborhoods so 
+    
+    \[
+    \displaystyle \int c(x, y) \, d(\pi^*(x,y) - \pi(x,y)) = \frac{M}{k} \sum_{i = 1}^k \int_{U_i \times V_i} \left( c(x,y) \, d\pi_{i+1}^{(1)}(x) d\pi_i^{(2)}(y) - c(x, y) d\pi_i(x, y)\right) < 0
+    \]
+
+    Which contradicts that $\pi$ is indeed the optimal Kantorovich solution and the infimum so by contradiction supp($\pi$) is indeed $c$-cyclically monotone.
 \end{proof}
 
-\begin{remark}
-    If the Kantorovich plan is induced from a Monge map $T$ such that $\pi = (\text{Id}, T)_\# \mu$ then there exists a set $G \subset X$ of full $\mu$-measure such that $(x, T(x)) \in \text{supp}(\pi)$ for all $x \in G$. Then cyclial monotonicity yields for $x_1, ..., x_k \in G$
-    \[
-    \sum_{i = 1}^k c(x_i, T(x_i)) \leq \sum_{i = 1}^k c(x_i, T(x_{i + 1})), \ x_{k + 1} = x_1.
-    \]
-\end{remark}
+We will cite, but not prove, a celebrated result in convex analysis given by Rockafellar's Theorem below which will be intermediately used to prove Brenier's in Theorem 2.8.
+
+\begin{theorem}[Rockafellar's Theorem]
+    A set $A \subset \mathbb{R}^d \times \mathbb{R}^d$ is $c'$-cyclically monotone iff there exists a closed convex function $\psi: \mathbb{R}^d \rightarrow \mathbb{R} \cup \{\infty\}$ such that $A \subset \partial \psi$, where $c'(x, y) = \langle x, y\rangle$ and $\partial \psi$ is the sub-differential of $\psi$.
+\end{theorem}
+
+\begin{proof}[Proof of Brenier's Theorem]
+    The corresponding problem has an optimal Kantorovich solution $\pi$ such that supp($\pi$) is $c$-cyclically monotone via 3.21; invoke Rockafellar such that supp($\pi$) $\subset \partial \psi$ so $\pi(\{(x, y): y \in \partial \psi(x)\} = 1$. However since $\psi$ is convex then it is locally Lipschitz on $int(dom(\psi))$ and the boundary has measure zero by convexity. Therefore $\psi$ is Lebesgue a.e. differentiable on $dom(\psi)$ by Rademacher's Theorem, and since $\mu$ has a density by the Radon-Nikodym Theorem, then $\psi$ is $\mu$-a.e. differentiable. Therefore $\partial \psi = \{\nabla \psi\}$ $\mu$-a.e. so $\pi(\{y = \nabla \psi(x)\} = 1$. Now define $T = \nabla \psi$ by extending to all of $\mathbb{R}^d$ on null sets so in particular supp($\pi$) $\subset$ graph($T$) and $\pi = (\text{Id}, T)_\# \mu $ since we know that $\pi$ is concentrated on the graph (Indeed, every optimal coupling is concentrated on the same graph) which proves existence and uniqueness of both the Monge map as well as the Kantorovich plan via Corollary 3.7. 
+\end{proof}
 
 \newpage
 \section{Wasserstein Space}
@@ -1019,7 +1187,7 @@ Kantorovich Optimal Transport generalizes the Monge case where a genuine distanc
     \[
     \sigma(dx, dy, dz) = \pi_y(dx)\nu(dy)\xi_y(dz).
     \]
-    which is indeed a measure. Then by Fubini-Tonelli's,
+    which is indeed a measure. Then by Fubini-Tonelli,
     \[
     \displaystyle \int g \ d\sigma = \int_Y \int_X \int_Z g(x, y, z) \xi_y(dz) \pi_y(dx) \nu(dy)
     \]
@@ -1050,10 +1218,10 @@ Monge distance can be generalized into the Kantorovich case via Wasserstein dist
 \begin{proof}
     Symmetry follows immediately (Compose the flip map with the transport plan and the cost is unchanged). Non-negativity follows from Proposition 2.6 such that if $\mathcal{W}(\mu, \nu) = 0$ then $d = 0$ a.e. wrt $\pi$ so $x = y$ a.e., and $\mu = \nu$ since for every Borel function $f$,
     \[
-    \displaystyle \int f d\mu = \int f(x) d\pi(x, y) = \int f(y) d\pi(x, y) = \int f d\nu.
+    \displaystyle \int f \ d\mu = \int f(x) \, d\pi(x, y) = \int f(y) \, d\pi(x, y) = \int f \ d\nu.
     \]
     
-    The proof for the triangle inequality invokes the gluing lemma; for probability measures $\mu, \nu, \gamma$ and their optimal couplines $\pi \in \Gamma(\mu, \nu)$ and $\xi \in \Gamma(\nu, \gamma)$, glue them to $\sigma$ from 3.1. Then let $P_{X, Z}(x, y, z) = (x, z)$ and define $\eta = {P_{X, Z}}_\# \sigma$ such that $\eta \in \Gamma(\mu, \gamma)$, using Minkowski's and triangle inequality of distance functions we get
+    The proof for the triangle inequality invokes the gluing lemma; for probability measures $\mu, \nu, \gamma$ and their optimal couplines $\pi \in \Gamma(\mu, \nu)$ and $\xi \in \Gamma(\nu, \gamma)$, glue them to $\sigma$ from 3.1. Then let $P_{X, Z}(x, y, z) = (x, z)$ and define $\eta = {P_{X, Z}}_\# \sigma$ such that $\eta \in \Gamma(\mu, \gamma)$, using Minkowski's inequality for $L^p$ spaces and triangle inequality of distance functions we get
     \[
     \mathcal{W}_p(\mu, \gamma) \leq \displaystyle \bigg (\int d(x, z)^p d\eta \bigg)^\frac{1}{p} = \bigg (\int d(x, z)^p d\sigma(x, y, z) \bigg)^\frac{1}{p}
     \]
@@ -1102,7 +1270,7 @@ Analogously, McCann's Displacement Interpolation for the Monge formulation can b
     \[
     \displaystyle \int \lvert z - z' \rvert^2 d\gamma_{s, t}(z, z') = \int \lvert e_t(x, y) - e_s(x, y) \rvert^2 d\pi^*(x, y) = (t - s)^2 \mathcal{W}_2^2(\mu_0, \mu_1)
     \]
-    Hence $\mathcal{W}_2(\mu_s, \mu_t) \leq (t - s)\mathcal{W}_2(\mu_0, \mu_1)$. Then use the upper bound with $(0, s), (s, t), (t, 1)$ and Proposition 3.4 yields
+    Hence $\mathcal{W}_2(\mu_s, \mu_t) \leq (t - s)\mathcal{W}_2(\mu_0, \mu_1)$. Then use the upper bound with $(0, s), (s, t), (t, 1)$ and Proposition 4.4 yields
     \[
     \mathcal{W}_2(\mu_0, \mu_1) \leq \mathcal{W}_2(\mu_0, \mu_s) + \mathcal{W}_2(\mu_s, \mu_t) + \mathcal{W}_2(\mu_t, \mu_1) \leq \mathcal{W}_2(\mu_0, \mu_1).
     \]
@@ -1136,7 +1304,7 @@ We take a short detour to examine the topological properties related to the Wass
 For Proposition 3.9, all Wasserstein distances $\mathcal{W}_p$ for $p \geq 1$ induce the same topology, although not all distances are the same.
 
 \begin{definition}[Weak Convergence of Measures]
-    A sequence of probability measures $\mu_n \rightarrow \mu \in \mathcal{M}_1^+(X)$ converges weakly iff $\displaystyle \int_X f d\mu_n \rightarrow \int_X f d\mu$ for all bounded continuous functions $f: X \rightarrow \mathbb{R}$.
+    A sequence of probability measures $\mu_n \rightarrow \mu \in \mathcal{M}_1^+(X)$ converges weakly iff $\displaystyle \int_X f \ d\mu_n \rightarrow \int_X f \ d\mu$ for all bounded continuous functions $f: X \rightarrow \mathbb{R}$.
 \end{definition}
 
 \begin{proposition}[Total Variation as Wasserstein for Discrete Metric]
@@ -1147,9 +1315,27 @@ For Proposition 3.9, all Wasserstein distances $\mathcal{W}_p$ for $p \geq 1$ in
 \end{proposition}
 
 \begin{proof}
-    Let $\lambda = \mu + \nu$, then write $u = \frac{d\mu}{d\lambda}, v = \frac{d\nu}{d\lambda}$ and $\frac{d\eta}{d\lambda} = \min(a, b)$. Then the residuals $\mu' = \mu - \eta, \nu' = \nu - \eta$ are mutually singular and have the same mass $r = 1 - \eta(X) = \frac{1}{2} \displaystyle \int \lvert u - v \rvert d\lambda = \frac{1}{2} \lvert \mu - \nu \rvert_{TV}$.
+    Let $\lambda = \mu + \nu$ and notice that $\mu, \nu << \lambda$ so write Radon-Nikodym derivatives $u = \frac{d\mu}{d\lambda}, v = \frac{d\nu}{d\lambda}$ and $\frac{d\eta}{d\lambda} = \min(u, v)$. The residuals $\mu' = \mu - \eta, \nu' = \nu - \eta$ are absolutely continuous wrt $\lambda$ and we claim they are also mutually singular; let $E = \{u > v\}$ as $\frac{d\mu'}{d\lambda} = (u - v)^+, \frac{d\nu'}{d\lambda} = (v - u)^+$ so
+    \[
+    \mu'(E^c) = \displaystyle \int_{\{v \geq u\}} \frac{d\mu'}{d\lambda} d\lambda = 0 = \int_{u < v} \frac{d\nu'}{d\lambda} = \nu'(E).
+    \]
+    
+    Moreover, the residuals have the same mass $r = 1 - \eta(X) = \frac{1}{2} \displaystyle \int \lvert u - v \rvert d\lambda = \frac{1}{2} \lvert \mu - \nu \rvert_{TV}$.
 
-    Then for any $\pi \in \Gamma(\mu, \nu)$ define the diagonal submeasure by $\zeta(A) = \pi(\{(x, x): x \in A\})$, then $\zeta \leq \mu, \nu$ so its density wrt $\lambda$ is bounded by $\min(u, v)$. Consequently $\zeta \leq \eta$ since $\pi(\{x = y\}) \leq \eta(X)$ and $\displaystyle \int d_0(x, y)^p d\pi(x, y) = 1 - \pi({x = y}) \geq r$. If $r = 0$ then the bound is attained, but if $r > 0$ then let $\Delta(x) = (x,x)$ and set $\pi^* = \Delta_\# \eta + \frac{\mu' \otimes \nu'}{r}$ which is a coupling of $\mu$ and $\nu$. Since $\mu' \perp \nu'$ the product is not concentrated on the diagonal so the total mass is $r$, thus $\pi^*$ attains the lower bound.
+    Then for any $\pi \in \Gamma(\mu, \nu)$ define the diagonal submeasure by $\zeta(A) = \pi(\{(x, x): x \in A\})$, then $\zeta \leq \mu, \nu$ so its Radon-Nikodym density satisfies $\frac{d\zeta}{d\lambda} \leq \frac{d\eta}{d\lambda}$. Consequently $\zeta \leq \eta$ since $\pi(\{x = y\}) \leq \eta(X)$ and $\displaystyle \int d_0(x, y)^p d\pi(x, y) = 1 - \pi({x = y}) \geq r$. 
+    
+    \bigskip
+    
+    If $r = 0$, then consider the diagonal coupling $\pi^* = \Delta_\# \eta$ where $\Delta(x) = (x,x)$. Notice that $\pi^*_1 = \pi^*_2 = \eta$ so $\pi^* \in \Gamma(\mu, \nu)$. Then Definition 1.12 gives
+    \[
+    \int_{X\times X}d_0(x,y)^p\,d\pi^\star(x,y) = \int_X d_0(x,x)^p\,d\eta(x) = 0 = r
+    \]
+    
+    So the infimum is attained. If $r > 0$ then let $\pi^* = \Delta_\# \eta + \frac{\mu' \otimes \nu'}{r} \in \Gamma({\mu, \nu})$. Since $\mu' \perp \nu'$ the product is not concentrated on the diagonal $D = \Delta(X) \subset (E \times E) \cup (E^c \times E^c)$ so
+    \[
+    \int_{X\times X}d_0(x,y)^p\,d\pi^\star(x,y) = (\Delta_\# \eta)(D^c) + \frac{1}{r}(\mu' \otimes \nu')(D^c) = \frac{1}{r}\mu'(X)\nu'(X) = \frac{1}{r}r^2 = r = \frac{1}{2} \lvert \mu - \nu \rvert_{TV}
+    \]
+    Thus the lower bound is attained and completes the proof. 
 \end{proof}
 
 We arrive at one of the strongest results of Wasserstein distance that introduce equivalent notations of convergence.
@@ -1172,9 +1358,9 @@ We arrive at one of the strongest results of Wasserstein distance that introduce
 \begin{proof}
     Assume (1), then $\mathcal{W}_1 \leq \mathcal{W}_p$ (By Jensen's Inequality), it follows $\mathcal{W}_1(\mu_n, \mu) \rightarrow 0$ via Squeeze Theorem. Then for every bounded 1-Lipschitz $f: X \rightarrow \mathbb{R}$ and coupling $\pi \in \Gamma(\mu_n, \mu)$,
     \[
-    \bigg \lvert \displaystyle \int f d\mu_n - \int f d\mu \bigg \rvert = \bigg \lvert \int (f(x) - f(y)) d\pi(x, y) \bigg \rvert \leq \int \bigg \lvert f(x) - f(y) \bigg \rvert d\pi(x, y) \leq \int d(x, y) d\pi(x, y)
+    \bigg \lvert \displaystyle \int f \ d\mu_n - \int f \ d\mu \bigg \rvert = \bigg \lvert \int (f(x) - f(y)) d\pi(x, y) \bigg \rvert \leq \int \bigg \lvert f(x) - f(y) \bigg \rvert d\pi(x, y) \leq \int d(x, y) d\pi(x, y)
     \]
-    So taking the infimum yields $\bigg \lvert \displaystyle \int_X f d\mu_n - \int_X f d\mu \bigg \rvert \leq \mathcal{W}_1(\mu_n, \mu) \rightarrow 0 \Rightarrow \mu_n \rightarrow \mu$ weakly. By the reverse triangle inequality of metrics,
+    So taking the infimum yields $\bigg \lvert \displaystyle \int_X f \ d\mu_n - \int_X f \ d\mu \bigg \rvert \leq \mathcal{W}_1(\mu_n, \mu) \rightarrow 0 \Rightarrow \mu_n \rightarrow \mu$ weakly. By the reverse triangle inequality of metrics,
     \[
     \bigg \lvert \bigg ( \displaystyle \int d(x, x_0)^p d\mu_n(x) \bigg )^\frac{1}{p} - \bigg ( \int d(x_0, y)^p d\mu(y) \bigg )^\frac{1}{p} \bigg \rvert \leq \bigg ( \int d(x, y)^pd\pi(x, y)\bigg )^\frac{1}{p}.
     \]
@@ -1242,7 +1428,7 @@ We finally conclude this chapter by bounding Wasserstein distances in finite spa
 \end{proposition}
 
 \begin{proof}
-    Let $d_0$ be the discrete metric, clearly $d_{\min} d_0(x, y) \leq d(x, y) \leq d_{\max} d_0(x, y)$ so integrating wrt any coupling $\pi$ and taking the infimum via Proposition 3.11. 
+    Let $d_0$ be the discrete metric, clearly $d_{\min} d_0(x, y) \leq d(x, y) \leq d_{\max} d_0(x, y)$ so integrating wrt any coupling $\pi$ and taking the infimum via Proposition 3.11 yields the result. 
 \end{proof}
 
 \newpage
@@ -1327,7 +1513,7 @@ Then the dual function is given by $\phi(f, g) = \inf_{\pi \in \mathcal{P}(X \ti
 \begin{theorem}[Kantorovich Duality]
     Let $X, Y$ be compact metric spaces, $\mu \in \mathcal{P}(X), \ \nu \in \mathcal{P}(Y), \ c: X \times Y \rightarrow (-\infty, \infty]$ be continuous, then
     \[
-    \inf_{\pi \in \Gamma(\mu, \nu)} \displaystyle \int_{X \times Y} c(x, y) d\pi(x, y) = \sup_{(f, g) \in \mathcal{R}(c)} \bigg( \int_X f d\mu + \int_Y g d\nu\bigg).
+    \inf_{\pi \in \Gamma(\mu, \nu)} \displaystyle \int_{X \times Y} c(x, y) d\pi(x, y) = \sup_{(f, g) \in \mathcal{R}(c)} \bigg( \int_X f \ d\mu + \int_Y g d\nu\bigg).
     \]
 \end{theorem}
 
@@ -1337,7 +1523,7 @@ Then the dual function is given by $\phi(f, g) = \inf_{\pi \in \mathcal{P}(X \ti
     \]
     Taking the supremum over all continuous multipliers $(f, g),$
     \[
-    \sup_{(f, g) \in \mathcal{C}(X) \times \mathcal{C}(Y)} L(\pi, f, g) = \displaystyle \int_{X \times Y} c \ d\pi + \sup_{f \in \mathcal{C}(X)} \bigg ( \int_X f d\mu - \int_X f d\pi \bigg ) + \sup_{g \in \mathcal{C}(Y)} \bigg ( \int_Y g d\nu - \int_Y g d\pi \bigg )
+    \sup_{(f, g) \in \mathcal{C}(X) \times \mathcal{C}(Y)} L(\pi, f, g) = \displaystyle \int_{X \times Y} c \ d\pi + \sup_{f \in \mathcal{C}(X)} \bigg ( \int_X f \ d\mu - \int_X f d\pi \bigg ) + \sup_{g \in \mathcal{C}(Y)} \bigg ( \int_Y g d\nu - \int_Y g d\pi \bigg )
     \]
     And the last two terms are 0 if $\pi_1 = \mu$ and $\pi_2 = \nu$ respectively otherwise one can find a divergent sequence of continuous functions $f$ or $g$ when $\pi_1 \neq \mu$ or $\pi_2 \neq \nu$ on a set of positive measure that blows up to infinity. Therefore
     \[
@@ -1446,10 +1632,7 @@ The proof is identical to the continuous case (One can use minimax criterion), a
 \subsection{Wasserstein Barycenters}
 
 \newpage
-\subsection{Multimarginal Optimal Transport}
-
-\newpage
-\subsection{Gromov-Wasserstein Distances}
+\subsection{Wasserstein Gradient Flows}
 
 \end{spacing}
 \newpage
@@ -1517,6 +1700,20 @@ Alexander Tong, and Titouan Vayer.
 \newblock \emph{Journal of Machine Learning Research},
   22(78):1--8, 2021.
 \newblock \url{http://jmlr.org/papers/v22/20-451.html}.
+
+chewi statistical OT
+
+bogachev measure theory I and II
+
+billingsley probability and measure
+
+rockafellar convex analysis
+
+royden real analysis
+
+avella medina and gonzalez sanz robustness
+
+figalli OT WGF
 
 \end{thebibliography}
 % ============================================================

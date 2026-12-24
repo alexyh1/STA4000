@@ -1438,10 +1438,10 @@ We arrive at one of the strongest results of Wasserstein distance that introduce
     \leq \left|\int h_R\,d\mu_n-\int h_R\,d\mu\right| + \left|\int h_R\,d\mu_n-\int h\,d\mu_n\right| + \left| \int h_R \, d\mu - \int h \, d\mu\right|
     \]
     \[
-    = \left|\int h_R\,d\mu_n-\int h_R\,d\mu\right| +\int_{\{d(x,x_0)>R\}}d(x,x_0)^p\,d\mu_n\ + \int_{\{d(x,x_0)>R\}}d(x,x_0)^p\,d\mu.
+    \leq \left|\int h_R\,d\mu_n-\int h_R\,d\mu\right| +\int_{\{d(x,x_0)>R\}}d(x,x_0)^p\,d\mu_n\ + \int_{\{d(x,x_0)>R\}}d(x,x_0)^p\,d\mu.
     \]
 
-    The first and last terms converge to 0 from weak convergence and uniform integrability respectively. Finally, $f_R(x)=d(x,x_0)^p\mathbf1_{\{d(x,x_0)>R\}}(x) \rightarrow 0$ pointwise as $R \rightarrow \infty$ and $\lvert f_R \rvert \leq h \in L^1(\mu)$ so the last term vanishes via the Dominated Convergence Theorem. Hence $\left|\displaystyle \int d(x,x_0)^p\,d\mu_n -\displaystyle \int d(x,x_0)^p\,d\mu\right| \rightarrow 0$ so (2) holds.
+    The first and middle terms converge to 0 from weak convergence and uniform integrability respectively. Finally, $f_R(x)=d(x,x_0)^p\mathbf1_{\{d(x,x_0)>R\}}(x) \rightarrow 0$ pointwise as $R \rightarrow \infty$ and $\lvert f_R \rvert \leq h \in L^1(\mu)$ so the last term vanishes via the Dominated Convergence Theorem. Hence $\left|\displaystyle \int d(x,x_0)^p\,d\mu_n -\displaystyle \int d(x,x_0)^p\,d\mu\right| \rightarrow 0$ so (2) holds.
 \end{proof}
 
 The following example is a simple sanity check of Proposition 4.12;
@@ -1455,14 +1455,14 @@ The following example is a simple sanity check of Proposition 4.12;
 
 Then $\mu_n \rightarrow \mu$ weakly such that for continuous bounded $f: \mathbb{R} \rightarrow \mathbb{R}$ and $Z \sim N(0, 1), X_n = \sqrt{1 - \frac{1}{2n}}Z \sim N(0, 1 - \frac{1}{2n})$ such that $X_n\xrightarrow{\text{a.s.}}Z$, then $f(X_n) \leq \lVert f \rVert_\infty < \infty$, invoking continuity of $f$ and the Dominated Convergence Theorem we have $\mathbb{E}(f(X_n)) \rightarrow \mathbb{E}(f(Z))$ satisfying weak convergence. Then WLOG let $x_0 = 0$ such that by Radon-Nikodym
 \[
-\displaystyle \int z^2 d\mu_n(z) =  \mathbb{E}_{\mu_n}(Z^2) = \text{Var}_{\mu_n} (Z) + \mathbb{E}_{\mu_n}(Z)^2 = 1- \frac{1}{2n} \rightarrow 1
+\displaystyle \int z^2 \, d\mu_n(z) =  \mathbb{E}_{\mu_n}(Z^2) = \text{Var}_{\mu_n} (Z) + \mathbb{E}_{\mu_n}(Z)^2 = 1- \frac{1}{2n} \rightarrow 1
 \]
 \[
-= \text{Var}_{\mu}(Z) + \mathbb{E}_\mu(Z)^2 = \mathbb{E}_{\mu}(Z^2) = \int z^2 d\mu(z) \ (2). 
+= \text{Var}_{\mu}(Z) + \mathbb{E}_\mu(Z)^2 = \mathbb{E}_{\mu}(Z^2) = \int z^2 \, d\mu(z) \ (2). 
 \]
 To show uniform integrability, let $R > 0$, then
 \[
-\sup_n \displaystyle \int_{\lvert x \rvert > R} x^2 d\mu_n(x) \leq \int_{\lvert x \rvert > R} x^2 \phi(x) dx = 2 \int_R^\infty x^2\phi(x) dx = 2(R\phi(R) + 1 - \Phi(R)) \rightarrow 0
+\sup_n \displaystyle \int_{\lvert x \rvert > R} x^2 \, d\mu_n(x) \leq \int_{\lvert x \rvert > R} x^2 \phi(x) \, dx = 2 \int_R^\infty x^2\phi(x) \, dx = 2(R\phi(R) + 1 - \Phi(R)) \rightarrow 0
 \]
 as $R \rightarrow \infty$ such that (3) holds; thus all 3 formulations are equivalent. \hfill \(\square\) 
 
@@ -1482,6 +1482,7 @@ We finally conclude this chapter by bounding Wasserstein distances in finite spa
 
 \newpage
 \section{Dual Problems}
+For computational purposes, the Wasserstein distance may be difficult to compute empirically without knowing the optimal coupling a priori to integrate against the cost. Fortunately, the Kantorovich problem admits a dual formulation and Lagrangian multiplier problem that makes computation of $\mathcal W_p$ substantially easier to solve. This is particularly useful when we are only interested in computing distances between abstract measures rather than finding optimal transport maps between source and target distributions directly.
 
 \subsection{Continuous Duality}
 We proceed with a basic review of duality in classical optimization before drawing parallels to the optimal transport setting.
@@ -1544,7 +1545,7 @@ We proceed with a basic review of duality in classical optimization before drawi
 We segue into Kantorovich duality using analogues from convex optimization.
 
 \begin{definition}[Admissible Potentials]
-    Let $c \in \mathcal{C}(X \times Y)$, then the set of admissible continuous potentials is defined by
+    Let $c: X \times Y \rightarrow [0, \infty]$ be continuouss, then the set of admissible continuous potentials is defined by
     \[
     \mathcal{R}(c) = \{(f, g) \in \mathcal{C}(X) \times \mathcal{C}(Y), f(x) + g(y) \leq c(x, y) \ \forall (x, y) \in X \times Y\}.
     \]
@@ -1552,44 +1553,45 @@ We segue into Kantorovich duality using analogues from convex optimization.
 
 Immediately the admissible potentials $f, g$ can be seen as Lagrangian Multipliers and we get the Lagrangian function
 \[
-L(\pi, f, g) = \displaystyle \int_X f(x) d\mu(x) + \int_Y g(y) d\nu(y) + \int_{X \times Y} (c(x, y) - f(x) - g(y))d\pi(x, y).
+L(\pi, f, g) = \displaystyle \int_X f(x) \,d\mu(x) + \int_Y g(y) \,d\nu(y) + \int_{X \times Y} (c(x, y) - f(x) - g(y))\,d\pi(x, y).
 \]
 Then the dual function is given by $\phi(f, g) = \inf_{\pi \in \mathcal{P}(X \times Y)} L(\pi, f, g)$ and the dual problem along with weak duality yields 
 \[
-\phi_0 = \sup_{(f, g)\in \mathcal{R}(c)} \phi(f, g) = \sup_{(f, g)\in \mathcal{R}(c)} \displaystyle \int_X f(x) d\mu(x) + \int_Y g(y) d\nu(y) \leq \mathcal{L}_c(\pi_0).
+\phi_0 = \sup_{(f, g)\in \mathcal{R}(c)} \phi(f, g) = \sup_{(f, g)\in \mathcal{R}(c)} \displaystyle \int_X f(x) \,d\mu(x) + \int_Y g(y) \,d\nu(y) \leq \mathcal{L}_c(\pi_0).
 \]
 
 \begin{theorem}[Kantorovich Duality]
     Let $X, Y$ be compact metric spaces, $\mu \in \mathcal{M}^+(X), \ \nu \in \mathcal{M}^+(Y), \ c: X \times Y \rightarrow (-\infty, \infty]$ be continuous, then
     \[
-    \inf_{\pi \in \Gamma(\mu, \nu)} \displaystyle \int_{X \times Y} c(x, y) d\pi(x, y) = \sup_{(f, g) \in \mathcal{R}(c)} \bigg( \int_X f \ d\mu + \int_Y g d\nu\bigg).
+    \inf_{\pi \in \Gamma(\mu, \nu)} \displaystyle \int_{X \times Y} c(x, y) \, d\pi(x, y) = \sup_{(f, g) \in \mathcal{R}(c)} \bigg( \int_X f \, d\mu + \int_Y g \,d\nu\bigg).
     \]
 \end{theorem}
 
 \begin{proof}
-    The following proof is outlined from the Optimal Transport workshop through the Fields Institute; we use the Lagrangian Multiplier setup \[
-    L(\pi, f, g) = \displaystyle \int_X f(x) d\mu(x) + \int_Y g(y) d\nu(y) + \int_{X \times Y} (c(x, y)-f(x)-g(y))d\pi(x, y)
+    The following proof is adapted from the Optimal Transport Workshop through the Fields Institute. We use the Lagrangian Multiplier setup
+    \[
+    L(\pi, f, g) = \displaystyle \int_X f(x) \,d\mu(x) + \int_Y g(y) \,d\nu(y) + \int_{X \times Y} (c(x, y)-f(x)-g(y)) \,d\pi(x, y)
     \]
     Taking the supremum over all continuous multipliers $(f, g),$
     \[
-    \sup_{(f, g) \in \mathcal{C}(X) \times \mathcal{C}(Y)} L(\pi, f, g) = \displaystyle \int_{X \times Y} c \ d\pi + \sup_{f \in \mathcal{C}(X)} \bigg ( \int_X f \ d\mu - \int_X f d\pi \bigg ) + \sup_{g \in \mathcal{C}(Y)} \bigg ( \int_Y g d\nu - \int_Y g d\pi \bigg )
+    \sup_{(f, g) \in \mathcal{C}(X) \times \mathcal{C}(Y)} L(\pi, f, g) = \displaystyle \int_{X \times Y} c \, d\pi + \sup_{f \in \mathcal{C}(X)} \bigg ( \int_X f \, d\mu - \int_X f \, d\pi \bigg ) + \sup_{g \in \mathcal{C}(Y)} \bigg ( \int_Y g \, d\nu - \int_Y g \, d\pi \bigg )
     \]
     And the last two terms are 0 if $\pi_1 = \mu$ and $\pi_2 = \nu$ respectively otherwise one can find a divergent sequence of continuous functions $f$ or $g$ when $\pi_1 \neq \mu$ or $\pi_2 \neq \nu$ on a set of positive measure that blows up to infinity. Therefore
     \[
-    \inf_{\pi \in \mathcal{P}(X \times Y)} \sup_{(f, g) \in \mathcal{C}(X) \times \mathcal{C}(Y)} L(\pi, f, g) = \inf_{\pi \in \Gamma(\mu, \nu)} \int c(x, y) d\pi(x, y)
+    \inf_{\pi \in \mathcal{P}(X \times Y)} \sup_{(f, g) \in \mathcal{C}(X) \times \mathcal{C}(Y)} L(\pi, f, g) = \inf_{\pi \in \Gamma(\mu, \nu)} \int c(x, y) \, d\pi(x, y)
     \]
     Which returns the primal problem. Then taking the infimum over all probability measures over the product yields
     \[
-    \inf_{\pi \in \mathcal{P}(X \times Y)} L(\pi, f, g) = \inf_{\pi \in \mathcal{P}(X \times Y)} \int (c(x, y) - f(x) - g(y))d\pi(x, y) + \int f(x)d\mu(x) + \int g(y)d\nu(y)
+    \inf_{\pi \in \mathcal{P}(X \times Y)} L(\pi, f, g) = \inf_{\pi \in \mathcal{P}(X \times Y)} \int (c(x, y) - f(x) - g(y))\,d\pi(x, y) + \int f(x)\,d\mu(x) + \int g(y)\,d\nu(y)
     \]
     Analogously the first term is 0 iff $f$ and $g$ are admissible otherwise one can construct a sequence blowing up to $-\infty$, so take the supremum over all continuous $f, g$ to get
     \[
-    \sup_{(f, g) \in \mathcal{C}(X) \times \mathcal{C}(Y)} \inf_{\pi \in \mathcal{P}(X \times Y)} L(\pi, f, g) = \sup_{(f, g) \in \mathcal{R}(c)} \bigg (\int f(x)d\mu(x) + \int g(y)d\nu(y) \bigg )
+    \sup_{(f, g) \in \mathcal{C}(X) \times \mathcal{C}(Y)} \inf_{\pi \in \mathcal{P}(X \times Y)} L(\pi, f, g) = \sup_{(f, g) \in \mathcal{R}(c)} \bigg (\int f(x)\, d\mu(x) + \int g(y)\, d\nu(y) \bigg )
     \]
     which returns exactly the dual problem.
     
     \bigskip
-   Then $\mathcal{C}(X) \times \mathcal{C}(Y)$ is convex, and $L(\pi, f', g')$ is affine in $\pi$ for fixed potentials via linearity of integrals and $L(\pi', f, g)$ is affine in $(f, g)$ as well so continuity, convexity and concavity conditions hold therefore we can invoke the minimax theorem in Liero (2018) such that
+   Then $\mathcal{C}(X) \times \mathcal{C}(Y)$ is convex, and $L(\pi, f', g')$ is affine in $\pi$ for fixed potentials via linearity of integrals and $L(\pi', f, g)$ is affine in $(f, g)$ as well so continuity, convexity and concavity conditions hold therefore we can invoke the minimax theorem (See [Fields] for the full proof) such that
 
     \[
     LHS = \inf_{\pi \in \mathcal{P}(X \times Y)} \sup_{(f, g) \in \mathcal{C}(X) \times \mathcal{C}(Y)} L(\pi, f, g) = \sup_{(f, g) \in \mathcal{C}(X) \times \mathcal{C}(Y)} \inf_{\pi \in \mathcal{P}(X \times Y)} L(\pi, f, g)= RHS.
@@ -1600,7 +1602,7 @@ We observe an immediate parallel of the complementary slackness condition in the
 \begin{proposition}[Complementary Slackness]
     For $\pi \in \Gamma(\mu, \nu), (f, g) \in \mathcal{R}(c)$, then
     \[
-    \displaystyle \int c(x, y) d\pi(x, y) - \int f(x)d\mu(x) - \int g(y)d\nu(y) = \int ( c(x, y) - f(x) - g(y))d\pi(x, y) \geq 0.
+    \displaystyle \int c(x, y) \, d\pi(x, y) - \int f(x)\, d\mu(x) - \int g(y)\, d\nu(y) = \int ( c(x, y) - f(x) - g(y))\, d\pi(x, y) \geq 0.
     \]
     Equality holds iff primal-dual optimality is reached; i.e. supp$(\pi) \subset \{(x, y) \in X \times Y: f(x) + g(y) = c(x, y)\}$.
 \end{proposition}
@@ -1608,10 +1610,21 @@ We observe an immediate parallel of the complementary slackness condition in the
 \begin{proof}
     The main statement and the reverse direction are immediate by admissibility of potentials and strong duality. Now suppose that there exist $(x, y) \in \text{supp}(\pi)$ such that $f(x) + g(y) < c(x, y)$; by continuity of the slack there exists open neighborhoods $U \times V \ni (x, y)$ such that $\pi(U \times V) > 0$ and $f(x') + g(y') < c(x', y')$ for all $(x', y') \in U \times V$. Then
     \[
-    \displaystyle \int (c(x, y) - f(x) - g(y))d\pi(x, y) \geq \int_{U \times V} (c(x, y) - f(x) - g(y))d\pi(x, y) > 0
+    \displaystyle \int (c(x, y) - f(x) - g(y))\, d\pi(x, y) \geq \int_{U \times V} (c(x, y) - f(x) - g(y))\, d\pi(x, y) > 0
     \]
     contradicts the assumption that no slack remains.
 \end{proof}
+
+In fact, this proof can be made more explicit by plotting the slack $s(x, y) = c(x.y) - f(x) - g(y)$; we have that via duality $s \geq 0$ and in particular any coupling $\pi$ is optimal only if it is supported on a level set of where the slack vanishes. Notice that the slack increases when moving away from the graph which is consistent with the admissibility of dual potentials. We use the previous Gaussians generated from Figure 3.2.1.
+
+\newpage
+\begin{figure}
+    \centering
+    \includegraphics[width=1\linewidth]{Complementary_Slackness.png}
+    \caption*{\footnotesize \textit{Figure 5.1.1}: Graph of two approximately continuous Gaussian source and target measures along with their Kantorovich matrix which approximates the support of a coupling. In particular notice that the graph in the middle figure lives exactly on the purple line as well as the region where the slack vanishes.}}
+    \label{fig:placeholder}
+\end{figure}
+
 
 \subsection{Discrete Duality}
 The dual formulation of the discrete Kantorovich problem becomes much more faithful to the original nonlinear optimization setting.
@@ -1643,18 +1656,215 @@ The proof is identical to the continuous case (One can use minimax criterion), a
 
 \subsection{c-transforms}
 
+While in the previous subsection we've motivated that a solution to the dual problem is equivalent to computing the primal $\mathcal W_p$, we have not yet established a mechanism to actually attain this maximum. $c$-transforms in particular simultaneously improve admissible potentials as well as guarantee dual attainment under regularity conditions.
+
+\begin{definition}[c-transforms]
+    For a function $f: X \rightarrow \mathbb{R}$ then the $c$-transform of $f$ is the extended real value function given by
+    \[
+    \forall y \in Y, \, f^c(y) = \inf_{x \in X} \{c(x, y) - f(x)\}.
+    \]
+    Likewise the $\bar{c}$-transform for $g: Y \rightarrow \mathbb{R}$ is given by
+    \[
+    \forall x \in X, \, g^{\bar{c}}(x) = \inf_{y \in Y} \{c(x, y) - g(y)\}.
+    \]
+\end{definition}
+
+The $c$-transform can be seen as a generalization of the Legendre-Fenchel Transform / convex conjugate from convex analysis by taking $c(x, y) = -\langle x, y \rangle$.
+
+\begin{definition}[Legendre-Fenchel Transform]
+    Let $h: \mathbb{R}^d \rightarrow \mathbb{R} \cup \{\infty\}$ be defined on the extended reals, then the convex conjugate of $h$ is given by the function
+    \[
+    h^*(y) = \sup_{x \in \mathbb{R}^d} \{x^T y - h(x)\} \ \forall y \in Y
+    \]
+    With the additional property that $h^{**} \leq h$.
+\end{definition}
+
+It is easiest to interpret the above definitions for the $c$ and Fenchel transforms as the lower envelope of the shifted cost function and upper envelope of the affine maps respectively, where the latter is convex.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{c-transforms1.png}
+    \label{fig:placeholder}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{c-transforms2.png}
+    \caption*{\footnotesize \textit{Figure 5.3.1}: Illustrative example of $c$-transform and convex conjugate of discrete and approximately continuous functions respectively, interpreted as the lower and upper envelopes of the shifts.}
+    \label{fig:placeholder}
+\end{figure}
+
+In fact, $c$-transforms are particularly the mechanism that gives us the optimal corresponding pair when we fix one potential.
+
+\begin{proposition}[Optimality of $c$-transforms]
+    Assume $X, Y$ are compact and $c$ is continuous, then for fixed $f \in \mathcal C(X)$ we have 
+    \[
+    \int_X f \, d\mu + \sup_{g \in \mathcal C(Y): f + g \leq c} \bigg( \displaystyle  \int_Y g \, d\nu\bigg) = \int_X f \, d\mu + \int_Y f^c \, d\nu.
+    \]
+    Consequently, the supremum is attained via $g$ when $g = f^c$ $\nu$-a.e. Then by symmetry, $f = g^{\bar c}$ $\mu$-a.e.
+\end{proposition}
+
+\begin{proof}
+    The constraint $f(x) + g(y) \leq c(x, y)$ $\forall x$ is equivalent to $g(y) \leq \inf_{x}\{c(x,y) - f(x)\} = f^c(y)$; moreover, $f^c \in \mathcal C(Y)$ since $c$ is uniformly continuous on compact $X \times Y$  and $f^c$ pointwise dominates every feasible $g$ so
+    \[
+    \displaystyle \int f \, d\mu + \int f^c \, d\nu \geq \int f \, d\mu + \int g \, d\nu \ \forall g \in \mathcal C (Y)
+    \]
+    When $f$ is fixed. The second claim follows since $\displaystyle \int (f^c - g) \, d\nu = 0 \Rightarrow f^c = g \ \nu$-a.e.
+    Then by symmetry of the argument, $f = g^{\bar c} \ \mu$-a.e. 
+\end{proof}
+
+\begin{proposition}[Kantorovich Dual Attainment]
+    Let $X, Y$ be compact metric spaces, $\mu \in \mathcal P(X)$, $\nu \in \mathcal P(Y)$ and $c \in \mathcal C(X \times Y)$. Then there exist admissible potentials $(f^*, g^*) \in \mathcal R_c$ such that 
+    \[
+    \inf_{\pi\in\Gamma(\mu,\nu)}\int c\,d\pi = \int_X f^* \, d\mu + \int_Y g^* \, d\nu.
+    \]
+\end{proposition}
+
+\begin{proof}
+    Let $D = \sup_{(f, g) \in \mathcal R_c} \displaystyle \int f \, d\mu + \int g \, d\nu$ and take a maximizing sequence $\{(f_n, g_n)\}_{n = 1}^\infty \subset \mathcal R_c$, then replace $g_n = f_n^c$ and $f_n = g_n^\bar{c}$ via Proposition 5.15. WLOG we can get $f_n(x_0) = 0$ for some $x_0$ for all $n$, then since $f_n = g_n^\bar{c}$ we have $\forall x, x' \in X$,
+    \[
+    \lvert f_n(x) - f_n(x') \rvert = \lvert \inf_y \{c(x, y) - g_n(y)\} - \inf_y \{c(x', y) - g_n(y)\}\rvert \leq \sup_y \lvert c(x, y) - c(x', y) \rvert \leq 2\lvert c\rvert_\infty
+    \]
+    So letting $x' = x_0$ we have $\lvert f_n(x) \rvert \leq 2\lvert c \rvert_\infty < \infty$ and the last inequality follows from the Extreme Value Theorem therefore $\{f_n\}$ is uniformly bounded. Then since $g_n = f_n^c$ we have 
+    \[
+    \lvert g_n(y) \rvert \leq \lvert \inf_{x \in X} \{c(x, y) - f_n(x) \} \rvert \leq \sup_{x \in X} \lvert c(x, y) - f_n(x) \rvert \leq 3 \lvert c \rvert_\infty
+    \]
+    So both sequences are uniformly bounded, in fact both are uniformly equicontinuous. Then by the Arzelà-Ascoli Theorem, there exists a subsequence $\{(f_{n_k}, g_{n_k})\}_{k = 1}^\infty$  such that $f_{n_k} \rightarrow f$ and $g_{n_k} \rightarrow g$ both uniformly. Since $f_n + g_n \leq c$ for all $n$ then we have $f + g \leq c$ via passing the limit so both $f$ and $g$ are admissible. Then 
+    \[
+    \displaystyle \int f \, d\mu + \int g \, d\nu = \lim_{k \rightarrow \infty} \bigg( \int f_{n_k} \, d\mu + \int g_{n_k} \, d\nu \bigg) = D
+    \]
+    Proves the maximum is attained. Finally, the desired claim follows from Proposition 5.8.
+\end{proof}
+
 \newpage
 \section{Sinkhorn Regularization}
+Compared to the original Kantorovich formulation of the problem, the optimal coupling can be computationally difficult and furthermore suffers from the curse of dimensionality. Summarizing [Schiebinger], Sinkhorn regularization offers several benefits compared to the classical OT problem; firstly, we can avoid limits and extremities in the solution space prescribed by the linear programming problem especially important in biological contexts. Computationally the Sinkhorn algorithm via alternating projections is substantially faster than most linear programs as well as avoiding the curse of dimensionality in computation altogether (Although the rate of Sinkhorn convergence still suffers). Finally in statistical contexts, we avoid overfitting especially in the context of working with empirical measures or estimators.
+
+\bigskip
+Unlike previous sections, we first motivate the discrete problem to build intuition before introducing the general formulation.
+
 \subsection{Sinkhorn Algorithm}
+
+\begin{definition}[Discrete Shannon-Boltzmann Entropy]
+    Let $P$ be a non-negative real matrix, then its Shannon-Boltzmann Entropy is given by
+    \[
+    H(P) = - \sum_{i, j}P_{i, j}\log(P_{i,j})
+    \]
+    With the convention that $0\log(0) = 0$.
+\end{definition}
+
+\begin{definition}[Discrete Entropic OT]
+    Following the assumptions of Definition 3.12, for $\varepsilon > 0$, then the discrete Sinkhorn Kantorovich problem is given by
+    \[
+    L_C^\varepsilon(a, b) = \min_{P \in U(a, b)} \sum_{i, j} C_{i,j} P_{i,j} - \varepsilon H(P).
+    \]
+\end{definition}
+
+Similarly to the discrete Kantorovich problem, existence is always guaranteed, indeed the stronger condition that the optimal matrix is unique.
+
+\begin{proposition}
+    Assume that $a, b$ are probability histograms and $C > 0$ is finite. Then the above problem admits a unique minimizer.
+\end{proposition}
+
+\begin{proof}
+    We previously established that $U(a, b)$ is non-empty via the product coupling and (sequentially) compact. Since we've established that $H(0) = 0$ then RHS is cts in $P$ so by EVT there exists a minimizer. Since the function $r \log r$ strictly convex on $[0, \infty)$ given $0 \log 0 = 0$. Then the negative of the Hessian is given by $-\nabla^2 H(P) = \text{diag}(\frac{1}{P_{i, j}})$ is positive definite as all the eigenvalues $\frac{1}{P_{i, j}}$ are positive for all $i, j$ on the relative interior, and since the unregularized problem is linear, the objective function is strictly convex hence a unique minimizer is attained.
+\end{proof}
+
+We provide a brief description of the algorithm after establishing the following proposition.
+
+\begin{proposition}[Decomposition of Transport Matrix]
+    Suppose $P$ solves Proposition 6.3; then $P$ is unique iff there exists $(u, v) \in \mathbb{R}_{+}^n \times \mathbb{R}_+^m$ such that
+    \[
+    \forall i, j \in [n] \times [m], \ P_{i, j} = u_i K_{i, j} v_j, \ \ K_{i, j} = e^\frac{-C_{i, j}}{\varepsilon}.
+    \]
+\end{proposition}
+
+\begin{proof}
+WLOG let all $a_i, b_j > 0$, we claim that $P_{i, j} > 0$ for all $i, j$. Suppose by contradiction that there exists some $P_{i, j} = 0$, then for sufficiently small $t$, $P_t = (1-t)P + t(a \otimes b)$ remains feasible. Then the directional derivative of $H$ is given by
+\[
+\frac{d}{dt}H(P_t) = -\sum_{i, j} (a_i b_j - P_{i, j})\log((1-t)P_{i, j} + ta_ib_j)
+\]
+Which precisely equals $-\infty$ when $t = 0$ so $L_C^\varepsilon$ decreases in $t$ which contradicts the optimality of $P$. Therefore each entry of $P$ must be strictly positive.
+
+\bigskip
+Having established this, we set up the Lagrangian multiplier problem to be
+\[
+L(P, f, g) = \langle P, C \rangle - \varepsilon H(P) + \langle f, a - P \mathbf{1}_m \rangle + \langle g, b - P^T \mathbf{1}_n \rangle
+\]
+\[
+\Rightarrow \frac{\partial L}{\partial P_{i, j}} = C_{i, j} + \varepsilon(\log(P_{i, j})+1) - f_i - g_j = 0
+\]
+\[
+\Rightarrow P_{i, j} = e^{\frac{(f_i + g_j - C_{i, j})}{\varepsilon}-1}, u_i = e^{\frac{f_i}{\varepsilon}-1}, v_j = e^{\frac{g_j}{\varepsilon}}.
+\]
+\end{proof}
+
+Then Sinkhorn's algorithm simultaneously solve two problems; after initializing arbitrary vectors $u_0, v_0$ we iterate
+\[
+u^{(l+1)} = \frac{a}{Kv^{(l)}}, \ v^{(l+1)} = \frac{b}{K^T u^{(l+1)}}
+\]
+and terminate the algorithm when $u^{(l + 1)} \approx u^{(l)}, v^{(l+1)} \approx v^{(l)}$ therefore $P^{(l)} = u^{(l)} K v^{(l)} \approx P$.
+
+\bigskip
+Below is a simple numerical example of comparing the original vs regularized OT problem for 1D symmetric $\text{Beta}(2, 5$) and $\text{Beta}(5, 2)$ distributions respectively. Notice that the graph becomes blurrier for larger $\varepsilon$ values which is indeed consistent with the claim of avoiding extremities in the solution space as the regularized coupling has strictly larger support, as well as reducing overfitting in statistical contexts.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{Discrete_Sinkhorn.png}
+    \caption*{\footnotesize \textit{Figure 6.1.1}: Unregularized and Sinkhorn-regularized Kantorovich couplings for two pairwise symmetric Beta distributions under different parameters $\varepsilon$. }
+    \label{fig:placeholder}
+\end{figure}
 
 \newpage
 \subsection{General Formulation}
+
+For the measure-theoretic Sinkhorn formulation we modify the objective slightly by using the KL divergence instead of the relative entropy.
+
+\begin{definition}[KL-Divergence]
+    Let $\pi, \xi$ be non-negative finite measures on $X \times Y$, then the KL divergence from $\pi$ to $\xi$ is given by
+    \[
+    KL(\pi \,| \,\xi) = \int_{X \times Y}\log(\frac{d\pi}{d\xi})d\pi+\xi(X \times Y) - \pi(X \times Y).
+    \]
+    By convention we let $KL(\pi \, | \, \xi) = \infty$ if $\pi$ is not abs cts wrt $\xi$. Otherwise $\frac{d\pi}{d\xi}$ is the Radon-Nikodym derivative.
+\end{definition}
+
+\begin{definition}[Continuous Entropic OT]
+    Following the assumptions of Definition 3.5, for $\varepsilon > 0$, then the continuous analogue of Definition 6.2 is given by
+    \[
+    \mathcal L_c^\varepsilon(\mu, \nu) = \inf_{\pi \in \Gamma(\mu, \nu)}\displaystyle \int c(x, y) \, d\pi(x,y) + \varepsilon KL(\pi \, | \, \mu \otimes \nu).
+    \]
+\end{definition}
+
+Intuitively the LHS should converge to the unregularized value $\mathcal W_p^p$ when $\varepsilon \rightarrow 0$. We will defer the existence and uniqueness proof to the following section and establish duality in one fell swoop.
+
+\begin{proposition}[Weak and $\varepsilon$ Convergence]
+    Let $X, Y$ be compact metric spaces, $c: X \times Y \rightarrow [0, \infty]$ and $\mu \in \mathcal{P}(X), \nu \in \mathcal P (Y)$. Assume finite entropy couplings are dense in $\Gamma(\mu, \nu)$ wrt weak convergence, for $\varepsilon > 0$ let $\pi_\varepsilon$ be the corresponding minimizer of EOT problem. Then $\mathcal L_c^\varepsilon \downarrow \mathcal L_c$ as $\varepsilon \downarrow 0$ and every weak cluster point of $\{\pi_\varepsilon\}_\varepsilon$ is an optimal plan for the unregularized problem. As $\varepsilon \rightarrow \infty$,
+    \[
+    \pi_\varepsilon \rightarrow \mu \otimes \nu \text{ in TV}, \ \mathcal L_c^\varepsilon \rightarrow \displaystyle \int_{X \times Y} c \, d\mu \,d\nu.
+    \]
+\end{proposition}
+
+\begin{proof}
+    Take a sequence $\varepsilon_n \rightarrow 0$ and cluster point $\pi^*$ of $\pi_{\varepsilon_k}$. Since $KL(\pi \, | \, \mu \otimes \nu) \geq 0$ on probability couplings,
+    \[
+    \liminf_{n} \mathcal L_c^{\varepsilon_n}(\mu, \nu) \geq \liminf_n \displaystyle \int c \, d\pi_{\varepsilon_n} = \int c \, d\pi^* \geq \mathcal L_c(\mu, \nu).
+    \]
+    But by density $\forall \delta > 0$ there exists $\pi^\delta \in \Gamma(\mu, \nu)$ such that $KL(\pi^\delta \, | \, \mu \otimes \nu) < \infty$ and $\displaystyle \int c \, d\pi^\delta \leq \mathcal L_c(\mu, \nu) + \delta$. Then $\limsup_{n} \mathcal L_c^{\varepsilon_n}(\mu, \nu) \leq \displaystyle \int c \, d\pi^\delta$ and letting $\delta \rightarrow 0$ forces $\displaystyle \int c \, d\pi^* = \mathcal L_c(\mu, \nu)$ hence $\pi^*$ attains the Kantorovich value.
+
+    \bigskip
+    Now if $\varepsilon \rightarrow \infty$, Pinsker's Inequality gives us 
+    \[
+    TV(\pi_\varepsilon \, | \, \mu \otimes \nu)^2 = \lvert \pi_\varepsilon - \mu \otimes \nu \lvert_{TV}^2 \leq 2KL(\pi_\varepsilon \, | \, \mu \otimes \nu) \propto \frac{1}{\varepsilon} \displaystyle \int c \, d(\mu \otimes \nu) \rightarrow 0
+    \]
+    So indeed we have convergence in TV and subsequently $\mathcal L_c^\varepsilon \rightarrow \displaystyle \int c\, d(\mu \otimes \nu) + KL(\mu \otimes \nu \, | \, \mu \otimes \nu) = \int c \, d\mu \, d\nu$ by Fubini-Tonelli as $c \in L^+$.
+\end{proof}
 
 \newpage
 \subsection{Sinkhorn Duality}
 
 \newpage
 \section{Robustness of Quantile-Based Optimal Transport}
+We take an intermission in the textbook and provide a brief exposition on the current literature in optimal transport and its applications. 
 \subsection{Motivation}
 
 \newpage
@@ -1681,6 +1891,11 @@ The proof is identical to the continuous case (One can use minimax criterion), a
 \subsection{Wasserstein Gradient Flows}
 
 \end{spacing}
+\newpage
+
+\section{Appendix}
+We outline the select proofs of several major theorems in measure theory for completeness.
+
 \newpage
 
 \bibliographystyle{amsplain}
@@ -1759,7 +1974,17 @@ royden real analysis
 
 avella medina and gonzalez sanz robustness
 
+leonard renyi geometry
+
 figalli OT WGF
+
+OT wiki
+
+mertens 2014
+
+liero 2018
+
+https://personal.math.ubc.ca/~geoff/courses/W2019T1/Lecture13.pdf?utm_source=chatgpt.com#page=6
 
 \end{thebibliography}
 % ============================================================

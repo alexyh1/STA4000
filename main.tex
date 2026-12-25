@@ -85,7 +85,7 @@ into another. In recent years, it has found widespread applications in computer 
 Topics include: Monge and Kantorovich formulation, Wasserstein distances,
 c-cyclical monotonicity, dual problems, entropic regularization, statistical
 convergence, generalized optimal transport problems (Weak
-OT, unbalanced OT, Wasserstein barycenters, etc). Computational approaches and numerical algorithms will also be introduced. Weekly discussions involve literature reviews on recent papers and presenting proofs from the textbook(s). Final report and presentation will be done on the paper ``Breakdown properties of optimal transport maps: general transportation costs" by Alberto González-Sanz and Marco Avella Medina including proposed extensions. The focus of this report is on the detailed study of the underlying theoretical arguments rather than the applications of optimal transport methods. While these notes follow the main text of ``Optimal Transport for Machine Learners" by Gabriel Peyré, I will try to make it instructional by generalizing the textbook, data exercises and independent results. Code implementations for all figures are available at \url{https://github.com/alexyh1/STA4000}.
+OT, unbalanced OT, Wasserstein barycenters, etc). Computational approaches and numerical algorithms will also be introduced. Weekly discussions involve literature reviews on recent papers and presenting proofs from the textbook(s). Final report and presentation will be done on the paper ``Breakdown properties of optimal transport maps: general transportation costs" by Alberto González-Sanz and Marco Avella Medina including proposed extensions. The focus of this report is on the detailed study of the underlying theoretical arguments rather than the applications of optimal transport methods. While these notes follow the main text and proofs of ``Optimal Transport for Machine Learners" by Gabriel Peyré, certain sections differ in their organization, motivation and presentation. I will try to make it instructional by generalizing the textbook, including data exercises and expanding omitted details. Code implementations for all figures are available at \url{https://github.com/alexyh1/STA4000}.
 \newline
 \newline
 Pre/Co-Requisites: MAT1000 Real Analysis I, STA2111 Probability Theory I.
@@ -96,6 +96,14 @@ Supplemental Texts: Statistical Optimal Transport by Chewi et al, Topics in Opti
 
 \end{spacing}
 \end{abstract}
+
+\newpage
+\section*{Acknowledgements}
+
+\ \ \ \ During the preparation of this report, the author used ChatGPT (OpenAI) to assist with mathematical arguments, literature review, numerical implementations and language editing. The majority of the exposition and derivations were completed independently and some sections are modified from the book. The author has reviewed all mathematical output and takes full responsibility for the correctness and conclusions in this report. 
+
+\bigskip
+I would like to thank Professor Ting-Kam Leonard Wong for taking me in as well as his time and guidance throughout this reading course.
 
 \newpage
 
@@ -426,7 +434,7 @@ Once a feasible transport map is established, a natural question is to formulate
     \]
     Then for bounded 1-Lipschitz functions $h$,
     \[
-    \bigg \lvert \displaystyle \int hd\nu - \displaystyle \int h d\mu \rvert = \bigg \lvert \displaystyle \int (h(T_k(x) - h(x))d\mu(x) \bigg \rvert \leq \int d_x(T_k(x)) d\mu(x) \leq (\int d_x(T_k(x))^p d\mu(x))^p \rightarrow 0.
+    \bigg \lvert \displaystyle \int hd\nu - \displaystyle \int h d\mu \rvert = \bigg \lvert \displaystyle \int (h(T_k(x) - h(x))d\mu(x) \bigg \rvert \leq \int d_x(T_k(x)) d\mu(x) \leq \bigg(\int d_x(T_k(x))^p d\mu(x)\bigg)^\frac{1}{p} \rightarrow 0.
     \]
     Since 1-Lipschitz functions separate probability measures on metric spaces, it follows $\mu = \nu$.
 
@@ -718,7 +726,7 @@ Under symmetry of Brenier's Theorem we have $A\Sigma_\mu A = \Sigma_\nu$. We pro
 \end{proposition}
 
 \begin{proof}
-    For the first claim multiply both sides by $\Sigma_\mu^\frac{1}{2}$ gives $(\Sigma_\mu^\frac{1}{2} A \Sigma_\mu^\frac{1}{2})^2 = \Sigma_\mu^\frac{1}{2}A\Sigma_\mu^\frac{1}{2}$ and $\Sigma_\mu^\frac{1}{2}A\Sigma_\mu^\frac{1}{2}$ is symmetric PD and the unique positive square root on RHS, and the identity of $A$ above is also unique therefore the expressions match.
+    For the first claim multiply both sides by $\Sigma_\mu^\frac{1}{2}$ gives $(\Sigma_\mu^\frac{1}{2} A \Sigma_\mu^\frac{1}{2})^2 = \Sigma_\mu^\frac{1}{2}\Sigma_\nu \Sigma_\mu^\frac{1}{2}$ and $\Sigma_\mu^\frac{1}{2}A\Sigma_\mu^\frac{1}{2}$ is symmetric PD and the unique positive square root on RHS, and the identity of $A$ above is also unique therefore the expressions match.
     \newline
 
     For the second statement, notice that $T$ is optimal under Brenier; then
@@ -895,9 +903,20 @@ Unlike the Monge push-forward constraint, the feasible set is never empty, given
     for all bounded measurable $h$. Equivalently $\mu \otimes \nu$ is the product measure on the sigma-algebra $\mathcal A\otimes\mathcal B =\sigma\big(\{A\times B:A\in\mathcal A,\ B\in\mathcal B\}\big)$ where $\mathcal A$ and $\mathcal B$ are sigma algebras for $X$ and $Y$ respectively and uniquely represented by $\mu \otimes \nu (A \times B) = \mu(A) \nu(B)$ for $A \in \mathcal A, B \in \mathcal B$.
 \end{definition}
 
-Even though the feasibility set is non-empty, the tensor coupling is almost never optimal in practice.
+We can now define a rigorous formulation of the Kantorovich Problem;
+\begin{definition}[Kantorovich Problem]
+        Given $\mu \in \mathcal{M}_1^+(X), \ \nu \in \mathcal{M}_1^+(Y)$ and cost function $c: X \times Y \rightarrow [0, \infty]$, Kantorovich's problem is formulated as
+        \[
+        \mathcal{L}_c(\mu, \nu) = \inf_{\pi \in \Gamma(\mu, \nu)} \displaystyle \int_{X \times Y}c(x, y)d\pi(x, y).
+        \]
+        An equivalent formulation can be defined as
+        \[
+        \mathcal{L}_c(\mu, \nu) = \inf_{U \sim \mu, V \sim \nu}\mathbb{E}(c(U, V))
+        \]
+        where $U, V$ are random variables.
+    \end{definition}
 
-\newpage
+Even though the feasibility set is non-empty, the tensor coupling is almost never optimal in practice.
 
 \begin{proposition}[Degeneracy of Tensor Coupling]
     Assume $X, Y$ are compact metric spaces and $c: X \times Y \rightarrow [0, \infty]$ is cts; the following statements are equivalent;
@@ -937,19 +956,6 @@ Even though the feasibility set is non-empty, the tensor coupling is almost neve
     
 \end{proof}
 
-We can now define a rigorous formulation of the Kantorovich Problem;
-\begin{definition}[Kantorovich Problem]
-        Given $\mu \in \mathcal{M}_1^+(X), \ \nu \in \mathcal{M}_1^+(Y)$ and cost function $c: X \times Y \rightarrow [0, \infty]$, Kantorovich's problem is formulated as
-        \[
-        \mathcal{L}_c(\mu, \nu) = \inf_{\pi \in \Gamma(\mu, \nu)} \displaystyle \int_{X \times Y}c(x, y)d\pi(x, y).
-        \]
-        An equivalent formulation can be defined as
-        \[
-        \mathcal{L}_c(\mu, \nu) = \inf_{U \sim \mu, V \sim \nu}\mathbb{E}(c(U, V))
-        \]
-        where $U, V$ are random variables.
-    \end{definition}
-
 Unlike Monge's problem, Kantorovich achieves an optimum under fairly generous regularity conditions.
 
 \begin{proposition}[Existence of Kantorovich Solution(s) under Compact Spaces]
@@ -959,7 +965,7 @@ Unlike Monge's problem, Kantorovich achieves an optimum under fairly generous re
 \begin{proof}
     Non-emptiness of constraint set has been proven; $X \times Y$ is compact hence complete therefore Polish. Since $X, Y$ are individually Polish spaces, for every Borel probability measure $\mu$ and $\nu$ are tight respectively so for $\varepsilon > 0$ and any coupling $\pi \in \Gamma(\mu, \nu)$ there exist compact sets $K_X, K_Y$ such that $\mu(K_X), \nu(K_Y) > 1 -\frac{\varepsilon}{2}$. Then 
     \[
-    \pi((K_X \times K_Y)^c) \leq \pi(K_X^c \times Y) + \pi(X \times K_Y^c) = \mu(K_X^c) + \nu(K_Y^c) \geq 1 - \varepsilon
+    \pi((K_X \times K_Y)^c) \leq \pi(K_X^c \times Y) + \pi(X \times K_Y^c) = \mu(K_X^c) + \nu(K_Y^c) <\frac{\varepsilon}{2} + \frac{\varepsilon}{2} = \varepsilon
     \]
     So $\Gamma(\mu, \nu)$ is uniformly tight. By Prokhorov's Theorem the constraint set is relatively compact wrt weak convergence. 
     
@@ -1059,7 +1065,7 @@ Kantorovich invented the first form of linear programming such that the transpor
 \end{definition}
 
 \begin{proposition}[Existence of Discrete Kantorovich Solution]
-    A solution to Definition 2.11 always exists (Not always unique).
+    A solution to Definition 3.12 always exists (Not always unique).
 \end{proposition}
 
 \begin{proof}
@@ -1071,15 +1077,15 @@ Kantorovich invented the first form of linear programming such that the transpor
 \end{proposition}
 
 \begin{proof}
-    For $t \in [0, 1]$ and $(a_0, b_0), (a_1, b_1) \in \Sigma_n \times \Sigma_m$ with optimal matrices $P_0, P_1$ we have $tP_0 + (1-t)P_1 \in U(t(a_0, b_0) + (1-t)(a_1, b_1))$ so
+    For $t \in [0, 1]$ and $(a_0, b_0), (a_1, b_1) \in \Sigma_n \times \Sigma_m$ with optimal matrices $P_0, P_1$ we have $(1-t)P_0 + tP_1 \in U((1-t)(a_0, b_0) + t(a_1, b_1))$ so
     \[
-    L_C(t(a_0, b_0) + (1-t)(a_1, b_1)) \leq \langle C, tP_0 + (1-t)P_1 \rangle = tL_C(a_0, b_0) + (1-t)L_C(a_1, b_1)
+    L_C((1-t)(a_0, b_0) + t(a_1, b_1)) \leq \langle C, (1-t)P_0 + tP_1 \rangle = (1-t)L_C(a_0, b_0) + tL_C(a_1, b_1)
     \]
-    Where the last equality follows from linearity of $L_C$.
+    Where the last equality follows from convexity of $L_C$.
 
     For fixed marginals $a, b$, every $P \in U(a, b)$ satisfies
     \[
-    \langle tC_0 + (1-t)C_1, P \rangle \geq tL_{C_0}(a, b) + (1-t)L_{C_1}(a, b)
+    \langle (1-t)C_0 + tC_1, P \rangle \geq (1-t)L_{C_0}(a, b) + tL_{C_1}(a, b)
     \]
     Concavity follows from taking the LHS minimum.
 \end{proof}
@@ -1282,7 +1288,7 @@ Monge distance can be generalized into the Kantorovich case via Wasserstein dist
 \begin{remark}
     We can strengthen Proposition 4.4 with the additional claim that $\mathcal W_p$ is always finite on $\mathcal P_p(X)$ due to the feasibility of the product coupling; $c(x,y) = d(x,y)^p$ is cts due to cty of the metric function, then by Fubini-Tonelli's,
     \[
-    \mathcal W_p(\mu, \nu) \leq \displaystyle \int d(x, y)^p \, d(\mu \otimes \nu)(x,y) \leq 2^{p-1} \int_{X \times X} (d(x, x_0)^p + d(x_0, y)^p) \, d(\mu \otimes \nu)
+    \mathcal W_p^p(\mu, \nu) \leq \displaystyle \int d(x, y)^p \, d(\mu \otimes \nu)(x,y) \leq 2^{p-1} \int_{X \times X} (d(x, x_0)^p + d(x_0, y)^p) \, d(\mu \otimes \nu)
     \]
     \[
     = 2^{p - 1} \left(\int_X d(x, x_0)^p d\mu + \int_X d(x_0, y)^p d\nu \right) < \infty.
@@ -1722,7 +1728,7 @@ In fact, $c$-transforms are particularly the mechanism that gives us the optimal
 \end{proposition}
 
 \begin{proof}
-    Let $D = \sup_{(f, g) \in \mathcal R_c} \displaystyle \int f \, d\mu + \int g \, d\nu$ and take a maximizing sequence $\{(f_n, g_n)\}_{n = 1}^\infty \subset \mathcal R_c$, then replace $g_n = f_n^c$ and $f_n = g_n^\bar{c}$ via Proposition 5.15. WLOG we can get $f_n(x_0) = 0$ for some $x_0$ for all $n$, then since $f_n = g_n^\bar{c}$ we have $\forall x, x' \in X$,
+    Let $D = \sup_{(f, g) \in \mathcal R_c} \displaystyle \int f \, d\mu + \int g \, d\nu$ and take a maximizing sequence $\{(f_n, g_n)\}_{n = 1}^\infty \subset \mathcal R_c$, then replace $g_n = f_n^c$ and $f_n = g_n^\bar{c}$ via Proposition 5.15 and we can extend to everywhere equality instead of a.e. without changing the value of the objective. WLOG we can get $f_n(x_0) = 0$ for some $x_0$ for all $n$, then since $f_n = g_n^\bar{c}$ we have $\forall x, x' \in X$,
     \[
     \lvert f_n(x) - f_n(x') \rvert = \lvert \inf_y \{c(x, y) - g_n(y)\} - \inf_y \{c(x', y) - g_n(y)\}\rvert \leq \sup_y \lvert c(x, y) - c(x', y) \rvert \leq 2\lvert c\rvert_\infty
     \]
@@ -1785,10 +1791,10 @@ WLOG let all $a_i, b_j > 0$, we claim that $P_{i, j} > 0$ for all $i, j$. Suppos
 \[
 \frac{d}{dt}H(P_t) = -\sum_{i, j} (a_i b_j - P_{i, j})\log((1-t)P_{i, j} + ta_ib_j)
 \]
-Which precisely equals $-\infty$ when $t = 0$ so $L_C^\varepsilon$ decreases in $t$ which contradicts the optimality of $P$. Therefore each entry of $P$ must be strictly positive.
+Which precisely equals $\infty$ when $t = 0$ so $L_C^\varepsilon$ decreases in $t$ which contradicts the optimality of $P$. Therefore each entry of $P$ must be strictly positive.
 
 \bigskip
-Having established this, we set up the Lagrangian multiplier problem to be
+Having established this, we set up the Lagrangian multiplier problem (Details to taste in Section 6.3) to be
 \[
 L(P, f, g) = \langle P, C \rangle - \varepsilon H(P) + \langle f, a - P \mathbf{1}_m \rangle + \langle g, b - P^T \mathbf{1}_n \rangle
 \]
@@ -1798,6 +1804,7 @@ L(P, f, g) = \langle P, C \rangle - \varepsilon H(P) + \langle f, a - P \mathbf{
 \[
 \Rightarrow P_{i, j} = e^{\frac{(f_i + g_j - C_{i, j})}{\varepsilon}-1}, u_i = e^{\frac{f_i}{\varepsilon}-1}, v_j = e^{\frac{g_j}{\varepsilon}}.
 \]
+And the strict positivity guarantees that the candidates above are indeed maximizers to the Lagrangian.
 \end{proof}
 
 Then Sinkhorn's algorithm simultaneously solve two problems; after initializing arbitrary vectors $u_0, v_0$ we iterate
@@ -1807,7 +1814,7 @@ u^{(l+1)} = \frac{a}{Kv^{(l)}}, \ v^{(l+1)} = \frac{b}{K^T u^{(l+1)}}
 and terminate the algorithm when $u^{(l + 1)} \approx u^{(l)}, v^{(l+1)} \approx v^{(l)}$ therefore $P^{(l)} = u^{(l)} K v^{(l)} \approx P$.
 
 \bigskip
-Below is a simple numerical example of comparing the original vs regularized OT problem for 1D symmetric $\text{Beta}(2, 5$) and $\text{Beta}(5, 2)$ distributions respectively. Notice that the graph becomes blurrier for larger $\varepsilon$ values which is indeed consistent with the claim of avoiding extremities in the solution space as the regularized coupling has strictly larger support, as well as reducing overfitting in statistical contexts.
+We will motivate the continuous problem shortly but the figure below is to give intuition. Below is a simple numerical example of comparing the original vs regularized OT problem for 1D symmetric $\text{Beta}(2, 5$) and $\text{Beta}(5, 2)$ distributions respectively. Notice that the graph becomes blurrier for larger $\varepsilon$ values which is indeed consistent with the claim of avoiding extremities in the solution space as the regularized coupling has strictly larger support, as well as reducing overfitting in statistical contexts.
 
 \begin{figure}[H]
     \centering
@@ -1830,7 +1837,7 @@ For the measure-theoretic Sinkhorn formulation we modify the objective slightly 
 \end{definition}
 
 \begin{definition}[Continuous Entropic OT]
-    Following the assumptions of Definition 3.5, for $\varepsilon > 0$, then the continuous analogue of Definition 6.2 is given by
+    Following the assumptions of Definition 3.4, for $\varepsilon > 0$, then the continuous analogue of Definition 6.2 is given by
     \[
     \mathcal L_c^\varepsilon(\mu, \nu) = \inf_{\pi \in \Gamma(\mu, \nu)}\displaystyle \int c(x, y) \, d\pi(x,y) + \varepsilon KL(\pi \, | \, \mu \otimes \nu).
     \]
@@ -1839,7 +1846,7 @@ For the measure-theoretic Sinkhorn formulation we modify the objective slightly 
 Intuitively the LHS should converge to the unregularized value $\mathcal W_p^p$ when $\varepsilon \rightarrow 0$. We will defer the existence and uniqueness proof to the following section and establish duality in one fell swoop.
 
 \begin{proposition}[Weak and $\varepsilon$ Convergence]
-    Let $X, Y$ be compact metric spaces, $c: X \times Y \rightarrow [0, \infty]$ and $\mu \in \mathcal{P}(X), \nu \in \mathcal P (Y)$. Assume finite entropy couplings are dense in $\Gamma(\mu, \nu)$ wrt weak convergence, for $\varepsilon > 0$ let $\pi_\varepsilon$ be the corresponding minimizer of EOT problem. Then $\mathcal L_c^\varepsilon \downarrow \mathcal L_c$ as $\varepsilon \downarrow 0$ and every weak cluster point of $\{\pi_\varepsilon\}_\varepsilon$ is an optimal plan for the unregularized problem. As $\varepsilon \rightarrow \infty$,
+    Let $X, Y$ be compact metric spaces, $c: X \times Y \rightarrow [0, \infty]$ is continuous and $\mu \in \mathcal{P}(X), \nu \in \mathcal P (Y)$. Assume finite entropy couplings are dense in $\Gamma(\mu, \nu)$ wrt weak convergence, for $\varepsilon > 0$ let $\pi_\varepsilon$ be the corresponding minimizer of EOT problem. Then $\mathcal L_c^\varepsilon \downarrow \mathcal L_c$ as $\varepsilon \downarrow 0$ and every weak cluster point of $\{\pi_\varepsilon\}_\varepsilon$ is an optimal plan for the unregularized problem. As $\varepsilon \rightarrow \infty$,
     \[
     \pi_\varepsilon \rightarrow \mu \otimes \nu \text{ in TV}, \ \mathcal L_c^\varepsilon \rightarrow \displaystyle \int_{X \times Y} c \, d\mu \,d\nu.
     \]
@@ -1855,13 +1862,253 @@ Intuitively the LHS should converge to the unregularized value $\mathcal W_p^p$ 
     \bigskip
     Now if $\varepsilon \rightarrow \infty$, Pinsker's Inequality gives us 
     \[
-    TV(\pi_\varepsilon \, | \, \mu \otimes \nu)^2 = \lvert \pi_\varepsilon - \mu \otimes \nu \lvert_{TV}^2 \leq 2KL(\pi_\varepsilon \, | \, \mu \otimes \nu) \propto \frac{1}{\varepsilon} \displaystyle \int c \, d(\mu \otimes \nu) \rightarrow 0
+    TV(\pi_\varepsilon \, | \, \mu \otimes \nu)^2 = \lvert \pi_\varepsilon - \mu \otimes \nu \lvert_{TV}^2 \leq 2KL(\pi_\varepsilon \, | \, \mu \otimes \nu) \propto \frac{2}{\varepsilon} \displaystyle \int c \, d(\mu \otimes \nu) \rightarrow 0
     \]
     So indeed we have convergence in TV and subsequently $\mathcal L_c^\varepsilon \rightarrow \displaystyle \int c\, d(\mu \otimes \nu) + KL(\mu \otimes \nu \, | \, \mu \otimes \nu) = \int c \, d\mu \, d\nu$ by Fubini-Tonelli as $c \in L^+$.
 \end{proof}
 
 \newpage
 \subsection{Sinkhorn Duality}
+The general Sinkhorn problem is best solved through its dual problem which unlike the previous sections will indeed recover the optimal coupling via the iterative algorithm. 
+
+We recall that in Proposition 5.16 that we have strong duality for the unregularized problem and the Wasserstein distance can be computed as 
+\[
+\mathcal W_p^p(\mu, \nu) = \sup_{f \in \mathcal C(X), \ g \in \mathcal C(Y)} \bigg(\displaystyle \int f \, d\mu + \int g \, d\nu - l(f, g)\bigg)
+\]
+Where $l(f, g)$ is the piecewise function given by 0 when $f + g \leq c$ $\mu \otimes \nu$-a.e. and $\infty$ otherwise. 
+
+\bigskip
+While this formulation is perfectly fine for establishing strong Kantorovich duality, the fact that $l$ is discontinuous, \textit{a fortiori} not smooth, can cause problems in the actual computation itself. We introduced an $\varepsilon$-smoothed variation of the dual problem above given by 
+\[
+\mathcal W_{p, \varepsilon}^p(\mu, \nu) = \sup_{f \in \mathcal C(X), \ g \in \mathcal C(Y)} \bigg( \int f \, d\mu + \int g \, d\nu - l_\varepsilon(f, g)\bigg) \ (\varepsilon > 0)
+\]
+Where $l_\varepsilon(f, g) = \varepsilon \displaystyle \iint ( e^{\frac{f(x) + g(y) - c(x, y)}{\varepsilon}}-1) \, d\mu(x) d\nu(y)$. Furthermore, $l_\varepsilon \downarrow l$ when $\varepsilon \rightarrow 0$.
+
+\begin{lemma}
+    For any measurable $f, g$, $\lim\limits_{\varepsilon \downarrow 0} l_\varepsilon(f,g) = l(f,g)$.
+\end{lemma}
+
+\begin{proof}
+    First assume that $l = 0$ so $f(x) + g(y) \leq c(x, y)$ $\mu \otimes \nu$-a.e. Then $ \displaystyle \iint ( e^{\frac{f(x) + g(y) - c(x, y)}{\varepsilon}}-1) \, d\mu(x) d\nu(y)$ is bounded as $\varepsilon \downarrow 0$ so $l_\varepsilon \downarrow 0$. Now if $l = \infty$, there exists $\delta$ and a set $U$ with positive $\mu \otimes \nu$-measure such that $e^{\frac{f(x) + g(y) - c(x, y)}{\varepsilon}} \geq e^\frac{\delta}{\varepsilon}$ on $U$ ($f + g > c$ on $U$). Hence
+    \[
+    \varepsilon \displaystyle \iint ( e^{\frac{f(x) + g(y) - c(x, y)}{\varepsilon}}-1) \, d\mu(x) d\nu(y) \geq \varepsilon \int_U (e^\frac{\delta}{\varepsilon} - 1) d(\mu \otimes \nu) \geq \varepsilon e^\frac{\delta}{\varepsilon} (\mu \otimes \nu)(U) - \varepsilon \rightarrow \infty
+    \]
+    As $\varepsilon \rightarrow \infty$ which completes the proof.
+\end{proof}
+
+This $\varepsilon$-smoothing to the dual is precisely the key for establishing weak duality between the primal entropic Kantorovich problem and the dual formulation. We omit the proof above for brevity and refer the reader to the details in [Chewi] Section 4.1.
+
+\begin{theorem}[Weak Entropic Duality]
+    Let $X, Y$ be compact metric spaces, $\mu \in \mathcal{M}^+(X), \ \nu \in \mathcal{M}^+(Y), \ c: X \times Y \rightarrow [0, \infty]$ be continuous, then
+    \[
+    \inf_{\pi \in \Gamma(\mu, \nu)}\displaystyle \int c(x, y) \, d\pi(x,y) + \varepsilon KL(\pi \, | \, \mu \otimes \nu) \geq \sup_{f \in \mathcal C(X), \ g \in \mathcal C(Y)} \bigg( \int f \, d\mu + \int g \, d\nu - l_\varepsilon(f, g)\bigg).
+    \]
+\end{theorem}
+
+Furthermore, solutions to the primal problem can directly be identified conditional on knowing the maximizers of the dual RHS. Indeed the following proposition shows that strong duality holds once identifying such a pair of optimal potentials.
+
+\begin{proposition}
+    Let $f^*, g^*$ solve the RHS of Theorem 6.9. Then define $\pi^*$ by
+    \[
+    d\pi^*(x, y) = \exp\bigg(\frac{f^*(x) + g^*(y) - c(x, y)}{\varepsilon)}\bigg) \, d\mu(x) d\nu(y).
+    \]
+    $\pi^*$ uniquely solves the primal problem and strong duality holds.
+\end{proposition}
+
+\begin{proof}
+    It suffices to show that $\pi^*$ is a solution to the primal problem since uniqueness follows from strict convexity of $KL(\pi \, | \, \mu \otimes \nu)$. Clearly $\pi^*$ is positive so we first show that $\pi^* \in \Gamma(\mu, \nu)$. We need to show that for any Borel $A$,
+    \[
+    \nu(A) = \displaystyle \int_A \int \exp \bigg( \frac{f^*(x) +g^*(y) - c(x, y)}{\varepsilon} \bigg) \, d\mu(x) d\nu(y).
+    \]
+    
+    Equivalently we need to show
+    \[
+    \int \exp \bigg( \frac{f^*(x) + g^*(y) - c(x, y)}{\varepsilon} \bigg) \, d\mu(x) = 1 \ \ \nu\text{-}a.e.
+    \]
+
+    Let us define the function / soft $c$-transform
+    \[
+    \bar{g}(y) = -\varepsilon \log \displaystyle \int \exp \bigg( \frac{f^*(x) - c(x, y)}{\varepsilon}\bigg) \, d\mu(x)
+    \]
+    Now define $d\bar{\pi}(x, y) = \exp\{(f^*(x) + \bar{g}(y) - c(x, y))/\varepsilon\} \,d\mu(x)d\nu(y)$. Then $\bar{\pi}_2 = \nu$ and
+    \[
+    0 \leq KL(\bar{\pi} \, | \, \pi^*) = \int (\frac{d\bar{\pi}}{d\pi^*}\log \frac{d\bar{\pi}}{d\pi^*} - \frac{d\bar{\pi}}{d\pi^*} + 1) \, d\bar{\pi}
+    \]
+    \[
+    = \int \frac{\bar{g}(y) - g^*(y)}{\varepsilon} \, d\bar{\pi}(x, y) - \int d\bar{\pi} + \int d\pi^*
+    \]
+    \[
+    = \frac{1}{\varepsilon} \bigg( \int (\bar{g} - g^*) \, d\nu - l_\varepsilon(f^*, \bar{g}) + l_\varepsilon(f^*, g^*)\bigg).
+    \]
+    Adding 0 and multiplying by $\varepsilon$ gives
+    \[
+    0 \leq \varepsilon KL(\bar{\pi} \, | \, \pi^*) = \int \bar{g} \, d\nu + \int f^* \, d\mu - l_\varepsilon(f^*, \bar{g}) - \bigg(\int g^* \, d\nu + \int f \, d\mu - l_\varepsilon(f^*, g^*) \bigg) \leq 0
+    \]
+    Since $f^*$ and $g^*$ are optimal. Hence $KL(\bar{\pi} \, | \, \pi^*) = 0$ so $\bar{\pi} = \pi^*$ and $g^* = \bar{g}$ $\nu$-a.e. Hence
+    \[
+    \displaystyle \int \exp \bigg(\frac{f^*(x) + g^*(y) - c(x, y)}{\varepsilon} \bigg) \, d\mu(x) = \int \exp \bigg(\frac{f^*(x) + \bar{g}(y) - c(x, y)}{\varepsilon} \bigg) \, d\mu(x) = 1
+    \]
+    Which the last equality follows by definition of $\bar{g}$. Therefore $\pi^*_2 = g^*$ and by symmetry the identical argument follows such that $\pi^*_1 = f^*$ so indeed $\pi^* \in \Gamma(\mu, \nu)$.
+
+    \bigskip
+    Finally we compute the value of the primal problem via the coupling $\pi^*$:
+    \[
+    \int c(x, y) \, d\pi^*(x, y) + KL(\pi^* \, | \, \mu \otimes \nu) = \int c(x, y) \, d\pi^*(x, y) + \int (f^*(x) + g^*(y) - c(x, y)) \, d\pi^*(x, y)
+    \]
+    \[
+    = \int (f^*(x) + g^*(y)) \, d\pi^*(x, y) = \int f^*(x) \, d\mu(x) + \int g^* \, d\nu - l_\varepsilon(f^*, g^*)
+    \]
+    As $\pi^* \in \Gamma(\mu, \nu)$ is a probability measure so $l_\varepsilon(f^*, g^*) = 0$. Then from Theorem 6.9 $\pi^*$ is the corresponding coupling to the dual potentials $f^*, g^*$ and since $f^*, g^*$ are maximizers then taking the infimum of the LHS establishes strong duality.
+\end{proof}
+
+\begin{remark}
+    Notice that in the proof above we deliberately used the \textit{soft} $c$-transform instead of the hard $c$-transform established in Definition 5.13. [Cuturi] specifically outlines the failure mechanism in the Sinkhorn algorithm which can stall at hard $c$-transforms indefinitely hence the potentials do not converge. Likewise this is tied to the non-smoothness issue with $l$ and the dual of EOT circumvents this by instead introducing a smooth regularization term. 
+\end{remark}
+
+\begin{definition}[Soft c-transforms]
+    For $f \in \mathcal C(X)$ and $g \in \mathcal C(Y)$ the corresponding soft $c$-transforms of $f$ and $g$ are respectively given by
+    \[
+    f^{c, \varepsilon}(y) = -\varepsilon \log \displaystyle \int \exp \bigg( \frac{f^*(x) - c(x, y)}{\varepsilon}\bigg) \, d\mu(x),
+    \]
+    \[
+    g^{\bar{c}, \varepsilon}(x) = -\varepsilon \log \displaystyle \int \exp \bigg( \frac{g^*(y) - c(x, y)}{\varepsilon}\bigg) \, d\nu(y).
+    \]
+\end{definition}
+
+Notice that larger $\varepsilon$ values smooth out the kinked points of the hard $c$-transform of $f$.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{Soft_Hard_c-transform.png}
+    \caption*{\footnotesize \textit{Figure 6.3.1}: Soft and hard $c$-transforms for the discrete function example in Figure 5.3.1.}
+    \label{fig:placeholder}
+\end{figure}
+
+While the previous proposition establishes that the primal coupling can be backed out conditional on having the optimal dual potentials, it does not prove the existence of such $f$ and $g$. Furthermore, strong duality has only been shown once such dual potentials are found and have not yet been proven in the general case. We finish the remaining details below;
+
+\begin{proposition}[Existence of Dual Maximizers]
+    Suppose that $X = \text{supp}(\mu)$ and $Y = \text{supp}(\nu)$ are compact and $c$ is cts. Then the dual problem has solutions $f^*, g^*$ and the family of solutions is given by
+    \[
+    (f^* + \lambda, g^* - \lambda), \ \lambda \in \mathbb{R}.
+    \]
+\end{proposition}
+
+\begin{proof}
+    Normalize potentials by first imposing that $\displaystyle \int f \, d\mu = 0$. Similar to the unregularized dual case, replacing $f = g^{\bar{c}, \varepsilon}$ and $g = f^{c, \varepsilon}$ does not decrease the value of the dual objective. Hereafter, the first half of the proof (Attaining the maximum) is identical to the structure of that in Proposition 5.16 by taking a maximizing sequence and establishing uniform equi-continuity by bounding by a factor of $\lvert c \rvert_\infty < \infty$ so by the Arzelà-Ascoli Theorem there exists limit potentials of the subsequence such that we can pass the limit and attain the supremum.
+
+    \bigskip
+    To show uniqueness, let $f_1, g_1$ and $f_2, g_2$ be two optimal pairs. Then they have the same value of the dual objective such that 
+    \[
+    D_\varepsilon \bigg(\frac{f_1 + f_2}{2}, \frac{g_1 + g_2}{2} \bigg) \geq \frac{1}{2} D_\varepsilon(f_1, g_1) + \frac{1}{2}D_\varepsilon (f_2, g_2).
+    \]
+    We claim that $D_\varepsilon$ is jointly concave. Recall $D_\varepsilon$ is given by
+    \[
+    D_\varepsilon(f, g) = \int f \, d\mu + \int g \, d\nu - \varepsilon \displaystyle \iint ( e^{\frac{f \oplus g - c}{\varepsilon}}-1) \, d\mu d\nu.
+    \]
+    The first two terms are linear in $f$ and $g$ respectively, and notice that the integral of the exponential is convex and multiplying by $-\varepsilon$ and combining with linearity of integrals gives joint concavity in the objective.
+
+    \bigskip
+    Concavity of $D_\varepsilon$ forces equality in the first equation such that $\frac{f_1 + f_2}{2}$ and $\frac{g_1 + g_2}{2}$ are optimal pairs. This implies
+    \[
+    \iint e^\frac{f_1 + f_2 + g_1 + g_2 - 2c}{2\varepsilon} \, d\mu d\nu = \frac{1}{2} \iint e^\frac{f_1 + g_1 - c}{\varepsilon} \, d\mu d\nu + \frac{1}{2} \iint e^\frac{f_2 + g_2 - c}{\varepsilon} \, d\mu d\nu.
+    \]
+    Since the exponential is strictly convex equality holds iff $f_1 \oplus g_1 = f_2 \oplus g_2$ $\mu \otimes \nu$-a.e. Since $\mu, \nu$ have full support and the potentials are continuous then it follows $f_1(x) + g_1(y) = f_2(x) + g_2(y)$ for all $x \in X, y \in Y$ $\Rightarrow$ $f_1 - f_2$ and $g_1 - g_2$ are both constant which returns the family $f^* + C, g^* - C$ as all optimal for all $C$, implying that the dual objective is shift-invariant.
+\end{proof}
+
+Combining Propositions 6.9, 6.10 and 6.12 allow us to finally establish strong duality of the Kantorovich Sinkhorn problem.
+
+\begin{corollary}[Strong Entropic Duality]
+    Under the same assumptions of the above propositions we have
+    \[
+    \inf_{\pi \in \Gamma(\mu, \nu)}\displaystyle \int c(x, y) \, d\pi(x,y) + \varepsilon KL(\pi \, | \, \mu \otimes \nu) = \sup_{f \in \mathcal C(X), \ g \in \mathcal C(Y)} \bigg( \int f \, d\mu + \int g \, d\nu - l_\varepsilon(f, g)\bigg).
+    \]
+\end{corollary}
+
+Analogously we establish strong duality for the discrete entropic formulation.
+
+\begin{theorem}[Strong Duality for Discrete EOT]
+    Assume that $a, b$ are probability histograms and $C > 0$ is finite. Then we have
+    \[
+    \inf_{P \in U(a, b)} \sum_{i, j}P_{i, j} C_{i, j} + \varepsilon KL(P \, | \, a \otimes b) = \sup_{f\in \mathbb{R}^n, g \in \mathbb{R}^m} a^T f + b^T g - \varepsilon \sum_{i, j} \exp(\frac{f_i + g_j - c_{i, j}}{\varepsilon}) \, a_ib_j + \varepsilon
+    \]
+    Where the discretized Kullback-Leiber Divergence is given by $KL(P \, | \, a \otimes b) = \sum_{i, j} P_{i, j} \log(\frac{P_{i, j}}{a_ib_j})$.
+\end{theorem}
+
+\begin{proof}
+    We first show that solving the $KL$ formulation of the discrete problem is equivalent to solving the aforementioned relative entropy formulation. By definition of $KL$ we have that
+    \[
+    KL(P \, | \, a \otimes b) = \sum_{i, j} P_{i, j} \log(P_{i, j}) - \sum_{i, j} P_{i, j} \log(a_i) - \sum_{i, j} P_{i, j} \log(b_j)
+    \]
+    \[
+    = \sum_{i, j} P_{i, j} \log(P_{i, j}) - \sum_{i} a_i \log(a_i) - \sum_{j} b_j \log(b_j) = -H(P) + H(a) + H(b)
+    \]
+    \[
+    \Rightarrow \langle P, C \rangle + \varepsilon KL(P \, | \, a \otimes b) = \langle P, C \rangle - \varepsilon H(P) + \varepsilon(H(a) + H(b))
+    \]
+    Which the second equality comes from letting $P \in U(a, b)$. The last two terms are fixed so the minimization problems are equivalent.
+
+    \bigskip
+    Now we set up the Lagrangian multiplier problem given by
+    \[
+    L(P, f, g) = \sum_{i, j} C_{i, j} P_{i, j} + \varepsilon KL(P \, | \, a \otimes b) + \langle a - P \mathbf{1}_m, f \rangle + \langle b - P^T \mathbf{1}_n, g \rangle.
+    \]
+    Then finite dimensional convex optimization allows us to invoke minimax theorem such that
+    \newline
+    $\min\limits_{P \geq 0} \max\limits_{f,g} L(P,f,g) = \max\limits_{f,g} \min\limits_{P \geq 0} L(P,f,g)$ so we get
+    \[
+    \max_{f, g} \{ \langle f, a \rangle + \langle g, b \rangle + \varepsilon \min_{P \geq 0} (KL(P \, | \, a \otimes b) - \langle\frac{f \oplus g - C}{\varepsilon}, P \rangle ) \}
+    \]
+    \[
+    = \max_{f, g} \{\langle f, a \rangle + \langle g, b \rangle - \varepsilon KL^*(\frac{f \oplus g - C}{\varepsilon} \, | \, a \otimes b)\}.
+    \]
+    Where $^*$ denotes the convex conjugate, and furthermore for $\phi(r) = r \log r - r + 1$ we have $KL^*(H \, | \, a \otimes b) = \sum_{i, j} \phi^*(H_{i, j})\, a_ib_j$ and $\phi^*(s) = e^s - 1$ so letting $H_{i, j} = \frac{f_i + g_j - c_i, j{}}{\varepsilon}$ completes the proof.
+\end{proof}
+
+For completeness we provide the definitions for the discrete soft $c$-transforms below which have the identical geometric intuition and algorithmic implications as its cts counterpart.
+
+\begin{definition}[Discrete soft $c$-transform]
+    Given probability histograms $a, b$ and cost matrix $C$, the discrete soft $c$-transforms are given by
+    \[
+    (f^{c, \varepsilon})_j = -\varepsilon \log (\sum_{i = 1}^n a_i \exp (\frac{f_i - C_{i, j}}{\varepsilon})), \ (g^{\bar{c}, \varepsilon})_j = -\varepsilon \log (\sum_{i = 1}^m b_j \exp (\frac{g_j - C_{i, j}}{\varepsilon})).
+    \]
+\end{definition}
+
+Finally we end this chapter with a brief description of the Sinkhorn algorithm in its continuous formulation, for both the primal and dual problems respectively. Define the Gibbs kernel and the associated integral operators by
+\[
+k_\varepsilon(x, y) = \exp(-\frac{c(x, y)}{\varepsilon}),
+\]
+\[
+(\mathcal K_\varepsilon v)(x) = \int k_\varepsilon(x,y)v(y) \, d\nu(y), \ (\mathcal K_\varepsilon)(y) = \int k_\varepsilon(x, y) \mu(x) \, d\mu(x).
+\]
+The above propositions provide the existence of optimal dual potentials $(f_\varepsilon, g_\varepsilon)$. Then by letting $u_\varepsilon = e^{f_\varepsilon / \varepsilon}$ and $v_\varepsilon = e^{g_\varepsilon / \varepsilon}$ then the optimal probability law is given by
+\[
+\frac{d\pi_\varepsilon}{d(\mu \otimes \nu)}(x, y) = u_\varepsilon(x) k_\varepsilon(x, y) v_\varepsilon(y).
+\]
+Then the marginal constraints are exactly given by
+\[
+u_\varepsilon \mathcal K_\varepsilon v_\varepsilon = 1 \ \mu\text{-a.e. and } u_\varepsilon \mathcal K_\varepsilon^* v_\varepsilon = 1 \ \nu\text{-a.e.}
+\]
+
+For the primal problem, supposing that $v^{(0)} = 1$, then Sinkhorn enforces the two identities
+\[
+u^{(l+1)} = \frac{1}{\mathcal K_\varepsilon v^{(l)}} = \frac{1}{\displaystyle \int k_\varepsilon(x, y) v^{(l)}(y)d\nu(y)}, \ v^{(l+1)} = \frac{1}{\mathcal K_\varepsilon^* u^{(l+1)}} = \frac{1}{\displaystyle \int k_\varepsilon(x, y) u^{(l+1)}(x)d\mu(x)}
+\]
+And we repeat this algorithm until convergence such that $u^{(l+1)} \approx u^{(l)}, \ v^{(l+1)} \approx v^{(l)}$ which approximates the probability density function of $\pi_\varepsilon$.
+
+\bigskip
+For the dual formulation, initializing $g^{(0)}$ and alternating via
+\[
+f^{(l+1)} = (g^{(l)})^{\bar{c}, \varepsilon}, \ g^{(l+1)} =(f^{(l+1)})^{c, \varepsilon}
+\]
+Which is precisely the logarithmic form of the previous problem so setting $u^{(l)} = e^{f^{(l)}/\varepsilon}$ and $v^{(l)} = e^{g^{(l)}/\varepsilon}$ gives us (Along with exponentiation and kernel operations)
+\[
+u^{(l+1)} = \frac{1}{\mathcal K_\varepsilon v^{(l)}}, \ v^{(l+1)} = \frac{1}{\mathcal K_\varepsilon^* u^{(l+1)}}
+\]
+Which is precisely equivalent to solving the primal problem above, so terminating at $f^{(l+1)} \approx f^{(l)}$ and $g^{(l+1)} \approx g^{(l)}$ estimates the same density function associated with $\pi_\varepsilon$ such that the coupling itself is identifiable.
+
+\begin{remark}
+    Two things to note: The exact failure mechanism for hard $c$-transforms is precisely the identity $f^{c \bar{c} c} = f^c$ which can stall indefinitely such that the Sinkhorn iterations never converge to the true optimal potentials. Furthermore, each Sinkhorn iteration perturbs the marginals such that the estimated coupling may not be feasible itself, although this is usually not problematic for sufficiently small tolerance.
+\end{remark}
 
 \newpage
 \section{Robustness of Quantile-Based Optimal Transport}
@@ -1896,6 +2143,8 @@ We take an intermission in the textbook and provide a brief exposition on the cu
 
 \section{Appendix}
 We outline the select proofs of several major theorems in measure theory for completeness.
+
+MCT DCT Fatou Fubini-Tonelli Hahn Jordan Lebesgue RN inner outer regularity ulam tightness
 
 \newpage
 
@@ -1986,6 +2235,8 @@ mertens 2014
 liero 2018
 
 https://personal.math.ubc.ca/~geoff/courses/W2019T1/Lecture13.pdf?utm_source=chatgpt.com#page=6
+
+computational OT cuturi
 
 \end{thebibliography}
 % ============================================================

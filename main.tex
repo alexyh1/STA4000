@@ -42,7 +42,7 @@
 
 \title{
     \vspace{2cm}
-    \textbf{STA4000: Optimal Transport for Machine Learners (IPR)}\\[0.5cm]
+    \textbf{STA4000: Optimal Transport for Machine Learners}\\[0.5cm]
     
     \large A Reading Course Report
     \vspace{1cm}
@@ -85,7 +85,7 @@ into another. In recent years, it has found widespread applications in computer 
 Topics include: Monge and Kantorovich formulation, Wasserstein distances,
 c-cyclical monotonicity, dual problems, entropic regularization, statistical
 convergence, generalized optimal transport problems (Weak
-OT, unbalanced OT, Wasserstein barycenters, etc). Computational approaches and numerical algorithms will also be introduced. Weekly discussions involve literature reviews on recent papers and presenting proofs from the textbook(s). Final report and presentation will be done on the paper ``Breakdown properties of optimal transport maps: general transportation costs" by Alberto González-Sanz and Marco Avella Medina including proposed extensions. The focus of this report is on the detailed study of the underlying theoretical arguments rather than the applications of optimal transport methods. While these notes follow the main text and proofs of ``Optimal Transport for Machine Learners" by Gabriel Peyré, certain sections differ in their organization, motivation and presentation. I will try to make it instructional by generalizing the textbook, including data exercises and expanding omitted details. Code implementations for all figures are available at \url{https://github.com/alexyh1/STA4000}.
+OT, unbalanced OT, Wasserstein barycenters, etc). Computational approaches and numerical algorithms will also be introduced. Weekly discussions involve literature reviews on recent papers and presenting proofs from the textbook(s). An exposition will be done on the paper ``Breakdown properties of optimal transport maps: general transportation costs" by Alberto González-Sanz and Marco Avella Medina including proposed extensions. The focus of this report is on the detailed study of the underlying theoretical arguments rather than the applications of optimal transport methods. While these notes are drawn from the proofs and content of ``Optimal Transport for Machine Learners" by Gabriel Peyré and ``Statistical Optimal Transport`` by Chewi et al, certain sections differ in their organization, motivation and presentation. I will try to make it instructional by generalizing the textbook, including data exercises and expanding omitted proof details where appropriate. Code implementations for all figures are available at \url{https://github.com/alexyh1/STA4000}.
 \newline
 \newline
 Pre/Co-Requisites: MAT1000 Real Analysis I, STA2111 Probability Theory I.
@@ -100,7 +100,7 @@ Supplemental Texts: Statistical Optimal Transport by Chewi et al, Topics in Opti
 \newpage
 \section*{Acknowledgements}
 
-\ \ \ \ During the preparation of this report, the author used ChatGPT (OpenAI) to assist with mathematical arguments, literature review, numerical implementations and language editing. The majority of the exposition and derivations were completed independently and some sections are modified from the book. The author has reviewed all mathematical output and takes full responsibility for the correctness and conclusions in this report. 
+\ \ \ \ During the preparation of this report, the author used ChatGPT (OpenAI) to assist with mathematical arguments, literature review, numerical implementations and language editing. The majority of the exposition and derivations were completed independently and some sections are modified from the book. The author has reviewed and understood all mathematical output and takes full responsibility for the conclusions in this report. 
 
 \bigskip
 I would like to thank Professor Ting-Kam Leonard Wong for taking me in as well as his time and guidance throughout this reading course.
@@ -217,7 +217,7 @@ We can restrict our attention to Radon measures as every Borel probability measu
 Having defined abstract measure spaces, we can generalize the Riemann integral into the Lebesgue integral as the latter is poorly behaved under the interchanging of limits and integration.
 
 \begin{definition}[Lebesgue Integral]
-    Let $f: (X, \mathcal M, \mu) \rightarrow (\mathbb{R}, \mathcal M^*, \lambda)$ where $\mathcal M^* = \{E \subset \mathbb{R}: \lambda(A) = \lambda(A \cap E) + \lambda(A \cap E^c) \ \forall A \subset \mathbb{R}\}$. If $f$ is measurable (i.e. $f^{-1}(V) \in \mathcal M \ \forall V \in \mathcal M^*$, then the Lebesgue Integral of $f$ wrt $\mu$ is defined by
+    Let $f: (X, \mathcal M, \mu) \rightarrow ([0, \infty), \mathcal M^*, \lambda)$ where $\mathcal M^* = \{E \subset \mathbb{R}: \lambda(A) = \lambda(A \cap E) + \lambda(A \cap E^c) \ \forall A \subset \mathbb{R}\}$. If $f$ is measurable (i.e. $f^{-1}(V) \in \mathcal M \ \forall V \in \mathcal M^*$, then the Lebesgue Integral of $f$ wrt $\mu$ is defined by
     \[
     \displaystyle \int_X f \ d\mu = \sup \{\int_X h \ d\mu; h \text{ is simple, }h \leq f \}.
     \]
@@ -225,6 +225,7 @@ Having defined abstract measure spaces, we can generalize the Riemann integral i
     \[
     \displaystyle \int_X h \ d\mu = \sum_{i = 1}^n a_i \mu(E_i).
     \]
+    Then for general $f: (X, \mathcal M, \mu) \rightarrow (\mathbb{R}, \mathcal M^*, \lambda)$ separate $f = f^+ - f^-$ into its positive and negative parts and apply each separately by linearity.
 \end{definition}
 
 The Lebesgue integral enjoys some additional properties as certain functions not Riemann such as $\mathbf{1}_{\mathbb{Q} \cap [0, 1]}$ are Lebesgue well-defined, as well as sufficient conditions for interchanging limits and integrals and other inequalities (e.g. Monotone Convergence Theorem, Dominated Convergence Theorem, Fatou's Lemma). For discrete measures below the Lebesgue integral has a closed functional form.
@@ -288,7 +289,7 @@ Unlike positive measures, signed measures need not be monotone but it is not har
 \end{definition}
 
 \begin{definition}[Absolute Value of Measures]
-    The measure-theoretic equivalent definition of total variation is given by its absolute value denoted as $\lvert \nu \rvert (A) = \sup_{A = \cup_i B_i} \sum_i \lvert \nu(B_i) \rvert$ i.e. finite or countable measurable partitions of $A$. Alternatively one can use the Jordan Decomposition for signed measures separated into positive and negative parts $\lvert \nu \rvert = \nu^+ + \nu^-$ which is a Corollary of the Hahn Decomposition Theorem, stated below for completeness.
+    The measure-theoretic equivalent definition of total variation is given  by $\lvert \nu \rvert (A) = \sup_{A = \cup_i B_i} \sum_i \lvert \nu(B_i) \rvert$ i.e. finite or countable measurable partitions of $A$. Alternatively one can use the Jordan Decomposition for signed measures separated into positive and negative parts $\lvert \nu \rvert = \nu^+ + \nu^-$ stated below for completeness.
 \end{definition}
 
 \begin{theorem}[Hahn Decomposition Theorem]
@@ -303,10 +304,7 @@ Unlike positive measures, signed measures need not be monotone but it is not har
     Where $P$ and $N$ are the positive and negative parts from the Hahn decomposition respectively.
 \end{theorem}
 
-The Lebesgue Integral can be extended to signed measures simply by using the Jordan Decomposition and computing each piece separately. 
-
-\bigskip
-Notice that we can verify that the definitions of total variation are indeed equivalent via the following proposition.
+The Lebesgue Integral can be extended to signed measures simply by using the Jordan Decomposition and computing each piece separately.
 
 \begin{proposition}[Dual Definition of Total Variation]
     For a finite signed Radon measure $\mu$ on a compact space $X$, we have $\lvert \mu \rvert_{TV} = \lvert \mu \rvert (X)$.
@@ -428,7 +426,7 @@ Once a feasible transport map is established, a natural question is to formulate
 \end{proposition}
 
 \begin{proof}
-    Non-negativity follows immediately. Notice on the diagonal, $\tilde{\mathcal{W}}_p(\mu, \nu) = 0$ then there exists a sequence of maps $T_k$ such that 
+    Non-negativity follows immediately. Suppose $\tilde{\mathcal{W}}_p(\mu, \nu) = 0$; then there exists a sequence of maps $T_k$ such that 
     \[
     \displaystyle \int_X d(x, T_k(x)^pd\mu(x) \rightarrow 0.
     \]
@@ -448,13 +446,14 @@ Once a feasible transport map is established, a natural question is to formulate
     \]
     Which leads to a contradiction. Therefore $\infty = \tilde{\mathcal W}_p(\mu, \nu) \leq \tilde{\mathcal W}_p(\mu, \gamma) + \tilde{\mathcal W}_p(\gamma, \nu)$. Analogously for the finite case i.e. $\tilde{\mathcal W}_p(\mu, \nu) < \infty$, pick $\varepsilon$ such that
     \[
-    \mathcal{E}_\mu(S)^\frac{1}{p} \leq \mathcal{W}_p(\mu, \gamma) + \varepsilon, \ \ \mathcal{E}_\nu(T)^\frac{1}{p} \leq \mathcal{W}_p(\gamma, \nu) + \varepsilon\].
+    \mathcal{E}_\mu(S)^\frac{1}{p} \leq \mathcal{W}_p(\mu, \gamma) + \varepsilon, \ \ \mathcal{E}_\nu(T)^\frac{1}{p} \leq \mathcal{W}_p(\gamma, \nu) + \varepsilon.
+    \]
     The composed map is indeed feasible such that
     \[
-    \tilde{\mathcal{W}}_p(\mu, \nu) \leq (\displaystyle \int d(x, T(S(x))^pd\mu(x))^\frac{1}{p} \leq (\displaystyle \int d(x, S(x))^pd\mu(x))^\frac{1}{p} + (\displaystyle \int d(S(x), T(S(x))^pd\mu(x))^\frac{1}{p}
+    \tilde{\mathcal{W}}_p (\mu, \nu) \leq \bigg(\displaystyle \int d(x, T(S(x))^pd\mu(x) \bigg)^\frac{1}{p} \leq \bigg(\displaystyle \int d(x, S(x))^pd\mu(x) \bigg)^\frac{1}{p} + \bigg(\displaystyle \int d(S(x), T(S(x))^pd\mu(x) \bigg)^\frac{1}{p}
     \]
     \[
-    = \mathcal{E}_\mu(S)^\frac{1}{p} + \mathcal{E}_\nu(T)^\frac{1}{p} \leq \tilde{\mathcal{W}}_p(\mu, \gamma) + \tilde{\mathcal{W}}_p(\gamma, \nu) + 2\varepsilon
+    = \mathcal{E}_\mu(S)^\frac{1}{p} + \bigg(  \int d(y, T(y))^p d\gamma(y)\bigg)^\frac{1}{p} =  \mathcal{E}_\mu(S)^\frac{1}{p} + \mathcal{E}_\gamma(T)^\frac{1}{p} \leq \tilde{\mathcal{W}}_p(\mu, \gamma) + \tilde{\mathcal{W}}_p(\gamma, \nu) + 2\varepsilon.
     \]
     Since $\varepsilon$ is arbitrary, this completes the proof. 
 \end{proof}
@@ -471,8 +470,6 @@ In many cases Monge's distance is not well-defined; furthermore, $\tilde{\mathca
 \begin{proof}
     See Section`\ref{sec:cyclical-monotonicity} after establishing $c$-cyclical monotonicity.
 \end{proof}
-
-It easily follows that $\psi$ is unique $\mu$-a.e. up to an additive constant. 
 
 \begin{example}
     Let $\mu \sim N(0, 1)$ and $\nu \sim \text{Unif}[0, 1]$, then $T(x) = \Phi(x)$ and $T_\# \mu = \nu$ with Monge distance
@@ -611,8 +608,6 @@ To solve 1.22 numerically it is possible to linearize the problem to a weighted 
 
      This transport map particularly exploits both the 1D geometry and convexity of the cost function such that the rearrangement is optimal. An analogous closed-form solution for the 1D Kantorovich case will be discussed in Section 2. In fact, optimal transport maps compose for probability measures $\mu, \gamma, \nu$ such that $T_{\mu \rightarrow \gamma} = \mathcal{C}_\gamma^{-1} \circ \mathcal{C}_\mu, \ T_{\gamma \rightarrow \nu} = \mathcal{C}_\nu^{-1} \circ \mathcal{C}_\gamma$ then $T_{\mu \rightarrow \nu} = T_{\gamma \rightarrow \nu} \circ T_{\mu \rightarrow \gamma}$ satisfies the push-foward condition and is well-defined almost everywhere; this is a unique example of the gluing lemma.
 \end{remark}
-
-The Monge 1D closed-form solution $T$ for continuous measures does not hold for discrete measures / when atoms exist and is generalized in the Kantorovich setting to couplings instead of maps.
 
 \begin{proposition}[1D Monge Distance]
     For $\mu, \nu \in \mathcal{M}_1^+(\mathbb{R})$ with finite $p$-th moments, then for $p \geq 1$ we have
@@ -865,7 +860,7 @@ which is minimized via $T$ and completes our sanity check. \hfill \(\square\)
 
 \newpage
 \section{Kantorovich Formulation}
-150 years after the Monge problem, Kantorovich found a way to relax optimal transport maps into couplings and allow for distributional mass splitting. Notably, the Kantorovich problem relaxes the feasibility constraint from maps to couplings, i.e. any probability measure on the product of $X \times Y$ that have the same marginals as the source and target distributions.
+150 years after the Monge problem, Soviet mathematician Leonid Kantorovich found a way to relax optimal transport maps into couplings and allow for distributional mass splitting. Notably, the Kantorovich problem relaxes the feasibility constraint from maps to couplings, i.e. any probability measure on the product of $X \times Y$ that have the same marginals as the source and target distributions.
 
 \subsection{Relaxation of Probability Measures}
 
@@ -898,7 +893,7 @@ Unlike the Monge push-forward constraint, the feasible set is never empty, given
 \begin{definition}[Tensor Product / Trivial Coupling]
     Given $\mu \in \mathcal{M}_1^+(X), \ \nu \in \mathcal{M}_1^+(Y)$, the tensor coupling $\mu \otimes \nu$ is the probability measure on $X \times Y$ defined by
     \[
-    \displaystyle \int_{X \times Y} h(x, y)d(\mu \otimes \nu)(x, y) = \int_X \bigg (\int_Y h(x, y)d\nu(y)\bigg)d\mu(x)
+    \displaystyle \int_{X \times Y} h(x, y)\, d(\mu \otimes \nu)(x, y) = \int_X \bigg (\int_Y h(x, y)\,d\nu(y)\bigg)d\mu(x)
     \]
     for all bounded measurable $h$. Equivalently $\mu \otimes \nu$ is the product measure on the sigma-algebra $\mathcal A\otimes\mathcal B =\sigma\big(\{A\times B:A\in\mathcal A,\ B\in\mathcal B\}\big)$ where $\mathcal A$ and $\mathcal B$ are sigma algebras for $X$ and $Y$ respectively and uniquely represented by $\mu \otimes \nu (A \times B) = \mu(A) \nu(B)$ for $A \in \mathcal A, B \in \mathcal B$.
 \end{definition}
@@ -1736,7 +1731,11 @@ In fact, $c$-transforms are particularly the mechanism that gives us the optimal
     \[
     \lvert g_n(y) \rvert \leq \lvert \inf_{x \in X} \{c(x, y) - f_n(x) \} \rvert \leq \sup_{x \in X} \lvert c(x, y) - f_n(x) \rvert \leq 3 \lvert c \rvert_\infty
     \]
-    So both sequences are uniformly bounded, in fact both are uniformly equicontinuous. Then by the Arzelà-Ascoli Theorem, there exists a subsequence $\{(f_{n_k}, g_{n_k})\}_{k = 1}^\infty$  such that $f_{n_k} \rightarrow f$ and $g_{n_k} \rightarrow g$ both uniformly. Since $f_n + g_n \leq c$ for all $n$ then we have $f + g \leq c$ via passing the limit so both $f$ and $g$ are admissible. Then 
+    So both sequences are uniformly bounded. Since $c$ is continuous on compact $X \times Y$ then it follows $c$ is uniformly continuous. So $\forall \varepsilon > 0$ there exists $\delta > 0$ independent of $n$ such that whenever $d_X(x, x') < \delta$,
+    \[
+    \lvert f_n(x) - f_n(x') \rvert \leq \sup_y \lvert c(x, y) - c(x', y) \leq \frac{\varepsilon}{2} < \varepsilon
+    \]
+    So $\{f_n\}_{n = 1}^\infty$ is uniformly equicontinuous and by symmetry so is $\{g_n\}_{n = 1}^\infty$. Then by the Arzelà-Ascoli Theorem, there exists a subsequence $\{(f_{n_k}, g_{n_k})\}_{k = 1}^\infty$  such that $f_{n_k} \rightarrow f$ and $g_{n_k} \rightarrow g$ both uniformly. Since $f_n + g_n \leq c$ for all $n$ then we have $f + g \leq c$ via passing the limit so both $f$ and $g$ are admissible. Then 
     \[
     \displaystyle \int f \, d\mu + \int g \, d\nu = \lim_{k \rightarrow \infty} \bigg( \int f_{n_k} \, d\mu + \int g_{n_k} \, d\nu \bigg) = D
     \]
@@ -1846,7 +1845,7 @@ For the measure-theoretic Sinkhorn formulation we modify the objective slightly 
 Intuitively the LHS should converge to the unregularized value $\mathcal W_p^p$ when $\varepsilon \rightarrow 0$. We will defer the existence and uniqueness proof to the following section and establish duality in one fell swoop.
 
 \begin{proposition}[Weak and $\varepsilon$ Convergence]
-    Let $X, Y$ be compact metric spaces, $c: X \times Y \rightarrow [0, \infty]$ is continuous and $\mu \in \mathcal{P}(X), \nu \in \mathcal P (Y)$. Assume finite entropy couplings are dense in $\Gamma(\mu, \nu)$ wrt weak convergence, for $\varepsilon > 0$ let $\pi_\varepsilon$ be the corresponding minimizer of EOT problem. Then $\mathcal L_c^\varepsilon \downarrow \mathcal L_c$ as $\varepsilon \downarrow 0$ and every weak cluster point of $\{\pi_\varepsilon\}_\varepsilon$ is an optimal plan for the unregularized problem. As $\varepsilon \rightarrow \infty$,
+    Let $X, Y$ be compact metric spaces, $c: X \times Y \rightarrow [0, \infty)$ is continuous and $\mu \in \mathcal{P}(X), \nu \in \mathcal P (Y)$. Assume finite entropy couplings are dense in $\Gamma(\mu, \nu)$ wrt weak convergence, for $\varepsilon > 0$ let $\pi_\varepsilon$ be the corresponding minimizer of EOT problem. Then $\mathcal L_c^\varepsilon \downarrow \mathcal L_c$ as $\varepsilon \downarrow 0$ and every weak cluster point of $\{\pi_\varepsilon\}_\varepsilon$ is an optimal plan for the unregularized problem. As $\varepsilon \rightarrow \infty$,
     \[
     \pi_\varepsilon \rightarrow \mu \otimes \nu \text{ in TV}, \ \mathcal L_c^\varepsilon \rightarrow \displaystyle \int_{X \times Y} c \, d\mu \,d\nu.
     \]
@@ -1882,7 +1881,7 @@ While this formulation is perfectly fine for establishing strong Kantorovich dua
 \[
 \mathcal W_{p, \varepsilon}^p(\mu, \nu) = \sup_{f \in \mathcal C(X), \ g \in \mathcal C(Y)} \bigg( \int f \, d\mu + \int g \, d\nu - l_\varepsilon(f, g)\bigg) \ (\varepsilon > 0)
 \]
-Where $l_\varepsilon(f, g) = \varepsilon \displaystyle \iint ( e^{\frac{f(x) + g(y) - c(x, y)}{\varepsilon}}-1) \, d\mu(x) d\nu(y)$. Furthermore, $l_\varepsilon \downarrow l$ when $\varepsilon \rightarrow 0$.
+Where $l_\varepsilon(f, g) = \varepsilon \displaystyle \iint ( e^{\frac{f(x) + g(y) - c(x, y)}{\varepsilon}}-1) \, d\mu(x) d\nu(y)$. Furthermore, $l_\varepsilon \uparrow l$ when $\varepsilon \rightarrow 0$.
 
 \begin{lemma}
     For any measurable $f, g$, $\lim\limits_{\varepsilon \downarrow 0} l_\varepsilon(f,g) = l(f,g)$.
@@ -1893,7 +1892,7 @@ Where $l_\varepsilon(f, g) = \varepsilon \displaystyle \iint ( e^{\frac{f(x) + g
     \[
     \varepsilon \displaystyle \iint ( e^{\frac{f(x) + g(y) - c(x, y)}{\varepsilon}}-1) \, d\mu(x) d\nu(y) \geq \varepsilon \int_U (e^\frac{\delta}{\varepsilon} - 1) d(\mu \otimes \nu) \geq \varepsilon e^\frac{\delta}{\varepsilon} (\mu \otimes \nu)(U) - \varepsilon \rightarrow \infty
     \]
-    As $\varepsilon \rightarrow \infty$ which completes the proof.
+    As $\varepsilon \rightarrow 0$ which completes the proof.
 \end{proof}
 
 This $\varepsilon$-smoothing to the dual is precisely the key for establishing weak duality between the primal entropic Kantorovich problem and the dual formulation. We omit the proof above for brevity and refer the reader to the details in [Chewi] Section 4.1.
@@ -1932,7 +1931,7 @@ Furthermore, solutions to the primal problem can directly be identified conditio
     \]
     Now define $d\bar{\pi}(x, y) = \exp\{(f^*(x) + \bar{g}(y) - c(x, y))/\varepsilon\} \,d\mu(x)d\nu(y)$. Then $\bar{\pi}_2 = \nu$ and
     \[
-    0 \leq KL(\bar{\pi} \, | \, \pi^*) = \int (\frac{d\bar{\pi}}{d\pi^*}\log \frac{d\bar{\pi}}{d\pi^*} - \frac{d\bar{\pi}}{d\pi^*} + 1) \, d\bar{\pi}
+    0 \leq KL(\bar{\pi} \, | \, \pi^*) = \int (\frac{d\bar{\pi}}{d\pi^*}\log \frac{d\bar{\pi}}{d\pi^*} - \frac{d\bar{\pi}}{d\pi^*} + 1) \, d\pi^*
     \]
     \[
     = \int \frac{\bar{g}(y) - g^*(y)}{\varepsilon} \, d\bar{\pi}(x, y) - \int d\bar{\pi} + \int d\pi^*
@@ -1948,12 +1947,12 @@ Furthermore, solutions to the primal problem can directly be identified conditio
     \[
     \displaystyle \int \exp \bigg(\frac{f^*(x) + g^*(y) - c(x, y)}{\varepsilon} \bigg) \, d\mu(x) = \int \exp \bigg(\frac{f^*(x) + \bar{g}(y) - c(x, y)}{\varepsilon} \bigg) \, d\mu(x) = 1
     \]
-    Which the last equality follows by definition of $\bar{g}$. Therefore $\pi^*_2 = g^*$ and by symmetry the identical argument follows such that $\pi^*_1 = f^*$ so indeed $\pi^* \in \Gamma(\mu, \nu)$.
+    For $\nu$-a.e. $y$ which the last equality follows by definition of $\bar{g}$. Therefore $\pi^*_2 = \nu$ and by symmetry the identical argument follows such that $\pi^*_1 = \mu$ so indeed $\pi^* \in \Gamma(\mu, \nu)$.
 
     \bigskip
     Finally we compute the value of the primal problem via the coupling $\pi^*$:
     \[
-    \int c(x, y) \, d\pi^*(x, y) + KL(\pi^* \, | \, \mu \otimes \nu) = \int c(x, y) \, d\pi^*(x, y) + \int (f^*(x) + g^*(y) - c(x, y)) \, d\pi^*(x, y)
+    \int c(x, y) \, d\pi^*(x, y) + \varepsilon KL(\pi^* \, | \, \mu \otimes \nu) = \int c(x, y) \, d\pi^*(x, y) + \int (f^*(x) + g^*(y) - c(x, y)) \, d\pi^*(x, y)
     \]
     \[
     = \int (f^*(x) + g^*(y)) \, d\pi^*(x, y) = \int f^*(x) \, d\mu(x) + \int g^* \, d\nu - l_\varepsilon(f^*, g^*)
@@ -2012,7 +2011,7 @@ While the previous proposition establishes that the primal coupling can be backe
     \[
     \iint e^\frac{f_1 + f_2 + g_1 + g_2 - 2c}{2\varepsilon} \, d\mu d\nu = \frac{1}{2} \iint e^\frac{f_1 + g_1 - c}{\varepsilon} \, d\mu d\nu + \frac{1}{2} \iint e^\frac{f_2 + g_2 - c}{\varepsilon} \, d\mu d\nu.
     \]
-    Since the exponential is strictly convex equality holds iff $f_1 \oplus g_1 = f_2 \oplus g_2$ $\mu \otimes \nu$-a.e. Since $\mu, \nu$ have full support and the potentials are continuous then it follows $f_1(x) + g_1(y) = f_2(x) + g_2(y)$ for all $x \in X, y \in Y$ $\Rightarrow$ $f_1 - f_2$ and $g_1 - g_2$ are both constant which returns the family $f^* + C, g^* - C$ as all optimal for all $C$, implying that the dual objective is shift-invariant.
+    Since the exponential is strictly convex equality holds iff $f_1 + g_1 = f_2 + g_2$ $\mu \otimes \nu$-a.e. Since $\mu, \nu$ have full support and the potentials are continuous then it follows $f_1(x) + g_1(y) = f_2(x) + g_2(y)$ for all $x \in X, y \in Y$ $\Rightarrow$ $f_1 - f_2$ and $g_1 - g_2$ are both constant which returns the family $f^* + C, g^* - C$ as all optimal for all $C$, implying that the dual objective is shift-invariant.
 \end{proof}
 
 Combining Propositions 6.9, 6.10 and 6.12 allow us to finally establish strong duality of the Kantorovich Sinkhorn problem.
@@ -2107,27 +2106,389 @@ u^{(l+1)} = \frac{1}{\mathcal K_\varepsilon v^{(l)}}, \ v^{(l+1)} = \frac{1}{\ma
 Which is precisely equivalent to solving the primal problem above, so terminating at $f^{(l+1)} \approx f^{(l)}$ and $g^{(l+1)} \approx g^{(l)}$ estimates the same density function associated with $\pi_\varepsilon$ such that the coupling itself is identifiable.
 
 \begin{remark}
-    Two things to note: The exact failure mechanism for hard $c$-transforms is precisely the identity $f^{c \bar{c} c} = f^c$ which can stall indefinitely such that the Sinkhorn iterations never converge to the true optimal potentials. Furthermore, each Sinkhorn iteration perturbs the marginals such that the estimated coupling may not be feasible itself, although this is usually not problematic for sufficiently small tolerance.
+    Two things to note: The exact failure mechanism for iterating with hard $c$-transforms is precisely the identity $f^{c \bar{c} c} = f^c$ which can stall indefinitely such that the Sinkhorn iterations never converge to the true optimal potentials. Furthermore, each Sinkhorn iteration perturbs the marginals such that the estimated coupling may not be feasible itself, although this is usually not problematic for sufficiently small tolerance.
 \end{remark}
 
 \newpage
 \section{Robustness of Quantile-Based Optimal Transport}
-We take an intermission in the textbook and provide a brief exposition on the current literature in optimal transport and its applications. 
+We take an intermission in the textbook and provide a brief exposition on the current literature in optimal transport and its applications, covering the paper [medina gonzalez]. 
+
 \subsection{Motivation}
+In practice, the distributions involving the OT problem is contaminated with outliers which raises the question of robust inference for optimal maps or couplings. In robust statistics, one may consider the influence function
+\[
+IF(z; S, P) = \lim_{\varepsilon \downarrow 0} \frac{S((1-\varepsilon)P + \varepsilon\delta_z) - S(P)}{\varepsilon}
+\]
+Where $\delta_z$ is the Dirac function at contamination point $z \in \mathbb{R}$, $P \in \mathcal P(\mathbb{R}^d)$ and $S: P(\mathbb{R}^d) \rightarrow \mathbb{R}^k$ is a statistical functional (E.g. mean, median) provided the limit exists. Intuitively $IF$ measures first order sensitivity to an infinitesimal amount of contamination at location $z$. However the literature for robustness of Monge maps is relatively thin and key papers such as [Gonzalez Sheng] have only examined directional derivatives for certain smooth perburbations, so a proper influence function framework has yet to been established. (That being said, very recent progress has been made by [Sheng Medina] for transport-based quantiles).
 
-\newpage
+\bigskip
+An alternative object of consideration is given by the Breakdown Point function which we will define shortly. In particular, a significant result prior to this by [Passeggeri] in semi-discrete OT and [Medina Alberto] for continuous distributions establishes that under quadratic cost $c(x, y) = \lvert x - y \rvert^2$ that the breakdown of the Monge map at point $u$ is precisely the Tukey Depth of $u$ wrt the source distribution $Q$, defined by
+
+\[
+TD(u, Q) = \inf_{v \in \mathbb{S}^{d-1}}Q({x : \langle v, x - u \rangle \leq 0}),
+\]
+
+Where $\mathbb{S}^{d-1}$ is the unit sphere on $\mathbb{R}^d$, and $TD$ is geometrically the half-space centered around $u$ with the least $Q$-mass. The most striking result is the breakdown point of the Monge map $T$ does not depend on the intrinsic cost function whatsoever and only depends on the source measure $Q$. The authors in this paper extend their previous work and successfully generalize this result for the Gangbo-McCann family of cost functions instead of solely for quadratic $c$.
+
 \subsection{Main Results: Cost Invariance of Breakdown Points}
+We cover several preliminary definitions and theorems before we reach the main result of the paper. We first define the class of Gangbo-McCann cost functions and assume the following: Let $\lVert \cdot \rVert$ denote the Euclidean norm and $c(x, y) = h(x - y)$ such that
+\begin{enumerate}
+    \item $h: \mathbb{R}^d \rightarrow [0, \infty)$ is strictly convex,
+    \item For height $r > 0$ and angle $\theta \in (0, \pi)$, there exists some $M = M(r, \theta) > 0$ such that for all $\lVert p \rVert > M$, there exists a truncated cone
+    \[
+    \text{Cone}(r, \theta, z, p) = \{x \in \mathbb{R}^d: \lVert x - p \rVert  \, \lVert z \rVert \cos(\theta/2) \leq \langle z, x - p \rangle \leq r \lVert z \rVert \}
+    \]
+    With vertex $p$ and $z \in \mathbb{R}^d \,\backslash \{0\}$ such that $h$ attains its maximum at $p$,
+    \item $\lim_{\lVert x \rVert \rightarrow \infty} \frac{h(x)}{\lVert x \rVert} = \infty$.
+\end{enumerate}
+
+The authors define an equivalent formulation of Brenier's theorem using $c$-concave functions and their $c$-superdifferentials. 
+
+\begin{definition}[$c$-concavity]
+    A function $f: \mathbb{R}^d \rightarrow \mathbb{R} \cup \{-\infty\}$ is $c$-concave if for some $\mathcal T \subset \mathbb{R}^d \times \mathbb{R}$, 
+    \[
+    f(x) = \inf_{(y, t) \in \mathcal T} \{c(x, y) - t\}.
+    \]
+    
+\end{definition}
+
+\begin{definition}[$c$-superdifferential]
+    The $c$-superdifferential of a $c$-concave function $f$ is denoted
+    \[
+    \partial^c f = \{(x, y) \in \mathbb{R}^d \times \mathbb{R}^d: f(z) \leq f(x)+ (c(z, y) - c(x, y)) \, \forall z \in \mathbb{R}^d \}.
+    \]
+    Then we denote for fixed $x \in \mathbb{R}^d$, $\partial^cf(x) = \{y \in \mathbb{R}^d: (x, y) \in \partial^c f\}$. 
+    \newline
+    For a set $U \subset \mathbb{R}^d$, $\partial^c f(U) = \bigcup_{x \in U}\partial^c f(x)$.
+\end{definition}
+
+In particular for $\mathcal L^d$ $x$-a.e. (Lebesgue measure on $\mathbb{R}^d$) in the domain of $f$, then $\partial^cf(x)$ is a singleton. For such $x$ we will denote $\partial^c f(x)$ by $\nabla^c f(x)$.
+
+\bigskip
+We invoke the following key result in convex analysis without proof that subdifferentials of convex functions are maximal cyclically monotone.
+
+\begin{theorem}
+    A set $\Gamma \in \mathbb{R}^d \times \mathbb{R}^d$ is $c$-cyclically monotone iff there exists a $c$-concave function $f: \mathbb{R}^d \rightarrow \mathbb{R} \cup \{-\infty\}$ such that $\Gamma \subset \partial^c f$.
+\end{theorem}
+
+Then Gangbo and McCann extend Brenier's theorem to the larger class of cost funtions beyond the quadratic case in their breakthrough paper;
+
+\begin{theorem}[Gangbo-McCann generalization of Brenier's]
+    Assume that $Q << \mathcal L^d$ and $c$ is a Gangbo-McCann cost function, then there exists a $Q$-a.e. unique defined Borel map $T_{Q \rightarrow P}$ such that 
+    \begin{enumerate}
+        \item $T_{Q \rightarrow P}(x) \in \partial^c f_{Q \rightarrow P}(x)$ for $Q$-a.e. $x \in \mathbb{R}^d$ and some $c$-concave $f_{Q \rightarrow P}$,
+        \item $T_{Q \rightarrow P}(x) = \nabla^c f(x)$ for $Q$-a.e. $x$,
+        \item $(T_{Q \rightarrow P})_{\#}Q = P$.
+    \end{enumerate}
+    Moreover if $c \in L^1(Q \otimes P)$ then $T_{Q \rightarrow P}$ uniquely solves the associated Monge problem.
+\end{theorem}
+
+Before establishing the Breakdown Point framework, we must address the caveat that $T_{Q \rightarrow P}$ is only well-defined for $Q$-a.e. $x$ instead of the entirety of $\mathbb{R}^d$. The authors extend $T_{Q \rightarrow P}$ to the set $c$-superdifferential given by
+\[
+\mathbf{T}_{Q \rightarrow P} = \partial^c f: \mathbb{R}^d \rightarrow \{A: A \subset \mathbb{R}^d\}
+\]
+Such that $\partial^c f(x) = \{T_{Q \rightarrow P}(x)\}$ for $Q$-a.e. $x$. Hence the Breakdown Point definition is modified for a set-valued function instead of a classical statistical estimator. 
 
 \newpage
+\begin{definition}[Breakdown Point]
+    The breakdown point of $\mathbf{T}_{Q \rightarrow P}(u)$ is given by
+    \[
+    BP(\mathbf{T}_{Q \rightarrow P}(u), P) = \inf\{\varepsilon \in (0, 1): \sup_{\mathbf{T}_\varepsilon \in \Gamma_\varepsilon(P)} \sup_{v \in \mathbf{T_\varepsilon}(u)} \lVert v \rVert = \infty\}
+    \]
+    Where $\Gamma_{\varepsilon}(P)$ is denoted by the set of extended Monge maps $\mathbf{T}_{Q \rightarrow (1-\varepsilon)P + \varepsilon \mu}$ for some probability measure $\mu$.
+\end{definition}
+
+Then for a fixed extended Monge map $\mathbf{T}_\varepsilon$, we try to contaminate the map by taking the most extreme point in the support $v \in \mathbf{T}_\varepsilon(u)$, and the breakdown point quantifies robustness under worst-case adversarial contamination, precisely the smallest proportion required to render an estimator arbitrary unusable. 
+
+\begin{theorem}[Cost-invariance of Robust Monge Maps]
+    Assume $c$ belongs to the family of Gangbo-McCann cost functions and $Q << \mathcal L^d$, fix $u$ such that $TD(u, Q) \in [0, \frac{1}{2}]$. Then
+    \[
+    BP(\mathbf{T}_{Q \rightarrow P}(u), P) = TD(u, Q).
+    \]
+\end{theorem}
+
+The authors establish equivalent results for finite samples / empirical measures; we skip this in the interest of time and refer the reader to [Medina] for the details.
+
 \subsection{Selected Proofs from Main Results}
+For notation's sake, we define the interior, boundary and closure of a set $S$ by $int(S), \ bdry(S)$ and $cl(S)$ respectively. Then $S_1 \subset \subset S_2$ if $cl(S_1)$ is compact and $cl(S_1) \subset int(S_2)$. A sequence $\{A_n\}_{n = 1}^\infty$ escapes to the horizon if for all $R > 0$, there exists $n_R$ such that $B_R(0) \cap A_n = \emptyset$ for $n \geq n_R$. In this case we abuse notation by writing $A_n \rightarrow \emptyset$.
+
+\bigskip
+To prove the above statement, the authors split the problem into upper and lower bounds and introduce two technical lemmas. The first one is quite involved and we refer the reader to the appendix of [Medina]; we will state the proof of Lemma 7.8.
+
+\begin{lemma}
+    Let $\{f_n\}_{n = 1}^\infty$ be a sequence of $c$-concave functions such that $\{ \partial^c f_n\}_{n = 1}^\infty$ does not escape to the horizon along any subsequence. Fix $(u_n, p_n) \in \partial^c f_n$ and assume that $\{u_n\}_{n = 1}^\infty \subset \subset int(\bigcap_{n = 1}^\infty dom(f_n))$ is bounded and $\lVert p_n \rVert \rightarrow \infty$. Then the following statements hold;
+    \begin{enumerate}
+        \item There exists a sequence $\{(w_n, q_n)\}_{n = 1}^\infty$ such that $q_n \in \partial^c f_n(w_n), \lVert u_n - w_n \rVert \rightarrow 0, \lVert q_n \rVert \rightarrow \infty$ and $f_n(w_n) \rightarrow -\infty$.
+        \item For any compact $K$ such that for some $n_0 \in \mathbb{N}$ and sequences $\{(w_n, q_n)\}_{n = 1}^\infty$ as defined in (1) we have
+        \[
+        K \subset \bigcap_{n \geq n_0} \{x \in \mathbb{R}^d: h(x-q_n) \leq h(w_n-q_n)\},
+        \]
+        then $\partial^c f_n(K) \rightarrow \emptyset$.
+        \item There exists $v \in \mathbb{S}^{d-1}$ such that $\{\partial^c f_n(K)\}_{n=1}^\infty$ escapes to the horizon along a subsequence for any compact $K \subset \{z \in \mathbb{R}^d: \langle v, z - u \rangle < 0\}$ where $u$ is any limit point of $\{u_n\}_{n = 1}^\infty$.
+    \end{enumerate}
+\end{lemma}
+
+Geometrically speaking, (2) states that for any compact $K \subset R_{n_0} = \bigcap_{n \geq n_0} \{x: h(x-q_n) \leq h(w_n - q_n)\}$ for sufficiently large $n$, then $\partial^c f_n(K)$ escapes to the horizon. Finally for (3) the green region converges to a halfspace containing $u$, as outlined in the figure below.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\linewidth]{Horizon_Lemma.png}
+    \caption*{\footnotesize \textit{Figure 7.3.1}: Geometric description of Lemma 7.7. Source: Medina Gonzalez}
+    \label{fig:placeholder}
+\end{figure}
+
+\begin{lemma}
+    Fix $\varepsilon \in (0, 1)$: Let $f_n = f_{Q \rightarrow (1-\varepsilon)P + \varepsilon \nu_n}$ for some sequence $\{\nu_n\}_{n = 1}^\infty$ of probability measures. Then $\{\partial^c f_n\}_{n = 1}^\infty$ does not escape to the horizon along any subsequence.
+\end{lemma}
+
+\begin{proof}
+    Let $K, K'$ be compact sets such that $Q(K) \geq \varepsilon^\frac{1}{3}$ and $P(K') \geq \frac{1 - \varepsilon^\frac{1}{2}}{1 - \varepsilon} \in (0, 1)$. We know such compact $K$ exists via cty from below since $Q(\bar{B}_n(0)) \uparrow 1$ as $n \rightarrow \infty$ so set $K = \bar{B}_N(0)$ for large $N$ and repeat for $K'$ and $P$ analogously.
+
+    \bigskip
+    Since $(\nabla^c f_n)_\#Q = (1-\varepsilon)P + \varepsilon\nu_n$ then we have
+    \[
+    Q((\nabla^cf_n)^{-1}(K')) \geq (1-\varepsilon)P(K') \geq 1 - \varepsilon^\frac{1}{2}
+    \]
+    \[
+    \Rightarrow Q(K \cap (\nabla^c f_n)^{-1}(K')) \geq 1 - Q(\mathbb{R}^d \, \backslash K) - Q(\mathbb{R}^d \, \backslash (\nabla^c f_n)^{-1}(K'))
+    \]
+    \[
+    = Q(K) + Q((\nabla^c f_n)^{-1}(K')) - 1 \geq \varepsilon^\frac{1}{3} - \sqrt{\varepsilon} > 0
+    \]
+    Which implies $K \cap (\nabla^c f_n)^{-1}(K') \neq \emptyset$ so there exists $x_n \in K$ such that $\nabla^c f_n(x_n) \in K'$ hence
+    \[
+    (x_n, \nabla^c f_n(x_n)) \in \partial^c f_n \cap (K \times K') \neq \emptyset.
+    \]
+    Since $K \times K'$ is compact then by Heine-Borel it is closed and bounded hence $K \times K' \subset B_R(0)$ for sufficiently large $R > 0$ so $B_R(0) \cap \partial^c f_n \neq \emptyset$ for all $n$ which proves the claim.
+\end{proof}
+
+The authors establish two clever contradiction arguments for both the lower and upper bound proofs of the main theorem. 
+
+\begin{lemma}[Breakdown Point Lower Bound]
+    Fix $Q << \mathcal L^d$, then 
+    \[
+    BP(\mathbf{T}_{Q \rightarrow P}(u), P) \geq TD(u, Q).
+    \]
+\end{lemma}
 
 \newpage
-\subsection{Further Results and Extensions}
+\begin{proof}
+    This is trivial for $TD(u, Q) = 0$. Now if $TD(u, Q) > 0$ then fix $u \in \mathbb{R}^d$ and $\varepsilon \in (0, \frac{1}{2})$ with $TD(u, Q) = \varepsilon + \alpha \in (0, \frac{1}{2}]$ for $\alpha > 0$ (Since $TD(u, Q) \leq \frac{1}{2}$ when $Q << \mathcal L^d$). Then define $f_n = f_{Q \rightarrow (1-\varepsilon)P + \varepsilon \nu_n}$ for some sequence $\{\nu_n\}_{n = 1}^\infty$ of probability measures. By [Gangbo McCann] Theorem 3.3 and Proposition C.4 there exists a closed convex set $S$ such that
+    \[
+    int(S) \subset dom(f_n) \subset S \text{ and } int(S) \subset dom(\partial^c f_n) \subset S.
+    \]
+    We claim that $\partial^c f_n(u) \neq \emptyset$. Suppose by contradiction that $\partial^c f_n(u) = \emptyset$, then the Hahn-Banach theorem states that $int(S)$ and $u$ are separated by a hyperplane $H$ which divides $\mathbb{R}^d = H^+ \sqcup H^-$ such that $H^- \supset int(S)$ is open and $H^+ \ni u$ is closed. Since $TD(u, Q) > 0$ then both halfspaces have positive mass $Q(H^+), Q(H^-) > 0$. However since $(\nabla^c f_n)_\#Q \in \mathcal P(\mathbb{R}^d)$ then there exists a dense subset of $S$ such that $Q(S) = 1$. However $Q(int(S)) = 1$ since $Q << \mathcal L^d$ hence $Q(H^+) = 0$ which is a contradiction to $H+$ having positive $Q$-mass hence $\partial^c f_n(u) \neq \emptyset$. 
+
+    \bigskip
+    Now suppose by contradiction again so that for some $x_n \in \partial^c f_n(u)$ we have $\lVert x_n \rVert \rightarrow \infty$. Lemmas 7.7 (3) and 7.8 gives a subsequence $\{\partial^c f_{n_k}(K) \}_{k = 1}^\infty$ escaping to the horizon for any compact $K \subset H^+$ (As $H^+$ is a halfspace). Since $TD(u, Q) = \varepsilon + \alpha$ then $Q(H^+) \geq \varepsilon + \alpha$ since $TD$ is attained by taking the infimum of the $Q$-mass of all halfspaces containing $u$. Now by inner regularity take two compact sets $K_{\alpha, 1} \subset H^+$ and $K_{\alpha, 2}$ such that $Q(K_{\alpha, 1}) \geq \varepsilon + \frac{\alpha}{2}$ and $P(K_{\alpha, 2}) \geq 1 - \frac{\alpha}{3}$. Since $\partial^c f_{n_k} (K_{\alpha, 1}) \cap K_{\alpha, 2} = \emptyset$ for sufficiently large $k$, then we have
+    \[
+    \varepsilon + \frac{\alpha}{2} \leq Q(K_{\alpha, 1}) \leq Q((\partial^c f_{n_k})^{-1} (\partial^c f_{n_k}(K_{\alpha, 1}))) = Q((\nabla^c f_{n_k})^{-1}(\partial^c f_{n_k}(K_{\alpha, 1})))
+    \]
+    \[
+    = ((1-\varepsilon)P+\varepsilon \nu_n) \partial^c f_{n_k}(K_{\alpha, 1}) \leq (1-\varepsilon)P(\mathbb{R}^d \, \backslash K_{\alpha, 2}) + \varepsilon \leq \varepsilon + \frac{\alpha}{3} 
+    \]
+    Which is a contradiction. So $\sup_{\mathbf{T}_\varepsilon \in \Gamma_\varepsilon(P)} \sup_{v \in \mathbf{T_\varepsilon}(u)} \lVert v \rVert < \infty$ for $\varepsilon < TD(u, Q)$ hence $BP(\mathbf{T}_{Q \rightarrow P}(u), P) \geq TD(u, Q)$.
+\end{proof}
+
+\begin{lemma}[Breakdown Point Upper Bound]
+    Let $Q << \mathcal L^d$ and $Q(bdry(\text{supp}(Q)) = 0$. Fix $u \in \mathbb{R}^d, \varepsilon \in (0, 1)$ with $TD(u, Q) = \varepsilon - \alpha$ for $\alpha > 0$ and contamination direction $\delta_z$ where
+    \[
+    z_n = u - \nabla h^*(nv_u), \ v_u \in \mathop{\text{argmin}}\limits_{v \in \mathbb{S}^{d-1}} Q(\{ x \in \mathbb{R}^d: \langle v, x - u \rangle \leq 0\}),
+    \]
+    $^*$ denotes the convex conjugate. Then letting $f_n = f_{Q \rightarrow (1-\varepsilon)P + \varepsilon \delta_{z_n}}$, $\partial^c f_n(u) \rightarrow \emptyset$.
+
+    \bigskip
+    
+\end{lemma}
+
+\begin{proof}
+    Cty from below of $Q$ yields for $R \rightarrow \infty$,
+    \[
+    Q(\{x \in \mathbb{R}^d: \langle v_u, x - u \rangle > \frac{1}{R}\} \cap \bar{B}_R(0)) \rightarrow 1-\varepsilon + \alpha.
+    \]
+    Hence there exists $R' > 0$ such that 
+    \[
+    Q(\{x \in \mathbb{R}^d: \langle v_u, x - u \rangle > \frac{1}{R'}\} \cap \bar{B}_{R'}(0)) \geq 1-\varepsilon + \frac{\alpha}{2}.
+    \]
+    We know that $\partial^c f_n(x) = \{\nabla^c f_n(x)\}$ $Q$-a.e. $x$ and $(\nabla^cf_n)_\#Q = (1-\varepsilon)P + \varepsilon \delta_{z_n}$ so the set $(\partial^c f_n)^{-1}(z_n) = \{x: z_n \in \partial^c f_n(x)\}$ has at least $Q$-measure $\varepsilon$. Consequently,
+    \[
+    S_n = \{x \in \mathbb{R}^d: \langle v_u, x - u \rangle > \frac{1}{R'}\} \cap \bar{B}_{R'}(0) \cap  (\partial^c f_n)^{-1}(z_n) \neq \emptyset \ \ \forall n \in \mathbb{N}
+    \]
+    Otherwise if for some $n'$ such that $(\partial^c f_{n'})^{-1}(z_{n'})$ is disjoint from the first two terms of $S_{n'}$,
+    \[
+    1 = Q((\mathbb{R}^d) \geq Q(\{x \in \mathbb{R}^d: \langle v_u, x - u \rangle > \frac{1}{R'}\} \cap \bar{B}_R'(0)) \sqcup (\partial^c f_{n'})^{-1}(z_{n'}))
+    \]
+    \[
+    = Q(\{x \in \mathbb{R}^d: \langle v_u, x - u \rangle > \frac{1}{R'}\} \cap \bar{B}_{R'}(0)) + Q((\partial^c f_{n'})^{-1}(z_{n'})) \geq 1 - \varepsilon + \frac{\alpha}{2} + \varepsilon = 1 + \frac{\alpha}{2}
+    \]
+    Which is a contradiction. Hence $S_n \neq \emptyset$ so we can find a bounded sequence $\{x_n\}_{n = 1}^\infty$ such that $\langle v_u, x_n - u \rangle > \frac{1}{R'}$ and $z_n \in \partial^c f_n(x_n)$ for all $n$. 
+    
+    \bigskip
+    Now we show that (fixing) any sequence $\{y_n\}_{n = 1}^\infty$ such that $y_n \in \partial^c f_n(u)$ then we have $\lVert y_n \rVert \rightarrow \infty$. We once again argue by contradiction by assuming that a subsequence $\{y_{n_k}\}_{k = 1}^\infty$ such that $y_{n_k} \in \partial^c f_{n_k}(u)$ is bounded. As $h$ is continuous and $\{x_{n_k}\}_{k = 1}^\infty$ is bounded then there exists $C$ such that for all $k$,
+    \[
+    \lvert c(u, y_{n_k}) - c(x_{n_k}, y_{n_k})\rvert = \lvert h(u-y_{n_k}) - h(x_{n_k} - y_{n_k}) \rvert \leq C.
+    \]
+    By Theorem 7.3, $\partial^c f_{n_k}$ is $c$-monotone. Since $(x_{n_k}, z_{n_k}), (u, y_{n_k}) \in \partial^c f_{n_k}$ then for all $k \in \mathbb{N}$
+    \[
+    -C \leq h(u - y_{n_k}) - h(x_{n_k}- y_{n_k}) \leq h(u- z_{n_k}) - h(x_{n_k} - z_{n_k}).
+    \]
+    However since $z_n = u - \nabla h^*(nv_u)$ then by definition of the convex conjugate and subdifferential $\partial h$ we have $n_k v_u \in \partial h(u - z_{n_k})$ which yields
+    \[
+    h(u-z_{n_k}) \leq h(x_{n_k} - z_{n_k}) + n_k \langle v_u, u - x_{n_k} \rangle \leq h(x_{n_k} - z_{n_k}) - \frac{n_k}{R}
+    \]
+    \[
+    \Rightarrow h(u - z_{n_k}) - h(x_{n_k} - z_{n_k}) \leq -\frac{n_k}{R} \rightarrow -\infty
+    \]
+    As $k \rightarrow \infty$ which yields
+    \[
+    -C \leq h(u - y_{n_k}) - h(x_{n_k} - y_{n_k}) \leq - \frac{n_k}{R} \leq -\infty.
+    \]
+    So by contradiction we must have that $\lVert y_n \rVert \rightarrow \infty$. Hence $\sup_{\mathbf{T}_\varepsilon \in \Gamma_\varepsilon(P)} \sup_{v \in \mathbf{T_\varepsilon}(u)} \lVert v \rVert = \infty$ for $\varepsilon > TD(u, Q) = \varepsilon - \alpha$ so $BP(\mathbf{T}_{Q \rightarrow P}(u), P) \leq \varepsilon$ and letting $\alpha \downarrow 0$ yields 
+    \[
+    BP(\mathbf{T}_{Q \rightarrow P}(u), P) \leq TD(u, Q).
+    \]
+\end{proof}
+
+\newpage
+\subsection{Proposed Extensions}
+
+Recall that the breakdown point is cost-invariant and solely depends on the geometric properties of the general topology on $\mathbb{R}^d$. One of the most natural continuations proposed by the authors is the extension of the conjecture to possibly Tukey Depth defined for arbitrary metric spaces in [Dai Pintado] such that for a metric space $(M, d)$, the metric halfspace is given by
+\[
+H_{a,b}=\{z\in M:d(z,a)\leq d(z,b)\}, \ a\neq b.
+\]
+Then the corresponding halfspace Tukey Depth is given by
+\[
+MHD(u,Q) = \inf_{\substack{a,b\in M,\ a\neq b\\ d(u,a)\leq d(u,b)}} Q(H_{a,b}).
+\]
+
+The authors question whether for $P = Q$ (Transporting to itself) if $BP(\mathbf{T}_{Q \rightarrow Q}(u), Q) = MHD(u, Q)$ for the cost function $c(x, y) = d(x, y)^2$. Beyond this, one may wish to establish whether this holds for $Q = P$.
+
+\bigskip
+While the authors propose generalizing Tukey Depth to arbitrary measure spaces, another natural question is to extend the result beyond the Ganbo-McCann family of cost functions. In particular [Wong 2018] considers the logarithmic cost
+\[
+c^{(\alpha)}(x,y)
+=\frac{1}{\alpha}\log(1+\alpha\langle x,y\rangle),
+\ \alpha>0
+\]
+Restricting $(x, y)$ to where $c$ remains well-defined. In particular, any $c$-concave function $f_{Q \rightarrow P}$ satisfying
+\[
+\nabla^c f_{Q\to P}(x)
+=\frac{\nabla f_{Q\to P}(x)}
+{1-\alpha\langle x,\nabla f_{Q\to P}(x)\rangle}
+\]
+if the $c$-gradient exists, essentially encodes the solution to the Monge-Kantorovich primal problem. Then following the paper we can define the set-valued Monge map by $\mathbf{T}_{Q \rightarrow P}(x) = \partial^c f_{Q \rightarrow P}(x)$ and examine whether Theorem 7.6 holds under certain additional assumptions.
 
 
 \newpage
 \section{Further Topics in Optimal Transport}
+Unlike the previous chapters, this chapter is primarily introductory and explores further topics in optimal transport rather than a comprehensive treatment of the entire theory. We refer the reader to the cited literature for a more detailed exposition of the following fields.
 \subsection{Unbalanced Optimal Transport}
+The classical Kantorovich problem requires both measures $\mu, \nu$ to have equal mass and exact marginal constraints on the transport coupling. However this framework suffers from problems such as transporting between distributions that have not been normalized so differ in total mass, measures containing outliers, or when we are interested in matching only a portion of mass from the source to the target. Unbalanced optimal transport relaxes the coupling assumption and allows the creation and destruction of mass by introducing a penalty term in the objective function. We cover several preliminary definitions necessary for formulating the UOT problem as such objectives are induced by entropy functions.
+
+\begin{definition}[Entropy Function]
+    $\psi: \mathbb{R} \rightarrow \mathbb{R} \cup \{\infty\}$ is an entropy function if it is lsc, convex, $dom(\psi) \subset [0, \infty)$ and $dom(\psi) \cap (0, \infty) \neq \emptyset$. Then its recession slope is given by
+    \[
+    \psi_\infty '= \lim_{s \rightarrow \infty} \frac{\psi(s)}{s} \in \mathbb{R} \cup \{\infty \}.
+    \]
+\end{definition}
+
+\begin{definition}[$\psi$-Divergence] 
+    Let $\psi$ be an entropy function and $\mu, \nu \in \mathcal M^+(X)$, then by the Lebesgue Decomposition we can rewrite $\mu = \mu_{ac} + \mu^\perp$ where $\mu_{ac} << \nu$ and $\mu^\perp \perp \nu$. Then the $\psi$-divergence is given by
+    \[
+    \mathcal D_\psi(\mu \, | \, \nu) = \int_X \psi(\frac{d\mu_{ac}}{d\nu})d\nu + \psi_\infty '\mu^\perp(X)
+    \]
+    with the convention that $0 \cdot \infty = 0$ and $\frac{d\mu_{ac}}{d\nu}$ is the corresponding Radon-Nikodym derivative.
+\end{definition}
+
+Some of the most ubiquitous examples of $\psi$-divergence include the $KL$-divergence as in Definition 6.5 or $\alpha$-divergence respectively.
+
+\begin{definition}[Unbalanced Optimal Transport Problem]
+    For $\mu, \nu \in \mathcal M^+(X) \times \mathcal M^+(Y)$, $c: X \times Y \rightarrow [0, \infty)$ measurable, lsc $\psi_1, \psi_2: [0, \infty) \rightarrow [0, \infty)$ such that $\psi_1(1) = \psi_2(1) = 0$ the unbalanced optimal transport problem is given by
+    \[
+    UW_c(\mu, \nu) = \inf_{\pi \in \mathcal M^+(X \times Y)} \int c(x, y) \, d\pi(x, y) + \mathcal D_{\psi_1}(\pi_1 \, | \, \mu) + \mathcal D_{\psi_2}(\pi_2 \, | \, \nu).
+    \]
+\end{definition}
+
+Notice that $\pi$ can be any measure on the product and need not be in $\Gamma(\mu, \nu)$ hence not all mass needs to be matched. Indeed if we impose $\pi_1 = \mu$ and $\pi_2 = \nu$ then the $\psi$-divergences cancel out and we recover the original Kantorovich formulation. In fact we can rescale $\psi_s = \tau \bar{\psi}_s$ to rewrite the problem as minimizing over
+\[
+\int c \, d\pi + \tau \mathcal D_{\psi_1}(\pi_1 \, | \, \mu) + \tau \mathcal D_{\psi_2}(\pi_2 \, | \, \nu)
+\]
+so as $\tau \uparrow \infty$ mismatch becomes more expensive and the UOT coupling converges to the OT coupling. Analogously $\tau \downarrow 0$ incentivizes creation and destruction of mass.
+
+\bigskip
+In fact we can reformulate this problem by minimizing over individual masses rather than those on the product.
+
+\begin{proposition}
+    $UW_c(\mu,\nu)=\inf\limits_{\substack{
+\bar{\mu}\in\mathcal{M}^+(X), \ 
+\bar{\nu}\in\mathcal{M}^+(Y),\\
+\bar{\mu}(X)=\bar{\nu}(Y)}} \{ \mathcal L_c(\bar{\mu}, \bar{\nu}) + \mathcal D_{\psi_1}(\bar{\mu} \, | \, \mu) + \mathcal D_{\psi_2}(\bar{\nu} \, | \, \nu)\}$.
+\end{proposition}
+
+\begin{proof}
+    Let $F(\pi) = \displaystyle\int c \, d\pi + \mathcal D_{\psi_1}(\pi_1 \, | \, \mu) + \mathcal D_{\psi_2}(\pi_2 \, | \, \nu)$ and $G(\bar{\mu}, \bar{\nu})$ be the objective. We first show that $UW_c(\mu, \nu) \geq \inf G(\bar{\mu}, \bar{\nu})$.
+
+    \bigskip
+    Let $\pi \in \mathcal M^+(X \times Y)$, set $\bar{\mu} = \pi_1$ and $\bar{\nu} = \pi_2$. Then $\bar{\mu}(X) = \pi(X \times Y) = \bar{\nu}(Y)$ and $\pi \in \Gamma(\bar{\mu}, \bar{\nu})$ so $\mathcal L_c(\bar{\mu}, \bar{\nu}) \leq \displaystyle \int c \, d\pi$ by definition. Therefore 
+    \[
+    F(\pi) = \int c \, d\pi + \mathcal D_{\psi_1}(\bar{\mu} \, | \, \mu) + \mathcal D_{\psi_2}(\bar{\nu} \, | \, \nu) \geq \mathcal L_c(\bar{\mu}, \bar{\nu}) + \mathcal D_{\psi_1}(\bar{\mu} \, | \, \mu) + \mathcal D_{\psi_2} (\bar{\nu} \, | \, \nu)= G(\bar{\mu}, \bar{\nu})
+    \]
+    so taking the infimum over $\pi$ gives $UW_c(\mu, \nu) = \inf_{\pi \geq 0}  F(\pi) \geq \inf G(\bar{\mu}, \bar{\nu})$.
+
+    \bigskip
+    To show the reverse inequality, for $\bar{\mu}, \bar{\nu}$ with finite equal mass $M > 0$ one can take $\pi = \frac{1}{M} (\bar{\mu} \otimes \bar{\nu})$ otherwise $\pi = 0$. Now by definition of the infimum, $\forall \varepsilon > 0$ there exists $\pi_\varepsilon \in \Gamma(\bar{\mu}, \bar{\nu})$ such that $\displaystyle \int c \, d\pi_\varepsilon \leq \mathcal L_c(\bar{\mu}, \bar{\nu}) + \varepsilon$. Since $\pi_1 = \bar{\mu}$ and $\pi_2 = \bar{\nu}$ then we have 
+    \[
+    F(\pi_\varepsilon) = \displaystyle \int c \, d\pi_\varepsilon + \mathcal D_{\psi_1} (\bar{\mu} \, | \, \mu) + \mathcal D_{\psi_2}(\bar{\nu} \, | \, \nu) \leq \mathcal L_c(\bar{\mu}, \bar{\nu}) + \mathcal D_{\psi_1}(\bar{\mu} \, | \, \mu) + \mathcal D_{\psi_2} (\bar{\nu} \, | \, \nu) + \varepsilon = G(\bar{\mu}, \bar{\nu}) + \varepsilon
+    \]
+    so letting $\varepsilon \downarrow 0$ and taking the infimum of $\bar{\mu}$ and $\bar{\nu}$ finishes the proof.
+\end{proof}
+
+[Liero 2018] establishes regularity conditions for existence and uniqueness of solutions to the UOT problem; we state the main results without proof and refer the reader to Theorem 3.3 and Corollary 3.6.
+
+\begin{theorem}[Existence of UOT minimizers]
+    Suppose following Definition 8.3 the problem is feasible (At least one candidate with finite objective) and at least one of the following conditions hold;
+    \begin{enumerate}
+        \item The entropy functions $\psi_1, \psi_2$ are superlinear i.e. $(\psi_1)_\infty' = (\psi_2)_\infty' = \infty$.
+        \item $c$ has compact sub-levels in $X$ and $(\psi_1)_\infty' + (\psi_2)_\infty' + \inf c > 0$.
+    \end{enumerate}
+    Then there exists a solution that solves Definition 8.3.
+\end{theorem}
+
+\begin{corollary}[Uniqueness of UOT solution]
+    Suppose that for any pair of measures $\mu^{(1)} \in \mathcal P(X), \, \nu^{(1)} \in \mathcal P(Y)$ with $\mu^{(1)} << \mu$ and $\nu^{(1)} << \nu$ there exists a unique optimal coupling between $\mu^{(1)}$ and $\nu^{(1)}$, and $\psi_1, \psi_2$ are strictly convex and superlinear. Then Definition 8.3 admits at most one minimizer.
+\end{corollary}
+
+The UOT problem also admits a dual representation and the motivation is similar in spirit to Sections 5.1 and 6.3 for easier computation of the unbalanced transport cost and partial identifiability of the optimal coupling. We cover the proof of strong duality from Peyré and refer the proof of dual attainment to the reader in [Liero] Theorem 4.14.
+
+
+\newpage
+
+FIGURE HERE
+
+\begin{theorem}[Strong UOT Duality]
+    Under the usual Fenchel-Rockafellar assumptions,
+    \[
+    UW_c(\mu, \nu) = \sup_{f+g \leq c} -\mathcal D_{\psi_1}^*(-f \, | \, \mu) - \mathcal D_{\psi_2}^*(-g \, | \, \nu)
+    \]
+    where $\mathcal D_{\psi}^*(f \, | \, \mu) = \displaystyle \int \psi^*(f(x)) \, d\mu(x)$ and $^*$ denotes the convex conjugate.
+\end{theorem}
+
+\begin{proof}
+    The primal problem is equivalent to
+    \[
+    \inf_{\pi \geq 0} \sup_{f,g} \{\displaystyle \int c \, d\pi - \int f \, d\pi_1 - \int g \, d\pi_2 - \mathcal D_{\psi_1}^*(-f \, | \, \mu) - \mathcal D_{\psi_2}^*(-g \, | \, \nu)\}
+    \]
+    \[
+    = \inf_{\pi \geq 0} \sup_{f,g} \{\displaystyle \int (c - (f+g)) \, d\pi - \mathcal D_{\psi_1}^*(-f \, | \, \mu) - \mathcal D_{\psi_2}^*(-g \, | \, \nu)\}
+    \]
+    and the standard Rockafellar assumptions allow us to invoke minimax such that 
+    \[
+    UW_c(\mu, \nu) = \sup_{f, g} \inf_{\pi \geq 0} \{\displaystyle \int (c - (f+g)) \, d\pi - \mathcal D_{\psi_1}^*(-f \, | \, \mu) - \mathcal D_{\psi_2}^*(-g \, | \, \nu)\}.
+    \]
+    Notice that $\inf_{\pi \geq 0} \displaystyle \int (c - (f+g)) \, d\pi = \begin{cases}
+    0, & \text{if } f+g\leq c\\
+    -\infty, & \text{otherwise}
+    \end{cases}$
+    so the outer supremum coerces $\displaystyle \int (c-(f+g)) \, d\pi = 0$ which completes the claim.
+\end{proof}
 
 \newpage
 \subsection{Sliced Wasserstein Distances}
@@ -2144,7 +2505,7 @@ We take an intermission in the textbook and provide a brief exposition on the cu
 \section{Appendix}
 We outline the select proofs of several major theorems in measure theory for completeness.
 
-MCT DCT Fatou Fubini-Tonelli Hahn Jordan Lebesgue RN inner outer regularity ulam tightness
+MCT DCT Fatou Fubini-Tonelli Hahn Jordan Lebesgue decomps RN inner outer regularity ulam tightness
 
 \newpage
 
@@ -2220,9 +2581,15 @@ billingsley probability and measure
 
 rockafellar convex analysis
 
-royden real analysis
+avella medina and gonzalez sanz robustness I
 
-avella medina and gonzalez sanz robustness
+robustness II
+
+gangbo mccann
+
+https://arxiv.org/pdf/2410.19596
+
+robust statistics huber
 
 leonard renyi geometry
 
@@ -2237,6 +2604,8 @@ liero 2018
 https://personal.math.ubc.ca/~geoff/courses/W2019T1/Lecture13.pdf?utm_source=chatgpt.com#page=6
 
 computational OT cuturi
+
+https://www.kernel-operations.io/geomloss/_auto_examples/brain_tractograms/track_barycenter.html?utm_source=chatgpt.com
 
 \end{thebibliography}
 % ============================================================

@@ -245,7 +245,7 @@ s=\sum_{i=1}^n f(x_i)\mathbf 1_{\{x_i\}}$ is a simple function such that $s \leq
 One of the most useful applications specific to Lebesgue integrals is in the context of probability theory between two probability measures as we can admit an almost-everywhere defined probability density function under certain regularity conditions.
 
 \begin{theorem}[Radon-Nikodym Theorem]
-    Let $\mu, \nu$ be $\sigma$-finite measures on $(X, \mathcal M)$ with $\nu << \mu$ i.e. $\nu(E) = 0$ whenever $\mu(E) = 0$, then there exists a measurable unique $\mu$-a.e. function $f: X \rightarrow [0, \infty)$ such that
+    Let $\mu, \nu$ be $\sigma$-finite measures on $(X, \mathcal M)$ with $\nu \ll \mu$ i.e. $\nu(E) = 0$ whenever $\mu(E) = 0$, then there exists a measurable unique $\mu$-a.e. function $f: X \rightarrow [0, \infty)$ such that
     \[
     \nu(E) = \displaystyle \int_E f \ d\mu \text{ for all measurable } E \in \mathcal M.
     \]
@@ -255,7 +255,7 @@ One of the most useful applications specific to Lebesgue integrals is in the con
 Below is a convenient form of the chain rule when computing Lebesgue integrals and densities directly.
 
 \begin{proposition}[Relative Density]
-    If $\mu$ is absolutely continuous to a reference measure $\lambda$ denoted $\mu << \lambda$ and both measures are $\sigma$-finite, then the relative density is its Radon-Nikodym derivative $\rho_\mu = \frac{d\mu}{d\lambda}$, and for all $h \in L^+ \cup L^1$, 
+    If $\mu$ is absolutely continuous to a reference measure $\lambda$ denoted $\mu \ll \lambda$ and both measures are $\sigma$-finite, then the relative density is its Radon-Nikodym derivative $\rho_\mu = \frac{d\mu}{d\lambda}$, and for all $h \in L^+ \cup L^1$, 
     \[
     \displaystyle \int_X h(x)d\mu(x) = \displaystyle \int_X h(x) \rho_\mu(x) d\lambda(x).
     \]
@@ -606,6 +606,7 @@ To solve 1.22 numerically it is possible to linearize the problem to a weighted 
     Deferred to the proof of Prop 3.8 which gives the more general condition for Kantorovich 1D solutions.
 \end{proof}
 
+\begin{remark}
      This transport map particularly exploits both the 1D geometry and convexity of the cost function such that the rearrangement is optimal. An analogous closed-form solution for the 1D Kantorovich case will be discussed in Section 2. In fact, optimal transport maps compose for probability measures $\mu, \gamma, \nu$ such that $T_{\mu \rightarrow \gamma} = \mathcal{C}_\gamma^{-1} \circ \mathcal{C}_\mu, \ T_{\gamma \rightarrow \nu} = \mathcal{C}_\nu^{-1} \circ \mathcal{C}_\gamma$ then $T_{\mu \rightarrow \nu} = T_{\gamma \rightarrow \nu} \circ T_{\mu \rightarrow \gamma}$ satisfies the push-foward condition and is well-defined almost everywhere; this is a unique example of the gluing lemma.
 \end{remark}
 
@@ -1126,22 +1127,6 @@ $\mathcal{P}^\text{Perm}_n$ can be made convex by relaxing the set to the finite
     Invoke Krein-Milman on Mirsky \cite{bvn} Theorem 2. 
 \end{proof}
 
-In fact, every transport matrix (which is bistochastic) can be decomposed into a linear combination of permutation matrices.
-
-\begin{corollary}[Birkhoff-von Neumann Decomposition]
-    Every $P \in \mathcal{B}_n$ admits a representation
-    \[
-    P = \sum_{i = r}^L \lambda_r P_{\sigma(r)}, \ \lambda_r > 0, \ \sum_{r = 1}^L \lambda_r = 1, \ L \leq (n - 1)^2 + 1.
-    \]
-\end{corollary}
-
-\begin{proof}
-    Let $\mathcal{K}$ be the convex hull of $\mathcal{P}_n^{\text{perm}}$ such that $\mathcal{K} \subset \mathcal{B}_n$. Suppose by contradiction $P \in \mathcal{B}_n \backslash \mathcal{K} \neq \emptyset$ such that strict separation provides a linear form $l$ such that $l(P) < \min_{Q \in \mathcal{K}} l(Q)$; 3.19 and 3.20 yields $\min_{Q \in \mathcal{B}_n} l(Q) = \min_{\sigma \in \text{Perm}(n)} l(P_\sigma) = \min_{Q \in \mathcal{K}} l(Q)$ contradicts $P \in \mathcal{B}_n$ therefore $\mathcal{K} = \mathcal{B}_n$.
-    \newline
-    \newline
-    Then the $n$ rows and $n$ column equations combined have rank $2n - 1$ and $\mathds{1}_n \mathds{1}_n^T / n$ lies in the affine space, so $\mathcal{B}_n$ has dimension $n^2 - (2n - 1) = (n - 1)^2$, then Caratheodory's theorem in the affine hull reduces the convex decomposition to $(n - 1)^2 + 1$ permutation matrices at most, notwithstanding those with zero coefficients. 
-\end{proof}
-
 After motivating the theory, we outline 3 computational examples of Kantorovich optimal transport below: The first is an example of uniform weights with equal sized supports such that the linear programming problem admits Monge permutations and is an empirical application of the Birkhoff-von Neumann Theorem. The center figure outlines two Gaussians and the optimal coupling via discrete approximations, and finally the rightmost figure shows the mass-splitting capability of Kantorovich when the source and target have different sized supports, previously impossible due to the Monge map constraint.
 
 \begin{figure}[H]
@@ -1151,16 +1136,12 @@ After motivating the theory, we outline 3 computational examples of Kantorovich 
     \label{fig:placeholder}
 \end{figure}
 
-\begin{remark}
-    Two immediate results follow from the decomposition: Firstly, the decomposition need not be unique. Secondly, BvN shows that there does not exist a mass-splitting transport matrix that performs better than permutation matrices in the uniform weights $m = n$ case.
-\end{remark}
-
-\newpage
 \subsection{$c$-Cyclical Monotonicity}
 \label{sec:cyclical-monotonicity}
 
 We take a detour and briefly cover the geometric mechanism of what makes Kantorovich OT possible. A necessary condition for Kantorovich optimal transport couplings is that the support must be $c$-cyclically monotone (wrt cost function $c$) as outlined in the definition below. As promised, we return to the proof of Brenier's Theorem after introducing several results from convex analysis.
 
+\newpage
 \begin{definition}[$c$-Cyclical Monotonicity]
     A set $\Gamma \subset X \times Y$ is $c$-cyclically monotone if $\forall k \geq 2$, every finite family $(x_i, y_i)_{i = 1}^k \subset \Gamma$ and every permutation $\sigma$ of $\{1, ..., k\}$ satisfies 
     \[
@@ -1373,7 +1354,7 @@ Particularly under the discrete metric, the Wasserstein distance has a closed fo
 \end{proposition}
 
 \begin{proof}
-    Let $\lambda = \mu + \nu$ and notice that $\mu, \nu << \lambda$ so write Radon-Nikodym derivatives $u = \frac{d\mu}{d\lambda}, v = \frac{d\nu}{d\lambda}$ and $\frac{d\eta}{d\lambda} = \min(u, v)$. The residuals $\mu' = \mu - \eta, \nu' = \nu - \eta$ are absolutely continuous wrt $\lambda$ and we claim they are also mutually singular; let $E = \{u > v\}$ as $\frac{d\mu'}{d\lambda} = (u - v)^+, \frac{d\nu'}{d\lambda} = (v - u)^+$ so
+    Let $\lambda = \mu + \nu$ and notice that $\mu, \nu \ll \lambda$ so write Radon-Nikodym derivatives $u = \frac{d\mu}{d\lambda}, v = \frac{d\nu}{d\lambda}$ and $\frac{d\eta}{d\lambda} = \min(u, v)$. The residuals $\mu' = \mu - \eta, \nu' = \nu - \eta$ are absolutely continuous wrt $\lambda$ and we claim they are also mutually singular; let $E = \{u > v\}$ as $\frac{d\mu'}{d\lambda} = (u - v)^+, \frac{d\nu'}{d\lambda} = (v - u)^+$ so
     \[
     \mu'(E^c) = \displaystyle \int_{\{v \geq u\}} \frac{d\mu'}{d\lambda} d\lambda = 0 = \int_{u < v} \frac{d\nu'}{d\lambda} = \nu'(E).
     \]
@@ -1446,9 +1427,8 @@ We arrive at one of the strongest results of Wasserstein distance that introduce
     The first and middle terms converge to 0 from weak convergence and uniform integrability respectively. Finally, $f_R(x)=d(x,x_0)^p\mathbf1_{\{d(x,x_0)>R\}}(x) \rightarrow 0$ pointwise as $R \rightarrow \infty$ and $\lvert f_R \rvert \leq h \in L^1(\mu)$ so the last term vanishes via the Dominated Convergence Theorem. Hence $\left|\displaystyle \int d(x,x_0)^p\,d\mu_n -\displaystyle \int d(x,x_0)^p\,d\mu\right| \rightarrow 0$ so (2) holds.
 \end{proof}
 
-The following example is a simple sanity check of Theorem 4.12;
 \begin{example}
-    Let $(\mathbb{R}, \lvert \rvert)$ be a metric space and $\mu_n \sim N(0, 1 - \frac{1}{2n}), \mu \sim N(0, 1)$, from Proposition 1.29 we have
+    Let $(\mathbb{R}, \lvert \rvert)$ be a metric space and $\mu_n \sim N(0, 1 - \frac{1}{2n}), \mu \sim N(0, 1)$, via Proposition 1.29
     \[
     \mathcal{W}_2(\mu_n, \mu) = \sqrt{(0 - 0)^2 + (1 - \frac{1}{2n} - 1)^2} = \frac{1}{2n} \rightarrow 0 \ \text{as} \ n \rightarrow \infty \ (1).
     \]
@@ -1543,7 +1523,6 @@ We proceed with a basic review of duality in classical optimization before drawi
     Via convexity of Lagrangian function and KKT conditions then $\mu_0^T g(x_0) = 0$. Then $\phi(\lambda_0, \mu_0) = f(x_0) - \lambda_0^T h(x_0) - \mu_0^Tg(x_0) - f(x_0) = f_0$, ZOSC yields the result.
 \end{proof}
 
-\newpage
 We segue into Kantorovich duality using analogues from convex optimization.
 
 \begin{definition}[Admissible Potentials]
@@ -1617,13 +1596,13 @@ We observe an immediate parallel of the complementary slackness condition in the
     contradicts the assumption that no slack remains.
 \end{proof}
 
-In fact, this proof can be made more explicit by plotting the slack $s(x, y) = c(x.y) - f(x) - g(y)$; we have that via duality $s \geq 0$ and in particular any coupling $\pi$ is optimal only if it is supported on a level set of where the slack vanishes. Notice that the slack increases when moving away from the graph which is consistent with the admissibility of dual potentials. We use the previous Gaussians generated from Figure 3.2.1.
+In fact, this statement can be made more explicit by plotting the slack $s(x, y) = c(x.y) - f(x) - g(y)$; we have that via duality $s \geq 0$ and in particular any coupling $\pi$ is optimal only if it is supported on a level set of where the slack vanishes. Notice that the slack increases when moving away from the graph which is consistent with the admissibility of dual potentials. We use the previous Gaussians generated from Figure 3.2.1.
 
-\newpage
-\begin{figure}
+
+\begin{figure}[H]
     \centering
     \includegraphics[width=1\linewidth]{Complementary_Slackness.png}
-    \caption*{\footnotesize \textit{Figure 5.1.1}: Graph of two approximately continuous Gaussian source and target measures along with their Kantorovich matrix which approximates the support of a coupling. In particular notice that the graph in the middle figure lives exactly on the purple line as well as the region where the slack vanishes.}}
+    \caption*{\footnotesize \textit{Figure 5.1.1}: Graph of two approximately continuous Gaussian source and target measures along with their Kantorovich matrix which approximates the support of a coupling. In particular notice that the graph in the middle figure lives exactly on the purple line as well as the region where the slack vanishes.}
     \label{fig:placeholder}
 \end{figure}
 
@@ -1658,14 +1637,13 @@ The proof is identical to the continuous case (One can use minimax criterion), a
 
 \subsection{c-transforms}
 
-While in the previous subsection we've motivated that a solution to the dual problem is equivalent to computing the primal $\mathcal W_p$, we have not yet established a mechanism to actually attain this maximum. $c$-transforms in particular simultaneously improve admissible potentials as well as guarantee dual attainment under regularity conditions.
+While in the previous subsection we've motivated that a solution to the dual problem is equivalent to computing the primal $\mathcal W_p$, we have not yet established a mechanism to actually attain this maximum; $c$-transforms in particular simultaneously improve admissible potentials as well as guarantee dual attainment under regularity conditions.
 
 \begin{definition}[c-transforms]
-    For a function $f: X \rightarrow \mathbb{R}$ then the $c$-transform of $f$ is the extended real value function given by
+    For functions $f: X \rightarrow \mathbb{R}$ and $g: Y \rightarrow \mathbb{R}$ then the $c$-transform of $f$ and $\bar{c}$-transform for $g$ are extended real value functions given by
     \[
     \forall y \in Y, \, f^c(y) = \inf_{x \in X} \{c(x, y) - f(x)\}.
     \]
-    Likewise the $\bar{c}$-transform for $g: Y \rightarrow \mathbb{R}$ is given by
     \[
     \forall x \in X, \, g^{\bar{c}}(x) = \inf_{y \in Y} \{c(x, y) - g(y)\}.
     \]
@@ -1676,22 +1654,21 @@ The $c$-transform can be seen as a generalization of the Legendre-Fenchel Transf
 \begin{definition}[Legendre-Fenchel Transform]
     Let $h: \mathbb{R}^d \rightarrow \mathbb{R} \cup \{\infty\}$ be defined on the extended reals, then the convex conjugate of $h$ is given by the function
     \[
-    h^*(y) = \sup_{x \in \mathbb{R}^d} \{x^T y - h(x)\} \ \forall y \in Y
+    h^*(y) = \sup_{x \in \mathbb{R}^d} \{x^T y - h(x)\} \ \forall y \in Y.
     \]
-    With the additional property that $h^{**} \leq h$.
 \end{definition}
 
 It is easiest to interpret the above definitions for the $c$ and Fenchel transforms as the lower envelope of the shifted cost function and upper envelope of the affine maps respectively, where the latter is convex.
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.9\linewidth]{c-transforms1.png}
+    \includegraphics[width=0.8\linewidth]{c-transforms1.png}
     \label{fig:placeholder}
 \end{figure}
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.9\linewidth]{c-transforms2.png}
+    \includegraphics[width=0.8\linewidth]{c-transforms2.png}
     \caption*{\footnotesize \textit{Figure 5.3.1}: Illustrative example of $c$-transform and convex conjugate of discrete and approximately continuous functions respectively, interpreted as the lower and upper envelopes of the shifts.}
     \label{fig:placeholder}
 \end{figure}
@@ -1766,7 +1743,7 @@ Unlike previous sections, we first motivate the discrete problem to build intuit
     \]
 \end{definition}
 
-Similarly to the discrete Kantorovich problem, existence is always guaranteed, indeed the stronger condition that the optimal matrix is unique.
+Similarly to the discrete Kantorovich problem, existence is always guaranteed, and we get the stronger result that the optimal matrix is unique.
 
 \begin{proposition}
     Assume that $a, b$ are probability histograms and $C > 0$ is finite. Then the above problem admits a unique minimizer.
@@ -1793,7 +1770,7 @@ WLOG let all $a_i, b_j > 0$, we claim that $P_{i, j} > 0$ for all $i, j$. Suppos
 Which precisely equals $\infty$ when $t = 0$ so $L_C^\varepsilon$ decreases in $t$ which contradicts the optimality of $P$. Therefore each entry of $P$ must be strictly positive.
 
 \bigskip
-Having established this, we set up the Lagrangian multiplier problem (Details to taste in Section 6.3) to be
+Having established this, we set up the Lagrangian multiplier problem (cf Section 6.3) to be
 \[
 L(P, f, g) = \langle P, C \rangle - \varepsilon H(P) + \langle f, a - P \mathbf{1}_m \rangle + \langle g, b - P^T \mathbf{1}_n \rangle
 \]
@@ -1801,9 +1778,9 @@ L(P, f, g) = \langle P, C \rangle - \varepsilon H(P) + \langle f, a - P \mathbf{
 \Rightarrow \frac{\partial L}{\partial P_{i, j}} = C_{i, j} + \varepsilon(\log(P_{i, j})+1) - f_i - g_j = 0
 \]
 \[
-\Rightarrow P_{i, j} = e^{\frac{(f_i + g_j - C_{i, j})}{\varepsilon}-1}, u_i = e^{\frac{f_i}{\varepsilon}-1}, v_j = e^{\frac{g_j}{\varepsilon}}.
+\Rightarrow P_{i, j} = e^{\frac{(f_i + g_j - C_{i, j})}{\varepsilon}-1}, u_i = e^{\frac{f_i}{\varepsilon}-1}, v_j = e^{\frac{g_j}{\varepsilon}}
 \]
-And the strict positivity guarantees that the candidates above are indeed maximizers to the Lagrangian.
+And the strict positivity of $P$ guarantees that the candidates above are maximizers.
 \end{proof}
 
 Then Sinkhorn's algorithm simultaneously solve two problems; after initializing arbitrary vectors $u_0, v_0$ we iterate
@@ -1813,11 +1790,11 @@ u^{(l+1)} = \frac{a}{Kv^{(l)}}, \ v^{(l+1)} = \frac{b}{K^T u^{(l+1)}}
 and terminate the algorithm when $u^{(l + 1)} \approx u^{(l)}, v^{(l+1)} \approx v^{(l)}$ therefore $P^{(l)} = u^{(l)} K v^{(l)} \approx P$.
 
 \bigskip
-We will motivate the continuous problem shortly but the figure below is to give intuition. Below is a simple numerical example of comparing the original vs regularized OT problem for 1D symmetric $\text{Beta}(2, 5$) and $\text{Beta}(5, 2)$ distributions respectively. Notice that the graph becomes blurrier for larger $\varepsilon$ values which is indeed consistent with the claim of avoiding extremities in the solution space as the regularized coupling has strictly larger support, as well as reducing overfitting in statistical contexts.
+We will motivate the continuous problem shortly but the figure below is to give intuition. Below is a simple numerical example of comparing the original vs regularized OT problem for 1D symmetric $\text{Beta}(2, 5$) and $\text{Beta}(5, 2)$ distributions respectively. Notice that the graph becomes blurrier for larger $\varepsilon$ values and has strictly larger support which indeed avoids extreme solutions and reduces overfitting in statistical contexts (e.g. empirical measures).
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=1\linewidth]{Discrete_Sinkhorn.png}
+    \includegraphics[width=0.95\linewidth]{Discrete_Sinkhorn.png}
     \caption*{\footnotesize \textit{Figure 6.1.1}: Unregularized and Sinkhorn-regularized Kantorovich couplings for two pairwise symmetric Beta distributions under different parameters $\varepsilon$. }
     \label{fig:placeholder}
 \end{figure}
@@ -1832,7 +1809,7 @@ For the measure-theoretic Sinkhorn formulation we modify the objective slightly 
     \[
     KL(\pi \,| \,\xi) = \int_{X \times Y}\log(\frac{d\pi}{d\xi})d\pi+\xi(X \times Y) - \pi(X \times Y).
     \]
-    By convention we let $KL(\pi \, | \, \xi) = \infty$ if $\pi$ is not abs cts wrt $\xi$. Otherwise $\frac{d\pi}{d\xi}$ is the Radon-Nikodym derivative.
+    By convention let $KL(\pi \, | \, \xi) = \infty$ if $\pi \not\ll \xi$, otherwise $\frac{d\pi}{d\xi}$ is the Radon-Nikodym derivative.
 \end{definition}
 
 \begin{definition}[Continuous Entropic OT]
@@ -1842,7 +1819,7 @@ For the measure-theoretic Sinkhorn formulation we modify the objective slightly 
     \]
 \end{definition}
 
-Intuitively the LHS should converge to the unregularized value $\mathcal W_p^p$ when $\varepsilon \rightarrow 0$. We will defer the existence and uniqueness proof to the following section and establish duality in one fell swoop.
+Intuitively the LHS should converge to the unregularized value $\mathcal W_p^p$ when $\varepsilon \rightarrow 0$. We will shortly prove existence and uniqueness in Section 6.3 and establish duality in one fell swoop.
 
 \begin{proposition}[Weak and $\varepsilon$ Convergence]
     Let $X, Y$ be compact metric spaces, $c: X \times Y \rightarrow [0, \infty)$ is continuous and $\mu \in \mathcal{P}(X), \nu \in \mathcal P (Y)$. Assume finite entropy couplings are dense in $\Gamma(\mu, \nu)$ wrt weak convergence, for $\varepsilon > 0$ let $\pi_\varepsilon$ be the corresponding minimizer of EOT problem. Then $\mathcal L_c^\varepsilon \downarrow \mathcal L_c$ as $\varepsilon \downarrow 0$ and every weak cluster point of $\{\pi_\varepsilon\}_\varepsilon$ is an optimal plan for the unregularized problem. As $\varepsilon \rightarrow \infty$,
@@ -1866,7 +1843,6 @@ Intuitively the LHS should converge to the unregularized value $\mathcal W_p^p$ 
     So indeed we have convergence in TV and subsequently $\mathcal L_c^\varepsilon \rightarrow \displaystyle \int c\, d(\mu \otimes \nu) + KL(\mu \otimes \nu \, | \, \mu \otimes \nu) = \int c \, d\mu \, d\nu$ by Fubini-Tonelli as $c \in L^+$.
 \end{proof}
 
-\newpage
 \subsection{Sinkhorn Duality}
 The general Sinkhorn problem is best solved through its dual problem which unlike the previous sections will indeed recover the optimal coupling via the iterative algorithm. 
 
@@ -2173,7 +2149,7 @@ We invoke the following key result in convex analysis without proof that subdiff
 Then Gangbo and McCann extend Brenier's theorem to the larger class of cost funtions beyond the quadratic case in their breakthrough paper;
 
 \begin{theorem}[Gangbo-McCann generalization of Brenier's]
-    Assume that $Q << \mathcal L^d$ and $c$ is a Gangbo-McCann cost function, then there exists a $Q$-a.e. unique defined Borel map $T_{Q \rightarrow P}$ such that 
+    Assume that $Q \ll \mathcal L^d$ and $c$ is a Gangbo-McCann cost function, then there exists a $Q$-a.e. unique defined Borel map $T_{Q \rightarrow P}$ such that 
     \begin{enumerate}
         \item $T_{Q \rightarrow P}(x) \in \partial^c f_{Q \rightarrow P}(x)$ for $Q$-a.e. $x \in \mathbb{R}^d$ and some $c$-concave $f_{Q \rightarrow P}$,
         \item $T_{Q \rightarrow P}(x) = \nabla^c f(x)$ for $Q$-a.e. $x$,
@@ -2188,7 +2164,6 @@ Before establishing the Breakdown Point framework, we must address the caveat th
 \]
 Such that $\partial^c f(x) = \{T_{Q \rightarrow P}(x)\}$ for $Q$-a.e. $x$. Hence the Breakdown Point definition is modified for a set-valued function instead of a classical statistical estimator. 
 
-\newpage
 \begin{definition}[Breakdown Point]
     The breakdown point of $\mathbf{T}_{Q \rightarrow P}(u)$ is given by
     \[
@@ -2200,7 +2175,7 @@ Such that $\partial^c f(x) = \{T_{Q \rightarrow P}(x)\}$ for $Q$-a.e. $x$. Hence
 Then for a fixed extended Monge map $\mathbf{T}_\varepsilon$, we try to contaminate the map by taking the most extreme point in the support $v \in \mathbf{T}_\varepsilon(u)$, and the breakdown point quantifies robustness under worst-case adversarial contamination, precisely the smallest proportion required to render an estimator arbitrary unusable. 
 
 \begin{theorem}[Cost-invariance of Robust Monge Maps]
-    Assume $c$ belongs to the family of Gangbo-McCann cost functions and $Q << \mathcal L^d$, fix $u$ such that $TD(u, Q) \in [0, \frac{1}{2}]$. Then
+    Assume $c$ belongs to the family of Gangbo-McCann cost functions and $Q \ll \mathcal L^d$, fix $u$ such that $TD(u, Q) \in [0, \frac{1}{2}]$. Then
     \[
     BP(\mathbf{T}_{Q \rightarrow P}(u), P) = TD(u, Q).
     \]
@@ -2263,19 +2238,18 @@ Geometrically speaking, (2) states that for any compact $K \subset R_{n_0} = \bi
 The authors establish two clever contradiction arguments for both the lower and upper bound proofs of the main theorem. 
 
 \begin{lemma}[Breakdown Point Lower Bound]
-    Fix $Q << \mathcal L^d$, then 
+    Fix $Q \ll \mathcal L^d$, then 
     \[
     BP(\mathbf{T}_{Q \rightarrow P}(u), P) \geq TD(u, Q).
     \]
 \end{lemma}
 
-\newpage
 \begin{proof}
-    This is trivial for $TD(u, Q) = 0$. Now if $TD(u, Q) > 0$ then fix $u \in \mathbb{R}^d$ and $\varepsilon \in (0, \frac{1}{2})$ with $TD(u, Q) = \varepsilon + \alpha \in (0, \frac{1}{2}]$ for $\alpha > 0$ (Since $TD(u, Q) \leq \frac{1}{2}$ when $Q << \mathcal L^d$). Then define $f_n = f_{Q \rightarrow (1-\varepsilon)P + \varepsilon \nu_n}$ for some sequence $\{\nu_n\}_{n = 1}^\infty$ of probability measures. By [Gangbo McCann] Theorem 3.3 and Proposition C.4 there exists a closed convex set $S$ such that
+    This is trivial for $TD(u, Q) = 0$. Now if $TD(u, Q) > 0$ then fix $u \in \mathbb{R}^d$ and $\varepsilon \in (0, \frac{1}{2})$ with $TD(u, Q) = \varepsilon + \alpha \in (0, \frac{1}{2}]$ for $\alpha > 0$ (Since $TD(u, Q) \leq \frac{1}{2}$ when $Q \ll \mathcal L^d$). Then define $f_n = f_{Q \rightarrow (1-\varepsilon)P + \varepsilon \nu_n}$ for some sequence $\{\nu_n\}_{n = 1}^\infty$ of probability measures. By [Gangbo McCann] Theorem 3.3 and Proposition C.4 there exists a closed convex set $S$ such that
     \[
     int(S) \subset dom(f_n) \subset S \text{ and } int(S) \subset dom(\partial^c f_n) \subset S.
     \]
-    We claim that $\partial^c f_n(u) \neq \emptyset$. Suppose by contradiction that $\partial^c f_n(u) = \emptyset$, then the Hahn-Banach theorem states that $int(S)$ and $u$ are separated by a hyperplane $H$ which divides $\mathbb{R}^d = H^+ \sqcup H^-$ such that $H^- \supset int(S)$ is open and $H^+ \ni u$ is closed. Since $TD(u, Q) > 0$ then both halfspaces have positive mass $Q(H^+), Q(H^-) > 0$. However since $(\nabla^c f_n)_\#Q \in \mathcal P(\mathbb{R}^d)$ then there exists a dense subset of $S$ such that $Q(S) = 1$. However $Q(int(S)) = 1$ since $Q << \mathcal L^d$ hence $Q(H^+) = 0$ which is a contradiction to $H+$ having positive $Q$-mass hence $\partial^c f_n(u) \neq \emptyset$. 
+    We claim that $\partial^c f_n(u) \neq \emptyset$. Suppose by contradiction that $\partial^c f_n(u) = \emptyset$, then the Hahn-Banach theorem states that $int(S)$ and $u$ are separated by a hyperplane $H$ which divides $\mathbb{R}^d = H^+ \sqcup H^-$ such that $H^- \supset int(S)$ is open and $H^+ \ni u$ is closed. Since $TD(u, Q) > 0$ then both halfspaces have positive mass $Q(H^+), Q(H^-) > 0$. However since $(\nabla^c f_n)_\#Q \in \mathcal P(\mathbb{R}^d)$ then there exists a dense subset of $S$ such that $Q(S) = 1$. However $Q(int(S)) = 1$ since $Q \ll \mathcal L^d$ hence $Q(H^+) = 0$ which is a contradiction to $H+$ having positive $Q$-mass hence $\partial^c f_n(u) \neq \emptyset$. 
 
     \bigskip
     Now suppose by contradiction again so that for some $x_n \in \partial^c f_n(u)$ we have $\lVert x_n \rVert \rightarrow \infty$. Lemmas 7.7 (3) and 7.8 gives a subsequence $\{\partial^c f_{n_k}(K) \}_{k = 1}^\infty$ escaping to the horizon for any compact $K \subset H^+$ (As $H^+$ is a halfspace). Since $TD(u, Q) = \varepsilon + \alpha$ then $Q(H^+) \geq \varepsilon + \alpha$ since $TD$ is attained by taking the infimum of the $Q$-mass of all halfspaces containing $u$. Now by inner regularity take two compact sets $K_{\alpha, 1} \subset H^+$ and $K_{\alpha, 2}$ such that $Q(K_{\alpha, 1}) \geq \varepsilon + \frac{\alpha}{2}$ and $P(K_{\alpha, 2}) \geq 1 - \frac{\alpha}{3}$. Since $\partial^c f_{n_k} (K_{\alpha, 1}) \cap K_{\alpha, 2} = \emptyset$ for sufficiently large $k$, then we have
@@ -2289,7 +2263,7 @@ The authors establish two clever contradiction arguments for both the lower and 
 \end{proof}
 
 \begin{lemma}[Breakdown Point Upper Bound]
-    Let $Q << \mathcal L^d$ and $Q(bdry(\text{supp}(Q)) = 0$. Fix $u \in \mathbb{R}^d, \varepsilon \in (0, 1)$ with $TD(u, Q) = \varepsilon - \alpha$ for $\alpha > 0$ and contamination direction $\delta_z$ where
+    Let $Q \ll \mathcal L^d$ and $Q(bdry(\text{supp}(Q)) = 0$. Fix $u \in \mathbb{R}^d, \varepsilon \in (0, 1)$ with $TD(u, Q) = \varepsilon - \alpha$ for $\alpha > 0$ and contamination direction $\delta_z$ where
     \[
     z_n = u - \nabla h^*(nv_u), \ v_u \in \mathop{\text{argmin}}\limits_{v \in \mathbb{S}^{d-1}} Q(\{ x \in \mathbb{R}^d: \langle v, x - u \rangle \leq 0\}),
     \]
@@ -2347,7 +2321,6 @@ The authors establish two clever contradiction arguments for both the lower and 
     \]
 \end{proof}
 
-\newpage
 \subsection{Proposed Extensions}
 
 Recall that the breakdown point is cost-invariant and solely depends on the geometric properties of the general topology on $\mathbb{R}^d$. One of the most natural continuations proposed by the authors is the extension of the conjecture to possibly Tukey Depth defined for arbitrary metric spaces in [Dai Pintado] such that for a metric space $(M, d)$, the metric halfspace is given by
@@ -2391,7 +2364,7 @@ The classical Kantorovich problem requires both measures $\mu, \nu$ to have equa
 \end{definition}
 
 \begin{definition}[$\psi$-Divergence] 
-    Let $\psi$ be an entropy function and $\mu, \nu \in \mathcal M^+(X)$, then by the Lebesgue Decomposition we can rewrite $\mu = \mu_{ac} + \mu^\perp$ where $\mu_{ac} << \nu$ and $\mu^\perp \perp \nu$. Then the $\psi$-divergence is given by
+    Let $\psi$ be an entropy function and $\mu, \nu \in \mathcal M^+(X)$, then by the Lebesgue Decomposition we can rewrite $\mu = \mu_{ac} + \mu^\perp$ where $\mu_{ac} \ll \nu$ and $\mu^\perp \perp \nu$. Then the $\psi$-divergence is given by
     \[
     \mathcal D_\psi(\mu \, | \, \nu) = \int_X \psi(\frac{d\mu_{ac}}{d\nu})d\nu + \psi_\infty '\mu^\perp(X)
     \]
@@ -2411,10 +2384,7 @@ Notice that $\pi$ can be any measure on the product and need not be in $\Gamma(\
 \[
 \int c \, d\pi + \tau \mathcal D_{\psi_1}(\pi_1 \, | \, \mu) + \tau \mathcal D_{\psi_2}(\pi_2 \, | \, \nu)
 \]
-so as $\tau \uparrow \infty$ mismatch becomes more expensive and the UOT coupling converges to the OT coupling. Analogously $\tau \downarrow 0$ incentivizes creation and destruction of mass.
-
-\bigskip
-In fact we can reformulate this problem by minimizing over individual masses rather than those on the product.
+so as $\tau \uparrow \infty$ mismatch becomes more expensive and the UOT coupling converges to the OT coupling. Analogously $\tau \downarrow 0$ incentivizes creation and destruction of mass. In fact, we can minimize over individual masses rather than those defined on the product.
 
 \begin{proposition}
     $UW_c(\mu,\nu)=\inf\limits_{\substack{
@@ -2462,7 +2432,7 @@ The following numerical implementation shows an unbalanced optimal transport cou
 \end{theorem}
 
 \begin{corollary}[Uniqueness of UOT solution]
-    Suppose that for any pair of measures $\mu^{(1)} \in \mathcal P(X), \, \nu^{(1)} \in \mathcal P(Y)$ with $\mu^{(1)} << \mu$ and $\nu^{(1)} << \nu$ there exists a unique optimal coupling between $\mu^{(1)}$ and $\nu^{(1)}$, and $\psi_1, \psi_2$ are strictly convex and superlinear. Then Definition 8.3 admits at most one minimizer.
+    Suppose that for any pair of measures $\mu^{(1)} \in \mathcal P(X), \, \nu^{(1)} \in \mathcal P(Y)$ with $\mu^{(1)} \ll \mu$ and $\nu^{(1)} \ll \nu$ there exists a unique optimal coupling between $\mu^{(1)}$ and $\nu^{(1)}$, and $\psi_1, \psi_2$ are strictly convex and superlinear. Then Definition 8.3 admits at most one minimizer.
 \end{corollary}
 
 The UOT problem also admits a dual representation and the motivation is similar in spirit to Sections 5.1 and 6.3 for easier computation of the unbalanced transport cost and partial identifiability of the optimal coupling. We cover the proof of strong duality from Peyré and refer the proof of dual attainment to the reader in [Liero] Theorem 4.14.

@@ -1398,7 +1398,7 @@ Particularly under the discrete metric, the Wasserstein distance has a closed fo
 
 We arrive at one of the strongest results of Wasserstein distance that introduce equivalent notations of convergence and metrizes our space.
 
-\begin{proposition}[Wasserstein Convergence]
+\begin{theorem}[Wasserstein Convergence]
     Let $(X, d)$ be Polish, $1 \leq p < \infty$ and $\mu, \mu_n \in \mathcal{P}_p(X)$. For any refernce point $x_0$ the following are equivalent:
     \begin{enumerate}
         \item $\mathcal{W}_p(\mu_n, \mu) \rightarrow 0$,
@@ -1411,7 +1411,7 @@ We arrive at one of the strongest results of Wasserstein distance that introduce
         \lim_{R \rightarrow \infty} \sup_n \displaystyle \int_{\{d(x, x_0) > R\}} d(x, x_0)^p d\mu_n(x) = 0.
         \]
     \end{enumerate}
-\end{proposition}
+\end{theorem}
 
 \begin{proof}
     Assume (1), then $\mathcal{W}_1 \leq \mathcal{W}_p$ (By Jensen's Inequality), it follows $\mathcal{W}_1(\mu_n, \mu) \rightarrow 0$ via Squeeze Theorem. Then for every bounded 1-Lipschitz $f: X \rightarrow \mathbb{R}$ and coupling $\pi \in \Gamma(\mu_n, \mu)$,
@@ -1446,7 +1446,7 @@ We arrive at one of the strongest results of Wasserstein distance that introduce
     The first and middle terms converge to 0 from weak convergence and uniform integrability respectively. Finally, $f_R(x)=d(x,x_0)^p\mathbf1_{\{d(x,x_0)>R\}}(x) \rightarrow 0$ pointwise as $R \rightarrow \infty$ and $\lvert f_R \rvert \leq h \in L^1(\mu)$ so the last term vanishes via the Dominated Convergence Theorem. Hence $\left|\displaystyle \int d(x,x_0)^p\,d\mu_n -\displaystyle \int d(x,x_0)^p\,d\mu\right| \rightarrow 0$ so (2) holds.
 \end{proof}
 
-The following example is a simple sanity check of Proposition 4.12;
+The following example is a simple sanity check of Theorem 4.12;
 \begin{example}
     Let $(\mathbb{R}, \lvert \rvert)$ be a metric space and $\mu_n \sim N(0, 1 - \frac{1}{2n}), \mu \sim N(0, 1)$, from Proposition 1.29 we have
     \[
@@ -2359,7 +2359,7 @@ Then the corresponding halfspace Tukey Depth is given by
 MHD(u,Q) = \inf_{\substack{a,b\in M,\ a\neq b\\ d(u,a)\leq d(u,b)}} Q(H_{a,b}).
 \]
 
-The authors question whether for $P = Q$ (Transporting to itself) if $BP(\mathbf{T}_{Q \rightarrow Q}(u), Q) = MHD(u, Q)$ for the cost function $c(x, y) = d(x, y)^2$. Beyond this, one may wish to establish whether this holds for $Q = P$.
+The authors question whether for $P = Q$ (Transporting to itself) if $BP(\mathbf{T}_{Q \rightarrow Q}(u), Q) = MHD(u, Q)$ for the cost function $c(x, y) = d(x, y)^2$. Beyond this, one may wish to establish whether this holds for $Q \neq P$.
 
 \bigskip
 While the authors propose generalizing Tukey Depth to arbitrary measure spaces, another natural question is to extend the result beyond the Ganbo-McCann family of cost functions. In particular [Wong 2018] considers the logarithmic cost
@@ -2441,6 +2441,15 @@ In fact we can reformulate this problem by minimizing over individual masses rat
     so letting $\varepsilon \downarrow 0$ and taking the infimum of $\bar{\mu}$ and $\bar{\nu}$ finishes the proof.
 \end{proof}
 
+The following numerical implementation shows an unbalanced optimal transport coupling between two source and target distributions that differ in total mass. Notice that by the previous proposition this is precisely equivalent to finding two probability measures with total mass such that the transported and source target satisfies $\bar{\mu}(X) = \bar{\nu}(Y)$.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{UOT.png}
+    \caption*{\footnotesize \textit{Figure 9.1.1}: Unbalanced optimal transport between $\mu \sim N(0, 1)$ and $ C \sim \text{Beta}(3, 3)$ where $\nu = 3C$. The Python implementation normalizes both positive measures such that the source spuriously looks like it has more total mass than the target rather than vice-versa. Source: Python Optimal Transport} 
+    \label{fig:placeholder}
+\end{figure}
+
 [Liero 2018] establishes regularity conditions for existence and uniqueness of solutions to the UOT problem; we state the main results without proof and refer the reader to Theorem 3.3 and Corollary 3.6.
 
 \begin{theorem}[Existence of UOT minimizers]
@@ -2457,11 +2466,6 @@ In fact we can reformulate this problem by minimizing over individual masses rat
 \end{corollary}
 
 The UOT problem also admits a dual representation and the motivation is similar in spirit to Sections 5.1 and 6.3 for easier computation of the unbalanced transport cost and partial identifiability of the optimal coupling. We cover the proof of strong duality from Peyré and refer the proof of dual attainment to the reader in [Liero] Theorem 4.14.
-
-
-\newpage
-
-FIGURE HERE
 
 \begin{theorem}[Strong UOT Duality]
     Under the usual Fenchel-Rockafellar assumptions,
@@ -2484,17 +2488,162 @@ FIGURE HERE
     UW_c(\mu, \nu) = \sup_{f, g} \inf_{\pi \geq 0} \{\displaystyle \int (c - (f+g)) \, d\pi - \mathcal D_{\psi_1}^*(-f \, | \, \mu) - \mathcal D_{\psi_2}^*(-g \, | \, \nu)\}.
     \]
     Notice that $\inf_{\pi \geq 0} \displaystyle \int (c - (f+g)) \, d\pi = \begin{cases}
-    0, & \text{if } f+g\leq c\\
-    -\infty, & \text{otherwise}
+    0 & \text{if } f+g\leq c\\
+    -\infty & \text{otherwise}
     \end{cases}$
     so the outer supremum coerces $\displaystyle \int (c-(f+g)) \, d\pi = 0$ which completes the claim.
 \end{proof}
 
 \newpage
 \subsection{Sliced Wasserstein Distances}
+As we previously mentioned that the original Kantorovich OT problem  suffers from the curse of dimensionality in computation, another alternative instead of regularizing the objective would be via sliced Wasserstein distances which collapses the original problem into integrating over many 1D Wasserstein projections.
+
+\begin{definition}
+    Let $p \geq 1$, $\mu, \nu \in \mathcal P_p(\mathbb{R}^d)$ and $\sigma \sim \text{Unif}(\mathbb{S}^{d-1})$ where $\mathbb{S}^{d-1} = \{\theta \in \mathbb{R}^d: \lVert \theta \rVert_2^2 = 1\}$ is the unit sphere on $\mathbb{R}^d$. Then the sliced $p$-Wasserstein distance between $\mu$ and $\nu$ is given by
+    \[
+    \mathcal {SW}_p(\mu, \nu) = \bigg( \displaystyle \int_{\mathbb{S}^{d-1}} \mathcal W_p((P_\theta)_\#\mu, (P_\theta)_\#\nu)^p \, d\sigma(\theta) \bigg)^\frac{1}{p}
+    \]
+    where $P_\theta(x) = \theta^T x$ is the projection of $x$ in direction $\theta$ and $\mathcal W_p$ is computed via the quadratic cost $c(x, y) = \lvert x - y\rvert^p$.
+\end{definition}
+
+Compared to high-dimensional optimal transport this is much cheaper to compute as for $Q = (P_\theta)_\#\mu$ and $P = (P_\theta)_\#\nu$, provided the regularity conditions hold, one can use Proposition 2.17 and Corollary 3.7 to compute the 1D Wasserstein distance and the integral over all such directions $\theta$ can be approximated via Monte Carlo simulations.
+
+\bigskip
+In fact analogously to classical Wasserstein distances, $\mathcal {SW}_p$ is a distance function on $\mathcal P_p(\mathbb{R}^d)$ and equivalent notations of convergence can be introduced.
+
+\begin{proposition}[Metric properties of $\mathcal {SW}_p$]
+    $\mathcal {SW}_p$ is a distance function on $\mathcal P_p(\mathbb{R}^d)$ for $p \geq 1$.
+\end{proposition}
+
+\begin{proof}
+    Non-negativity and symmetry are immediate. Suppose $\mathcal {SW}_p(\mu, \nu) = 0$, then $(P_\theta)_\#\mu, (P_\theta)_\#\nu$ for $\sigma$-a.e. $\theta$. Recall the characteristic function of a measure $\mu$ is given by $\psi_\mu(\xi) = \displaystyle \int_{\mathbb{R}^d} e^{i \xi^T x} \, d\mu(x)$ so we have
+    \[
+    \psi_{(P_\theta)_\#\mu}(t) = \displaystyle \int_\mathbb{R} e^{its} \, d((P_\theta)_\#\mu)(s) = \int_{\mathbb{R}^d} e^{it\theta^T x} \, d\mu(x) = \psi_\mu(t\theta)
+    \]
+    so $\psi_\mu(t\theta) = \psi_\nu(t\theta)$ for all $t$ and $\sigma$-a.e. $\theta$. Then by continuity of characteristic functions this can be extended to all $\theta \in \mathbb{S}^{d-1}$ by taking a sequence $\{\theta_n\}_{n = 1}^\infty \subset A$ such that $\theta_n \uparrow \theta$ hence 
+    \[
+    \psi_\mu(t\theta) = \lim_{n \rightarrow \infty} \psi_\mu(t\theta_n) = \lim_{n \rightarrow \infty} \psi_\nu(t\theta_n) = \psi_\nu(t\theta_n)
+    \]
+    where and we know this is possible since $A = \{\theta': \psi_\mu(t\theta') = \psi_\nu(t\theta') \text{ for all } t\}$ has $\sigma$-measure 1 and is dense in $\mathbb{S}^{d-1}$. Then by the Cramér-Wold Theorem this implies $\mu = \nu$.
+
+    \bigskip
+    Finally the triangle inequality of $\mathcal W_p$ and Minkowski's on $L^p(\mathbb{S}^{d-1})$ yields for $\mu, \nu, \gamma \in \mathcal P_p(\mathbb{R}^d)$,
+    \[
+    \mathcal{SW}_p(\mu, \gamma) = \bigg( \displaystyle \int_{\mathbb{S}^{d-1}} \mathcal W_p((P_\theta)_\#\mu, (P_\theta)_\#\gamma)^p \, d\sigma(\theta) \bigg)^\frac{1}{p}
+    \]
+    \[
+    \leq \bigg( \int_{\mathbb{S}^{d-1}} (\mathcal W_p((P_\theta)_\#\mu, (P_\theta)_\#\nu) + W_p((P_\theta)_\#\nu, (P_\theta)_\#\gamma))^p \, d\sigma(\theta) \bigg)^\frac{1}{p}
+    \]
+    \[
+    \leq \bigg( \int_{\mathbb{S}^{d-1}} (\mathcal W_p((P_\theta)_\#\mu, (P_\theta)_\#\nu)^p \, d\sigma(\theta) \bigg)^\frac{1}{p} + \bigg( \int_{\mathbb{S}^{d-1}}W_p((P_\theta)_\#\nu, (P_\theta)_\#\gamma))^p \, d\sigma(\theta) \bigg)^\frac{1}{p} 
+    \]
+    \[
+    = \mathcal{SW}_p(\mu, \nu) + \mathcal{SW}_p(\nu, \gamma)
+    \]
+    which proves the triangle inequality and the claim.
+\end{proof}
+
+\begin{theorem}[Sliced Wasserstein convergence]
+    The following statements are equivalent for $\mu \in \mathcal P_p(\mathbb{R}^d)$ and $\{\mu_n\}_{n = 1}^\infty \subset \mathcal P_p(\mathbb{R}^d)$;
+    \begin{enumerate}
+        \item $\mu_n \rightarrow \mu$ and its $p$-th moments converge weakly, 
+        \item $\mathcal{SW}_p(\mu_n, \mu) \rightarrow 0$,
+        \item $\mu_n \rightarrow \mu$ weakly and the $p$-th moments of $\{\mu_n\}_{n = 1}^\infty$ are uniformly integrable, i.e.
+        \[
+        \lim_{R \rightarrow \infty} \sup_n \displaystyle \int_{\{\lVert x \rVert > R\}} \lVert x \rVert^p d\mu_n(x) = 0.
+        \]
+    \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+    Via Theorem 4.12 it suffices to show $\mathcal W_p(\mu_n, \mu) \rightarrow 0$ iff $\mathcal {SW}_p(\mu_n, \mu) \rightarrow 0$. We first show that
+    \[
+    \mathcal {SW}_p^p(\mu_n, \mu) \leq \kappa_{d, p} \mathcal W_p^p(\mu_n, \mu)
+    \]
+    where $\kappa_{d, p} = \displaystyle \int_{\mathbb{S}^{d-1}} \lvert \theta_1 \rvert^p \, d\sigma(\theta)$ where $\theta_1$ is the first component of $\theta$. Now let $\pi \in \Gamma(\mu, \nu)$ be a coupling, then $(P_\theta, P_\theta)_\# \pi$ couples $(P_\theta)_\#\mu$ and $(P_\theta)_\#\nu$ and combined with rotational invariance of $\sigma$ we get
+    \[
+    \mathcal {SW}_p^p(\mu, \nu) \leq \int _{\mathbb{S}^{d-1}} \int_{\mathbb{R}^d \times \mathbb{R}^d} \lvert \theta^T(x-y)\rvert^p \, d\pi(x, y) d\sigma(\theta)
+    \]
+    \[
+    \overset{\text{(Fubini)}}{=}  \int_{\mathbb{R}^d \times \mathbb{R}^d} \int _{\mathbb{S}^{d-1}} \lvert \theta^T(x-y)\rvert^p \,  d\sigma(\theta) d\pi(x, y) = \int_{\mathbb{R}^d \times \mathbb{R}^d} \kappa_{d, p} \lvert x - y \rvert^p \, d\pi(x, y) = \kappa_{d, p} \int_{\mathbb{R}^d \times \mathbb{R}^d}  c(x, y) \, d\pi(x, y)
+    \]
+    so taking the infimum over all $\pi$ yields $\mathcal {SW}_p^p(\mu_n, \mu) \leq \kappa_{d, p} \mathcal W_p^p(\mu_n, \mu)$. Then $\mathcal W_p(\mu_n, \mu) \rightarrow 0$ yields $\mathcal {SW}_p(\mu_n, \mu) \rightarrow 0$ as $\kappa_{d, p} < \infty$ and is independent of $n$.
+
+    \bigskip
+    Now assume the converse such that $\mathcal {SW}_p(\mu_n, \mu) \rightarrow 0$. For $\theta \in \mathbb{S}^{d-1}$ take $Q_{n, \theta} = F_{(P_\theta)_\# \mu_n}^{-1}$ and $Q_\theta = F_{(P_\theta)_\#\mu}^{-1}$ which are the quantile functions of the push-forward measures respectively. Then
+    \[
+    \mathcal {SW}_p^p(\mu_n, \mu) = \int_{\mathbb{S}^{d-1}} \int_0^1 \lvert Q_{n, \theta}(u) - Q_\theta(u) \rvert^p \, du d\sigma(\theta) \rightarrow 0
+    \]
+    so $\lVert Q_{n, \theta} - Q_\theta \rVert_{L^p(\mathbb{S}^{d-1} \times (0, 1))} \rightarrow 0$. Then by Minkowski's, $\lVert Q_{n, \theta} \rVert_{L^p} \leq \lVert Q_{n, \theta} - Q_\theta \rVert_{L^p} + \lVert Q_\theta \rVert_{L^p}$; the first term converges to 0 and the second term is bounded so $\sup_n \lVert Q_{n, \theta} \rVert_{L^p} < \infty$. In particular
+    \[
+    \lVert Q_{n, \theta} \rVert_{L^p}^p = \int_{\mathbb{S}^{d-1}} \int_0^1 \lvert Q_{n, \theta}(u)\rvert^p \, du d\sigma(\theta) = \kappa_{d, p} \int_{\mathbb{R}^d} \lVert x \rVert^p \, d\mu_n(x)
+    \]
+    so we further have $\sup_n \displaystyle \int_{\mathbb{R}^d} \lVert x \rVert^p \, d\mu_n(x) < \infty$.
+
+    \bigskip
+    We claim that $\{\mu_n\}_{n = 1}^\infty$ is tight. For $\varepsilon > 0$, by Markov's inequality we have
+    \[
+    \mu_n(\mathbb{R}^d \, \backslash \bar{B}_R(0)) = \mu_n(\{x \in \mathbb{R}^d: \lVert x \rVert > R\}) \leq \frac{1}{R^p} \int \lVert x \rVert^p d\mu_n(x) \rightarrow 0
+    \]
+    as $R \rightarrow \infty$ so we can pick sufficiently large $R$ such that $\mu_n(\mathbb{R}^d \, \backslash \bar{B}_R(0)) < \varepsilon$. 
+    
+    \bigskip
+    Then by Prokhorov's, for every subsequence there exists a further subsequence $\{\mu_{n_k}\}_{k = 1}^\infty$ by relabelling such that $\mu_{n_k} \rightarrow \nu$ weakly for some $\nu \in \mathcal P(\mathbb{R}^d)$. 
+    
+    \bigskip
+    We claim that $\mu = \nu$. Since $\mathcal {SW}_p^p(\mu_n, \mu) \rightarrow 0$ then we have (by abuse of notation again) $\mathcal W_p^p((P_\theta)_\#\mu_{n_k}, (P_\theta)_\#\mu) \rightarrow 0$ for $\sigma$-a.e. $\theta$ so $(P_\theta)_\#\mu_{n_k} \rightarrow (P_\theta)_\#\mu$ for $\sigma$-a.e. $\theta$. But we also have $(P_\theta)_\#\mu_{n_k} \rightarrow (P_\theta)_\#\nu$ for $\sigma$-a.e. $\theta$ so $(P_\theta)_\#\mu= (P_\theta)_\#\nu$ for $\sigma$-a.e. $\theta$, and by the previous proof in Proposition 8.9, denseness of the $\sigma$-a.e. set along with continuity of characteristic functions establishing equality everywhere followed by Cramér-Wold yields $\mu = \nu$. Hence every subsequence of $\mu_n$ has a subsequence converging weakly to $\mu$ so $\mu_n \rightarrow \mu$ weakly.
+
+    \bigskip
+    Finally recall that $\lVert Q_{n, \theta} - Q_\theta \rVert_{L^p} \rightarrow 0$ so $\lVert Q_{n, \theta}\rVert_{L^p} \rightarrow \lVert Q_\theta \rVert_{L^p}$ hence
+    \[
+    \lVert Q_{n, \theta}\rVert_{L^p}^p = \kappa_{d, p} \int_{\mathbb{R}^d} \lVert x \rVert^p \, d\mu_n(x) \rightarrow \kappa_{d, p} \int_{\mathbb{R}^d} \lVert x \rVert^p \, d\mu(x)
+    \]
+    therefore the $p$-th moments converge along with weak convergence combined yields $\mathcal W_p(\mu_n, \mu) \rightarrow 0$ by Theorem 4.12 which completes the claim. 
+\end{proof}
+
+\begin{remark}
+    While the advantages of sliced Wasserstein are clear and even though both $\mathcal W_p$ and $\mathcal {SW}_p$ metrize the same topological space, this does not imply that ordinal relations are preserved; two probability measures further apart wrt $\mathcal W_p$ may indeed be closer wrt $\mathcal {SW}_p$. To see this, consider the three probability measures on $\mathbb{R}^2$
+    \[
+    \mu=\frac12(\delta_{(-1,0)}+\delta_{(1,0)}), \ 
+    \nu=\frac12(\delta_{(-1,1)}+\delta_{(1,1)}), \ \xi=\frac12(\delta_{(0,-1)}+\delta_{(0,1)}).
+    \]
+    It is not hard to show that $\mathcal W_2^2(\mu,\nu)=1 <2=\mathcal W_2^2(\mu,\xi)$. Then using the 1D Wasserstein formulation and the parametrization $(\cos(t), \sin(t))$ for $t \in [0, 2\pi]$ we get
+    \[
+    \mathcal {SW}_2(\mu, \nu)^2 = \frac{1}{2\pi} \int_{0}^{2\pi} \sin^2t \, dt = \frac{1}{2},
+    \]
+    \[
+    \mathcal {SW}_2(\mu, \xi)^2 = \frac{1}{2\pi} \int_0^{2\pi} (\lvert \cos t \rvert - \lvert \sin t \rvert)^2 \, dt = 1 - \frac{2}{\pi} < \frac{1}{2}.
+    \]
+    Hence $\mathcal W_p(\mu, \nu) < \mathcal W_p(\nu, \xi)$ but $\mathcal {SW}_p(\mu, \nu) > \mathcal {SW}_p(\mu, \xi)$, illustrating that using sliced Wasserstein distances as a computational heuristic without additional justification can lead to spurious findings downstream.
+
+\end{remark}
 
 \newpage
 \subsection{Wasserstein Barycenters}
+Wasserstein barycenters generalize Euclidean averages by taking a Fréchet mean of measures instead of averaging across support points; one of the most common applications is in medical imaging where we want to take an average image of a dataset of MRI scans, which we will introduce a regularized example below.
+
+\begin{definition}[Wasserstein Barycenter]
+    Given $S < \infty$ and a family of measures $\{\nu_s\}_{s = 1}^S$ on the same underlying space $X$ and $\lambda \in \Sigma_s$, then the optimal transport barycenter is
+    \[
+    \mu^* = \min_{\mu \in \mathcal M_1^+(X)} \sum_{s = 1}^S \lambda_s \mathcal L_c(\mu, \nu_s).
+    \]
+\end{definition}
+
+We recall from Section 3 that $\mathcal L_c$ is convex in $\mu$ so the objective is convex as a linear combination of such Wasserstein distances. 
+
+\begin{theorem}[Existence of Barycenter Solution]
+    Let $c(x, y) = \lVert x - y \rVert^2$, $\nu_1, ..., \nu_s \in \mathcal P_2(\mathbb{R}^d)$, $\lambda \in \Sigma_s$ where $\lambda_s >0$ for all $s$, then $\min_{\mu} \sum_{s = 1}^S \lambda_s \mathcal L_c(\mu, \nu_s)$ yields a solution.
+\end{theorem}
+
+\begin{proof}
+    Let $\{\mu_n\}_{n = 1}^\infty$ be a minimizing sequence, notice that $J(\mu_n) = \sum_{s = 1}^S \lambda_s \mathcal L_c(\mu_n, \nu_s) < \infty$ by taking individual product couplings $\mu_n \otimes \nu_s$'s. In particular
+    \[
+    \mathcal L_c(\mu_n \otimes \nu_s) \leq \int c \, d(\mu_n \otimes \nu_s) \overset{\text{Tonelli}}{=} \iint c \, d\mu_n d\nu_s \leq 2 \iint \lVert x \rVert^2 + \lVert y \rVert^2 \, d\mu_n d\nu_s
+    \]
+    \[
+    = 2\nu_s(\mathbb{R}^d) \int \lVert x \rVert^2 \, d\mu_n + 2\mu_n(\mathbb{R}^d) \int \lVert y \rVert^2 \, d\nu_s = 2\int \lVert x \rVert^2 \, d\mu_n + 2\int \lVert y \rVert^2 \, d\nu_s < \infty
+    \]
+\end{proof}
 
 \newpage
 \subsection{Wasserstein Gradient Flows}

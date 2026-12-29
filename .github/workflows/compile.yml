@@ -28,6 +28,6 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add STA4000_Notes.pdf
+          git add STA4000_Report_IPR.pdf
           git diff --cached --quiet || git commit -m "Update compiled report"
           git push

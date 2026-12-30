@@ -952,7 +952,7 @@ Even though the feasibility set is non-empty, the tensor coupling is almost neve
     
 \end{proof}
 
-Unlike Monge's problem, Kantorovich achieves an optimum under fairly generous regularity conditions.
+Kantorovich achieves an optimum under fairly generous regularity conditions compared to Monge; unlike Brenier's Theorem, restrictions are only imposed on the cost function and underlying spaces rather than on the measures themselves. 
 
 \begin{proposition}[Existence of Kantorovich Solution(s) under Compact Spaces]
     Assume $X, Y$ are compact metric spaces and $c$ is lower semi-continuous, then the Kantorovich problem admits a minimizer.
@@ -982,13 +982,17 @@ Unlike Monge's problem, Kantorovich achieves an optimum under fairly generous re
     Then weak compactness + lsc implies the infimum is attained on the compact constraint set, completing the proof.
 \end{proof}
 
+\begin{remark}
+    The failure mechanism of the Kantorovich formulation differs from that of Monge in that a feasible coupling always exists via the product measure, so non-existence of a minimizer can only arise from non-attainment of the infimum. In contrast the feasible set in Monge's formulation need not be closed nor compact and may even be empty, hence it can suffer from both scenarios mentioned above. In particular when working with Polish spaces the weak compactness and (sequential) closure of the set of couplings $\Gamma(\mu, \nu)$ guarantees that limits of couplings do not escape, whereas no such condition is imposed on the corresponding Monge constraint set. This is particularly important for defining Wasserstein distances in Section 4 as their values remain well-defined even if the infimum is not attained.
+\end{remark}
+
 We take a detour back to Monge's formulation and realize that the induced Kantorovich plan admits the same minimizer under Brenier's theorem.
 
 \begin{corollary}[Induced Kantorovich via Monge]
     Let $\mu$ be absolutely continuous wrt Lebesgue and $c(x, y) = \lvert x - y \rvert^2$, if $T$ is the Brenier map solving Monge, then $\pi = (\text{Id}, T)_\#\mu$ solves the Kantorovich problem.
 \end{corollary}
 
-Kantorovich's formulation mathematically allows for mass splitting as Definition 2.3 yields non-triviality of the constraint set, and Proposition 2.6 relaxes the problem to arbitrary measures (Assuming compact restricted domains), which bypasses the huge bottleneck in Monge-style problems. 
+Kantorovich's formulation mathematically allows for mass splitting as Definition 2.3 yields non-triviality of the constraint set, and Proposition 3.6 relaxes the problem to arbitrary measures (Assuming compact restricted domains), which bypasses the huge bottleneck in Monge-style problems. 
 
 \begin{example}
     Recall that for the counterexample with $\mu \sim \delta_0$ (WLOG $X = \{0\}$) and $\nu \sim N(0, 1)$ yields no Monge solution; under Kantorovich's formulation the optimal coupling becomes $\pi = \delta_1 \otimes N(0, 1)$ with optimal loss
@@ -1141,7 +1145,6 @@ After motivating the theory, we outline 3 computational examples of Kantorovich 
 
 We take a detour and briefly cover the geometric mechanism of what makes Kantorovich OT possible. A necessary condition for Kantorovich optimal transport couplings is that the support must be $c$-cyclically monotone (wrt cost function $c$) as outlined in the definition below. As promised, we return to the proof of Brenier's Theorem after introducing several results from convex analysis.
 
-\newpage
 \begin{definition}[$c$-Cyclical Monotonicity]
     A set $\Gamma \subset X \times Y$ is $c$-cyclically monotone if $\forall k \geq 2$, every finite family $(x_i, y_i)_{i = 1}^k \subset \Gamma$ and every permutation $\sigma$ of $\{1, ..., k\}$ satisfies 
     \[
@@ -2595,11 +2598,11 @@ Wasserstein barycenters generalize Euclidean averages by taking a Fréchet mean 
 \begin{definition}[Wasserstein Barycenter]
     Given $S < \infty$ and a family of measures $\{\nu_s\}_{s = 1}^S$ on the same underlying space $X$ and $\lambda \in \Sigma_s$, then the optimal transport barycenter is
     \[
-    \mu^* = \min_{\mu \in \mathcal M_1^+(X)} \sum_{s = 1}^S \lambda_s \mathcal L_c(\mu, \nu_s).
+    \mu^* = \min_{\mu \in \mathcal M_1^+(X)} \sum_{s = 1}^S \lambda_s \mathcal L_c(\mu, \nu_s) = \min_{\mu \in \mathcal M_1^+(X)} \sum_{s = 1}^S \lambda_s \mathcal W_p^p(\mu, \nu_s).
     \]
 \end{definition}
 
-We recall from Section 3 that $\mathcal L_c$ is convex in $\mu$ so the objective is convex as a linear combination of such Wasserstein distances. 
+We recall from Section 3 that $\mathcal L_c$ is convex in $\mu$ so the objective is convex as a linear combination of such Wasserstein distances. Under relatively generous regularity conditions we can establish both existence and uniqueness of such probability measures.
 
 \begin{theorem}[Existence of Barycenter Solution]
     Let $c(x, y) = \lVert x - y \rVert^2$, $\nu_1, ..., \nu_s \in \mathcal P_2(\mathbb{R}^d)$, $\lambda \in \Sigma_s$ where $\lambda_s >0$ for all $s$, then $\min_{\mu} \sum_{s = 1}^S \lambda_s \mathcal L_c(\mu, \nu_s)$ yields a solution.
@@ -2613,8 +2616,74 @@ We recall from Section 3 that $\mathcal L_c$ is convex in $\mu$ so the objective
     \[
     = 2\nu_s(\mathbb{R}^d) \int \lVert x \rVert^2 \, d\mu_n + 2\mu_n(\mathbb{R}^d) \int \lVert y \rVert^2 \, d\nu_s = 2\int \lVert x \rVert^2 \, d\mu_n + 2\int \lVert y \rVert^2 \, d\nu_s < \infty.
     \]
-    Indeed as $J(\mu)$ is bounded and $\lambda_1 > 0$ so we have $\sup_{n} \mathcal W_2^2(\mu_n, \nu_1) < \infty$.
-    
+    Since $J(\mu)$ is bounded and $\lambda_1 > 0$, it is not hard to show that $\sup_{n} \mathcal W_2^2(\mu_n, \nu_1) < \infty$. We claim that $\{\mu_n\}_{n = 1}^\infty$ has a uniform bound on its second moment. For each $n$ we know that a Kantorovich solution exists so take optimal $\pi_n \in \Gamma(\mu_n, \nu_1)$ such that
+    \[
+    \int_{\mathbb{R}^d} \lVert x \rVert^2 \, d\mu_n = \int_{\mathbb{R}^d \times \mathbb{R}^d} \lVert x \rVert^2 \, d\pi_n \leq 2\int \lVert x - y \rVert^2 \, d\pi_n + 2 \int \lVert y \rVert^2 \, d\pi_n = 2\mathcal L_c(\mu_n, \nu_1) + 2 \int \lVert y \rVert^2 \, d\nu_1 < \infty
+    \]
+    hence $\sup_n \displaystyle \int \lVert x \rVert^2 \, d\mu_n = M < \infty$. Furthermore, for $\varepsilon > 0$ pick sufficiently large $R > 0$ such that $K = \bar{B}_R(0)$ is compact and $\frac{M}{R^2} < \varepsilon$, then by Markov's inequality, 
+    \[
+    \mu_n(\bar{B}_R(0)^c) = \mu_n(\{ x \in \mathbb{R}^d: \lVert x \rVert > R\}) = \mu_n(\{ x \in \mathbb{R}^d: \lVert x^2 \rVert > R^2\})
+    \]
+    \[
+    \leq \frac{1}{R^2} \int \lVert x \rVert^2 \, d\mu_n \leq \frac{M}{R^2} < \varepsilon
+    \]
+    which shows that $\{\mu_n\}_{n = 1}^\infty$ is uniformly tight so by Prokhorov's theorem there exists a subsequence $\{\mu_{n_k}\}_{k = 1}^\infty$ such that $\mu_{n_k} \rightarrow \bar{\mu}$ for some $\bar{\mu} \in \mathcal M_1^+(\mathbb{R}^d)$. Since $f(x) = \lVert x \rVert^2$ is bounded below and lower semicontinuous so
+    \[
+    \infty > M \geq \liminf_{k \rightarrow \infty} \int \lVert x \rVert^2 \, d\mu_{n_K} = \liminf_{k \rightarrow \infty} \mathbb E_{n_k}(\lVert X \rVert^2) \geq \mathbb{E}_{\bar{\mu}}(\lVert X \rVert^2) = \int \lVert x \rVert^2 \, d\bar{\mu}
+    \]
+    hence $\bar{\mu} \in \mathcal P_2(\mathbb{R}^d)$. Finally lower semicontinuity of $\mathcal L_c$ gives 
+    \[
+    \sum_{s = 1}^S \lambda_s \mathcal L_c(\bar{\mu}, \nu_s) = J(\bar{\mu}) = J(\liminf_k \mu_{n_k})\leq \liminf_{k} J(\mu_{n_k}) = \inf_{\mu \in \mathcal P_2(\mathbb{R}^d)} J(\mu)
+    \]
+    so the infimum is attained. $(\geq)$ is immediate as $\bar{\mu}$ is feasible which completes the proof. \qedhere
+\end{proof}
+
+\begin{proposition}[Uniqueness of Barycenters]
+    $\bar{\mu} = \text{argmin}_{\mu \in \mathcal M_1^+(X)} \sum_{s = 1}^S \lambda_s \mathcal L_c(\mu, \nu_s)$ is unique if $\nu_s \ll \mathcal L^d$ for some $s$.
+\end{proposition}
+
+\begin{proof}
+    WLOG let $\nu_1 \ll \mathcal L^d$, it suffices to show that $\mathcal L_c = \mathcal W_p^p$ is strictly convex for fixed $c$. It is not hard to generalize the proof of Proposition 3.14 to arbitrary measures so we will only show strict convexity via absolutely continuous measures for brevity. Let $\pi_1 \in \Gamma(\mu_1, \nu_1), \pi_2 \in \Gamma(\mu_2, \nu_1)$ be optimal couplings and $\pi_t = (1-t)\pi_1 + t\pi_2$. We know that by Brenier's theorem there exists an optimal map $T_t$ from $\nu_1$ to $(1-t)\mu_1 + t \mu_s$ such that
+    \[
+     \mathcal W_2^2((1-t)\mu_1+t\mu_2 = \mathcal W_2^2(\nu_1, (1-t)\mu_1+t\mu_2 = \int \lVert x - y \rVert^2 \, d((\text{id}, T_t)_\#\nu_1)
+    \]
+    \[
+    = \int \lVert x - y \rVert^2 \, d\pi_t = (1-t) \int \lVert x - y \rVert^2 \, d\mu_1 + t \int \lVert x - y \rVert^2 \, d\mu_2 = (1-t)\mathcal W_2^2(\mu_1, \nu_1) + t\mathcal W_2^2(\mu_2, \nu_1)
+    \]
+    iff $(\text{id}, T_t)_\#\nu_1 = \pi_t$ but $\pi_t$ is supported on the graphs of $\pi_1$ and $\pi_2$ at the same time $(T_{\mu_1})_\# \nu_1, (T_{\mu_2})_\# \nu_1$ which must imply that $T_{\mu_1} = T_{\mu_2}$ $\nu_1$-a.e. hence $\pi_1 = \pi_2$. Otherwise the inequality is strict when $\pi_1 = \pi_2$ which gives strict convexity such that at most one minimizer to the barycenter exists.
+\end{proof}
+
+Finally we show the special case that the entire family of Wasserstein geodesics are actually barycenters when $S = 2$.
+
+\begin{proposition}[Wasserstein Geodesics are Barycenters] Let $\nu_1, \nu_2 \in \mathcal P_2(\mathbb{R}^d), t \in [0, 1], c(x, y) = \lvert x - y \rvert^2$ and $\lambda_1 = 1 - t = 1 - \lambda_2$, then the minimizer(s) of the barycenter $(1-t)\mathcal W_2^2(\mu, \nu_1) + t\mathcal W_2^2(\mu, \nu_2)$ are exactly the constant-speed 2-Wasserstein geodesics $(\mu_t)_{t \in [0, 1]}$ from $\nu_1$ to $\nu_2$
+\[
+\mathcal W_2(\mu_s, \mu_t) = \lvert s - t \rvert \mathcal W_2(\nu_1, \nu_2) \ \ \forall s, t \in [0, 1].
+\]
+In particular if $\pi$ is an optimal coupling between $\nu_1$ and $\nu_2$ then $\mu_t = ((x, y) \rightarrow (1-t)x + ty)_\# \pi$ is a barycenter.
+\end{proposition}
+
+\begin{proof}
+   We first show that geodesics are indeed minimizers. $t = 0, 1$ are immediate so consider the interior, then for $\mu \in \mathcal P_2(\mathbb{R}^d)$ take $A = \mathcal W_2(\nu_1, \mu), B = \mathcal W_2(\mu, \nu_2), D = \mathcal W_2(\nu_1, \nu_2)$. Then 
+    \[
+    J(\mu) = (1-t)\mathcal W_2^2(\mu, \nu_1) + t \mathcal W_2^2(\mu, \nu_2) = (1-t)A^2 + tB^2
+    \]
+    \[
+    = t(1-t)(A+B)^2 + ((1-t)A - tB)^2 \Rightarrow (1-t)A^2 + tB^2 \geq t(1-t)D^2
+    \]
+    which the last inequality follows by the triangle inequality. Hence $\inf_\mu J(\mu) \geq (1-t)D^2$.
+
+    \bigskip
+    Now let $\pi$ be an optimal coupling between $\nu_1$ and $\nu_2$, $\mu_t = ((1-t)x + ty)_\# \pi$ such that $\mathcal W_2(\mu_s, \mu_t) = \lvert s - t \rvert \mathcal W_2(\nu_1, \nu_2)$. Setting $\mu = \mu_t$ we get that $A = \mathcal W_2(\nu_1, \mu_t) = t\mathcal W_2(\nu_1, \nu_2) = tD$ and $B = (1-t)D$ so $J(\mu_t) = (1-t)t^2 D^2 + t(1-t)^2 D^2 = t(1-t)D^2$ which yields the first statement.
+
+    \bigskip
+    For the converse, if $\mu$ is a minimizer then we must have $J(\mu) = t(1-t)D^2$ i.e. $A = tD, B = (1-t)D$ so $A + B = D$. Then there exists a geodesic from $\nu_1$ to $\mu$ then from $\mu$ to $\nu_2$ so concatenating geodesics gives another geodesic 
+    \[
+    \eta(u)=\begin{cases}
+    \gamma_1(u) & u \in [0, t]\\
+    \gamma_2(u) & u \in [t, 1]
+    \end{cases}
+    \]
+    with constant speed $D$ and $\eta$ passes through $\mu$ at time $t$, so both inequalities above become equalities which finishes the proof.
 \end{proof}
 
 \newpage
@@ -2726,6 +2795,19 @@ liero 2018
 computational OT cuturi
 
 \url{https://www.kernel-operations.io/geomloss/_auto_examples/brain_tractograms/track_barycenter.html}
+
+\bibitem{agueh}
+M. Agueh and G. Carlier.
+Barycenters in the Wasserstein space.
+\textit{SIAM Journal on Mathematical Analysis},
+43(2):904--924, 2011.
+\doi{10.1137/100805741}.
+
+\bibitem{panaretos}
+V. M. Panaretos and Y. Zemel.
+\textit{An Invitation to Statistics in Wasserstein Space}.
+Springer, Cham, 2020.
+\doi{10.1007/978-3-030-38438-8}.
 
 \end{thebibliography}
 % ============================================================

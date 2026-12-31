@@ -83,9 +83,7 @@ Optimal transport provides a mathematical framework for computing the
 most cost-efficient way of transporting one probability distribution of mass
 into another. In recent years, it has found widespread applications in computer science, physics, statistics, economics, cell biology and other fields.
 Topics include: Monge and Kantorovich formulation, Wasserstein distances,
-c-cyclical monotonicity, dual problems, entropic regularization, statistical
-convergence, generalized optimal transport problems (Weak
-OT, unbalanced OT, Wasserstein barycenters, etc). Computational approaches and numerical algorithms will also be introduced. Weekly discussions involve literature reviews on recent papers and presenting proofs from the textbook(s). An exposition will be done on the paper ``Breakdown properties of optimal transport maps: general transportation costs" by Alberto González-Sanz and Marco Avella Medina including proposed extensions. The focus of this report is on the detailed study of the underlying theoretical arguments rather than the applications of optimal transport methods. While these notes are drawn from the proofs and content of ``Optimal Transport for Machine Learners" by Gabriel Peyré and ``Statistical Optimal Transport`` by Chewi et al, certain sections differ in their organization, motivation and presentation. I will try to make it instructional by generalizing the textbook, including data exercises and expanding omitted proof details where appropriate. Code implementations for all figures are available at \url{https://github.com/alexyh1/STA4000}.
+c-cyclical monotonicity, dual problems, entropic regularization, generalized optimal transport problems (Unbalanced OT, sliced Wasserstein, Wasserstein barycenters, Wasserstein gradient flows). Computational approaches and numerical algorithms will also be introduced. Weekly discussions involve literature reviews on recent papers and presenting proofs from the textbook(s). An exposition will be done on the paper ``Breakdown properties of optimal transport maps: general transportation costs" by Alberto González-Sanz and Marco Avella Medina including proposed extensions. The focus of this report is on the detailed study of the underlying theoretical arguments rather than the applications of optimal transport methods. While these notes are drawn from the proofs and content of ``Optimal Transport for Machine Learners" by Gabriel Peyré and ``Statistical Optimal Transport`` by Chewi et al, certain sections differ in their organization, motivation and presentation. I will try to make it instructional by generalizing the textbook, including data exercises and expanding omitted proof details where appropriate. Code implementations for all figures are available at \url{https://github.com/alexyh1/STA4000}.
 \newline
 \newline
 Pre/Co-Requisites: MAT1000 Real Analysis I, STA2111 Probability Theory I.
@@ -228,7 +226,7 @@ Having defined abstract measure spaces, we can generalize the Riemann integral i
     Then for general $f: (X, \mathcal M, \mu) \rightarrow (\mathbb{R}, \mathcal M^*, \lambda)$ separate $f = f^+ - f^-$ into its positive and negative parts and apply each separately by linearity.
 \end{definition}
 
-The Lebesgue integral enjoys some additional properties as certain functions not Riemann such as $\mathbf{1}_{\mathbb{Q} \cap [0, 1]}$ are Lebesgue well-defined, as well as sufficient conditions for interchanging limits and integrals and other inequalities (e.g. Monotone Convergence Theorem, Dominated Convergence Theorem, Fatou's Lemma). For discrete measures below the Lebesgue integral has a closed functional form.
+The Lebesgue integral enjoys some additional properties as certain functions not Riemann integrable such as $\mathbf{1}_{\mathbb{Q} \cap [0, 1]}$ are Lebesgue well-defined, as well as sufficient conditions for interchanging limits and integrals and other inequalities (e.g. Monotone Convergence Theorem, Dominated Convergence Theorem, Fatou's Lemma). For discrete measures below the Lebesgue integral has a closed functional form.
 
 \begin{proposition}[Discretization of Lebesgue Integral]
     Suppose $f$ is a measurable function; then if $\mu$ is a discrete measure as in Def 1.4, 
@@ -2688,11 +2686,130 @@ In particular if $\pi$ is an optimal coupling between $\nu_1$ and $\nu_2$ then $
 
 \newpage
 \subsection{Wasserstein Gradient Flows}
+Suppose that in the Euclidean setting we want to minimize a function $f: \mathbb{R}^d \rightarrow \mathbb{R}$ with continuous gradient flow $\frac{dx_t}{dt} = - \nabla f(x_t)$ hence the minimizer can be attained via gradient descent (e.g. GLMs, Newton Raphson algorithm, generative modelling)
+\[
+x_{k+1} = x_k - \tau \nabla f(x_k), \ x_{k+1} = \underset{x}{\operatorname{argmin}} \{f(x) + \frac{1}{2\tau}\lVert x - x_k \rVert^2\}
+\]
+where the algorithm terminates when $x_{k+1} \approx x_k$. 
+
+\bigskip
+Then analogously we can use Wasserstein gradient flows to generalize gradient descent to minimizing a functional $\mathcal F: \mathcal P_2(\mathbb{R}^d) \rightarrow \mathbb{R}$ defined by Jordan–Kinderlehrer–Otto (JKO) scheme below.
+
+\begin{definition}[JKO Minimizing Momevement]
+Given $\tau > 0$ and $\mu_)$, recursively define
+\[
+\mu^{(k+1)} =  \underset{\mu \in \mathcal P_2(\mathbb{R}^d)}{\operatorname{argmin}} \{\mathcal F(\mu) + \frac{1}{2\tau} \mathcal W_2^2(\mu^{(k)}, \mu)\}.
+\]
+\end{definition}
+
+Hence under regularity conditions (e.g. differentiability, convexity) $\mathcal F$ is maximized at $\mu^{(k)}$ when $\mu^{(k)} \approx \mu^{(k+1)}$.
+
+\bigskip
+Before moving on we recall several results from calculus of variations necessary for rigorously defining the WGF problem.
+
+\begin{definition}[First Variation of Functional]
+    Assume $\mathcal F(\mu) < \infty$, then a measurable function $\delta \mathcal F(\mu)$ is the first variation of a functional $\mathcal F$ at $\mu$ if it is integrable wrt to $\lvert \nu - \mu \rvert$ for all $\nu \in \mathcal P_2(\mathbb{R}^d)$, and for sufficiently small $\theta$,
+    \[
+    \mathcal F(\mu + \theta \nu) = \mathcal F(\mu) + \theta \int_{\mathbb{R}^d} \delta \mathcal F(\mu)(x) \, d(\nu - \mu)(x) + o(\theta), \ \theta \downarrow 0.
+    \]
+\end{definition}
+
+This can be seen as the infinite-dimensional generalization of the first order Taylor expansion of the derivative in finite-dimensional calculus. 
+
+\bigskip
+While the JKO scheme provides a discrete-time formulation in Wasserstein space, we wish to characterize the corresponding continuous-time dynamics, which introduces the Wasserstein gradient as a generalization of the gradient from multivariable calculus into the space of probability measures $\mathcal P_2(\mathbb R^d)$.
+
+\newcommand{\Wgrad}{\mathord{\nabla\mkern-10mu\nabla}}
+\begin{definition}[Wasserstein Gradient]
+    Assume that $\mathcal F$ admits a smooth first variation $\delta \mathcal F(\mu)$, then the Wasserstein gradient of $\mathcal F$ at $\mu$ is the gradient vector field with the corresponding gradient flow PDE
+    \[
+    \Wgrad \mathcal F(\mu) = \nabla_x \delta \mathcal F(\mu)(x), \ \frac{\partial \mu_t}{\partial t} = - \text{div}(\Wgrad \mathcal F(\mu_t)\mu_t).
+    \]
+\end{definition}
+
+In particular we will show that the Wasserstein vector field is precisely the Riemannian gradient when working with the $L^2(\mu)$ metric over velocities $v$.
+
+\begin{proposition}[Formal Wasserstein Gradient]
+    Assume that $\mathcal F$ admits a smooth first variation $\delta \mathcal F(\mu)$ and $\mu$ has a smooth positive density. Let $v$ be a sufficiently regular vector field that has compact support or satisfies the no flux boundary condition. Then for perturbations of the form $(\text{Id} + \tau v)_\#\mu$,
+    \[
+    \left.\frac{d}{d\tau} \mathcal F((\text{Id} + \tau v)_\#\mu)\right|_{\tau=0} = \int \langle \nabla \delta \mathcal F(\mu)(x), v(x) \rangle \, d\mu(x).
+    \]
+    Then for the Riemannin metric $\lVert v \rVert_{L^2(\mu)}^2 = \int \lvert v \rvert^2 \, d\mu$ the Wasserstein gradient is given by $\Wgrad \mathcal F(\mu) = \nabla \delta \mathcal F(\mu)$.
+\end{proposition}
+
+\begin{proof}
+    Taking the first order Taylor expansion of push-forwards in the distributional sense gives $(\text{Id} + \tau v)_\# \mu = \mu - \tau \text{div}(\mu v) + o(\tau)$ so the first variation gives
+    \[
+    \mathcal F((\text{Id} + \tau v)_\#\mu) = \mathcal F(\mu) - \tau \int \delta \mathcal F(\mu) \text{div}(\mu v) \, dx + o(\tau)
+    \]
+    \[
+    \Rightarrow \left.\frac{d}{d\tau} \mathcal F((\text{Id} + \tau v)_\#\mu)\right|_{\tau=0} = -\int \delta \mathcal F(\mu) \text{div}(\mu v) \, dx.
+    \]
+    Then by the product rule we have $\text{div}(\delta \mathcal F(\mu) \mu v) = \langle \nabla \delta \mathcal F(\mu), v \rangle \mu + \delta \mathcal F(\mu) \text{div}(\mu v)$ hence the integral above can be rewritten as
+    \[
+    \left.\frac{d}{d\tau} \mathcal F((\text{Id} + \tau v)_\#\mu)\right|_{\tau=0} = -\int_\Omega\delta\mathcal F(\mu)
+    \text{div}(\mu v) \, dx =\int_\Omega
+    \langle \nabla \delta \mathcal F(\mu), v\rangle \, d\mu
+    -\int_\Omega
+    \text{div}(\delta \mathcal F(\mu) \mu v)\,dx
+    \]
+    \[
+    = \int_\Omega
+    \langle \nabla \delta \mathcal F(\mu),v \rangle \, d\mu
+    -\int_{\partial\Omega}
+    \delta\mathcal F(\mu)\mu\langle v,n\rangle\,dS
+    \]
+    where the last equality follows from the Divergence Theorem, but the last term is equal to 0 due to either compact support or no flux boundary condition which completes the first claim. 
+    
+    \bigskip
+    Finally the last claim follows by the Riesz Representation Theorem as $L^2(\mu, \mathbb{R}^d)$ is a Hilbert space with continuous linear functional
+    \[
+    L(v) = \langle \nabla \delta \mathcal F(\mu), v \rangle_{L^2(\mu)} = \displaystyle \int \langle \nabla \delta \mathcal F(\mu), v \rangle \, d\mu
+    \]
+    and we have $\left.\frac{d}{d\tau} \mathcal F((\text{Id} + \tau v)_\#\mu)\right|_{\tau=0} = \displaystyle \int_\Omega
+    \langle \nabla \delta \mathcal F(\mu),v \rangle \, d\mu$, then uniqueness identifies $\Wgrad \mathcal F(\mu) = \nabla \delta \mathcal F(\mu)$ which completes both claims.
+\end{proof}
+
+\begin{remark}
+    Using the previous results, one can rewrite the JKO scheme into its corresponding vector field formulation; for absolutely continuous $\mu_t \ll \mathcal L^d$ and assuming the optimal map from $\mu_t$ to its nearby minimization candidates can be written as $\text{Id} + \tau v$, then via Brenier's Theorem (Inducing Kantorovich coupling) we have
+    \[
+    \mathcal W_2^2(\mu_t, (\text{Id} + \tau v)_\#\mu_t) = \tau^2 \lvert v \rvert_{L^2(\mu_t)}^2
+    \]
+    such that the local JKO objective can be rewritten as 
+    \[
+    \min_v \{\mathcal F((\text{Id} + \tau v)_\#\mu_t) + \frac{\tau}{2} \lvert v \rvert_{L^2(\mu_t)}^2 \}
+    \]
+    \[
+    = \min_v \{\mathcal F(\mu_t) + \tau \int \bigg(
+    \frac{1}{2}\lvert v(x) \rvert^2
+    + \langle \Wgrad \mathcal F(\mu_t)(x), v(x) \rangle
+    \bigg) \, d\mu_t(x) + o(\tau)\}
+    \]
+    
+    which the previous equality follows from using the Taylor expansion of $\mathcal F$ as in the proof of Proposition 8.18. Then pointwise the minimum is $v_t = - \Wgrad \mathcal F(\mu_t)$ so $\frac{\partial \mu_t}{\partial t} = - \text{div}(\mu_t v_t)= \text{div}(\mu_t \Wgrad \mathcal F(\mu_t))$ is the associated PDE. \hfill $\square$ 
+\end{remark}
+
+\bigskip
+To finish up this chapter and the report, we obtain the time derivative for the functional $\mathcal F$ which establishes a rate of convergence to the optimal probability measure $\mu^*$, and end with a numerical example solving the $KL$-divergence functional via the SDE of a Fokker-Planck Equation.
+
+add one more definition and statement and GG
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{WGF.png}
+    \caption*{\footnotesize \textit{Figure 8.4.1}: JKO scheme of the $KL$-divergence functional between two Gaussian distributions; density functions of the intermediate probability measures are colored from red (source) to blue (target).}
+    \label{fig:placeholder}
+\end{figure}
+
+The above example shows that the discrete JKO scheme precisely converges to the continuous formulation as the step size / time $t$ becomes infinitesimally small.
+
+\bigskip
+We formally conclude the reading report and a theoretical introduction to the field of optimal transport. finish later i forgor
 
 \newpage
 
 \section{Appendix}
-We outline the select proofs of several major theorems in measure theory for completeness.
+We outline the select proofs of several major theorems in measure theory for completeness; most of these are found in the co-requisite course MAT1000: Real Analysis I.
 
 MCT DCT Fatou Fubini-Tonelli Hahn Jordan Lebesgue decomps RN inner outer regularity ulam tightness
 
@@ -2808,6 +2925,8 @@ V. M. Panaretos and Y. Zemel.
 \textit{An Invitation to Statistics in Wasserstein Space}.
 Springer, Cham, 2020.
 \doi{10.1007/978-3-030-38438-8}.
+
+https://arxiv.org/pdf/2107.02010
 
 \end{thebibliography}
 % ============================================================

@@ -2684,6 +2684,8 @@ In particular if $\pi$ is an optimal coupling between $\nu_1$ and $\nu_2$ then $
     with constant speed $D$ and $\eta$ passes through $\mu$ at time $t$, so both inequalities above become equalities which finishes the proof.
 \end{proof}
 
+ADD BARYCENTER FIGURE HERE
+
 \newpage
 \subsection{Wasserstein Gradient Flows}
 Suppose that in the Euclidean setting we want to minimize a function $f: \mathbb{R}^d \rightarrow \mathbb{R}$ with continuous gradient flow $\frac{dx_t}{dt} = - \nabla f(x_t)$ hence the minimizer can be attained via gradient descent (e.g. GLMs, Newton Raphson algorithm, generative modelling)
@@ -2734,7 +2736,7 @@ In particular we will show that the Wasserstein vector field is precisely the Ri
     \[
     \left.\frac{d}{d\tau} \mathcal F((\text{Id} + \tau v)_\#\mu)\right|_{\tau=0} = \int \langle \nabla \delta \mathcal F(\mu)(x), v(x) \rangle \, d\mu(x).
     \]
-    Then for the Riemannin metric $\lVert v \rVert_{L^2(\mu)}^2 = \int \lvert v \rvert^2 \, d\mu$ the Wasserstein gradient is given by $\Wgrad \mathcal F(\mu) = \nabla \delta \mathcal F(\mu)$.
+    Then for the Riemannian metric $\lVert v \rVert_{L^2(\mu)}^2 = \int \lvert v \rvert^2 \, d\mu$ the Wasserstein gradient is given by $\Wgrad \mathcal F(\mu) = \nabla \delta \mathcal F(\mu)$.
 \end{proposition}
 
 \begin{proof}
@@ -2792,24 +2794,78 @@ In particular we will show that the Wasserstein vector field is precisely the Ri
 \bigskip
 To finish up this chapter and the report, we obtain the time derivative for the functional $\mathcal F$ which establishes a rate of convergence to the optimal probability measure $\mu^*$, and end with a numerical example solving the $KL$-divergence functional via the SDE of a Fokker-Planck Equation.
 
-add one more definition and statement and GG
+\begin{definition}[Geodesic Convexity]
+    A functional $\mathcal F: \mathcal P_2(\mathbb{R}^d) \rightarrow \mathbb{R}$ is geodesically convex if for every Wasserstein geodesic $\{\mu_t\}_{t \in [0, 1]}$(cf. Definition 4.6) we have
+    \[
+    \mathcal F(\mu_t) \leq (1-t)\mathcal F(\mu_0) + t \mathcal F(\mu_1).
+    \]
+\end{definition}
+
+\begin{proposition}[Energy Decay for Convex WGFs]
+    Suppose $\mathcal F$ is a geodesically convex functional that admits a smooth first variation and has a minimizer $\mu^*$. Let $\{\mu_t\}_{t \in [0, 1]}$ be a smooth solution of the WGF solving
+    \[
+    \frac{\partial u_t}{\partial t} = -\text{div}(\mu_t v_t) = 0, \ v_t = \Wgrad \mathcal F(\mu_t).
+    \]
+    Then we have $\frac{d}{dt} \mathcal F(\mu_t) = - \displaystyle \int \lvert \Wgrad \mathcal F(\mu_t)(x) \rvert^2 \, d\mu_t(x) \leq 0.$ Furthermore,
+    \[
+    \mathcal F(\mu_t) - \mathcal F(\mu^*) \leq -\frac{1}{2} \frac{d}{dt} \mathcal W_2^2(\mu_t, \mu^*) = \frac{\mathcal W_2^2(\mu_0, \mu^*)}{2t} = O\bigg(\frac{1}{t}\bigg).
+    \]
+\end{proposition}
+
+\begin{proof}
+    The chain rule for the first variation gives
+    \[
+    \frac{d}{dt} \mathcal F(\mu_t) = \int \delta \mathcal F(\mu_t)(x) \frac{\partial \mu_t}{\partial t}(x) \, dx = -\int \delta \mathcal F(\mu_t)(x) \text{div}(\mu_t v_t) \, dx = \int \langle \delta \mathcal F(\mu_t)(x), v_t(x) \rangle \, d\mu_t(x) 
+    \]
+    \[
+    = \int \langle \Wgrad \mathcal F(\mu_t)(x), \Wgrad \mathcal F(\mu_t)(x) \rangle \, d\mu_t(x) = - \lVert \Wgrad \mathcal F(\mu_t) \rVert_{L^2(\mu_t)} \leq 0
+    \]
+    which precisely completes the first claim. Since for all $t \in [0, 1]$, $\mu_t$ is smooth which admits a density $d\mu_t(x) = \rho_t(x) \, dx$ so $\mu_t \ll \mathcal L^d$ allowing us to invoke Brenier's Theorem. So from the source $\mu_t$ to the target $\mu^*$ there exists an optimal map $T_t$ which induces an optimal Kantorovich coupling $\pi_t^* \in \Gamma(\mu_t, \mu^*)$ and consider the geodesic
+    \[
+    \alpha_t(s) = ((1-s)\text{Id} + sT_t)_\#\mu_t = (\text{Id} + s(T_t - \text{Id}))_\#\mu_t.
+    \]
+    Geodesic convexity of $\mathcal F$ gives $\mathcal F(\alpha_t(s)) \leq (1-s) \mathcal F(\mu_t) + s\mathcal F(\mu^*) \Rightarrow \frac{\mathcal F(\alpha_t(s)) - \mathcal F(\mu_t)}{s} \leq \mathcal F(\mu^*) - \mathcal F(\mu_t)$, so letting $s \downarrow 0$ gives
+    \[
+    \left.\frac{d}{ds} \mathcal F(u_t(s))\right|_{s=0}  = \int \langle \nabla \delta \mathcal F(\mu)(x), T_t(x) - x \rangle \, d\mu(x) \leq \mathcal F(\mu^*) - \mathcal F(\mu_t)
+    \]
+    \[
+    \Rightarrow \mathcal F(\mu_t) - \mathcal F(\mu^*) \leq \int \langle v_t(x), T_t(x) - x \rangle \, d\mu(x)
+    \]
+   since $v_t = -\Wgrad \mathcal F(\mu_t)$. Then a standard result for the first variation of $\mathcal W_2^2$ gives
+   \[
+   \frac{d}{dt} \frac{1}{2}\mathcal W_2^2(\mu_t, \mu^*) = \int \langle x - T_t(x), v_t(x) \rangle \, d\mu_t(x) 
+   \]
+   so $\mathcal F(\mu_t) - \mathcal F(\mu^*) \leq -\frac{1}{2} \mathcal W_2^2(\mu_t, \mu^*)$. Then integrating from $0$ to $t$ gives
+   \[
+   \int_0^t (\mathcal F(\mu_t) - \mathcal F(\mu^*)) \, ds \leq  \left. -\frac{1}{2}\mathcal W_2^2(\mu_s, \mu^*) \right|_{s=0}^{s = t} \leq \frac{1}{2}\mathcal W_2^2(\mu_0, \mu^*).
+   \]
+   Finally, since $s \rightarrow \mathcal F(\mu_s)$ is non-increasing we have $\mathcal F(\mu_t) \leq \mathcal F(\mu_s)$ for $s \leq t$. Hence
+   \[
+   t(\mathcal F(\mu_t) - \mathcal F(\mu^*)) = \int_0^t (\mathcal F(\mu_t) - \mathcal F(\mu^*)) \, ds \leq \int_0^t (\mathcal F(\mu_s) - \mathcal F(\mu^*)) \, ds \leq \frac{1}{2} \mathcal W_2^2(\mu_0, \mu^*)
+   \]
+   and dividing by $t$ yields the result.
+\end{proof}
+
+For the special case $\mathcal F(\mu_t) = KL(\mu_t \, | \, \nu)$, we simulated $\mu \sim N(-4, 0.25)$ and $\nu \sim N(0, 1)$ so it actually suffices to solve the stochastic differential equation
+\[
+dX_t = -X_t \, dt + \sqrt{2} \, dB_t
+\]
+where $\mu_t = \text{Law}(X_t)$. The example below shows that the discrete JKO scheme visually approaches the continuous formulation as the step size / time $t$ becomes infinitesimally small. We refer the reader to [ChewiLogConcave] for a rigorous treatment of related topics.
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=1\linewidth]{WGF.png}
+    \includegraphics[width=0.85\linewidth]{WGF.png}
     \caption*{\footnotesize \textit{Figure 8.4.1}: JKO scheme of the $KL$-divergence functional between two Gaussian distributions; density functions of the intermediate probability measures are colored from red (source) to blue (target).}
     \label{fig:placeholder}
 \end{figure}
 
-The above example shows that the discrete JKO scheme visually approaches the continuous formulation as the step size / time $t$ becomes infinitesimally small.
-
-\bigskip
-We formally conclude the reading report and a theoretical introduction to the field of optimal transport. finish later i forgor
+\newpage
+We formally conclude the reading report and have completed a theoretical introduction to the field of optimal transport.
 
 \newpage
 
 \section{Appendix}
-We outline the select proofs of several major theorems in measure theory for completeness; most of these are found in the co-requisite course MAT1000: Real Analysis I.
+We outline the select proofs of several major theorems in measure theory for completeness; most of these are found in the co-requisite course MAT1000 Real Analysis I.
 
 MCT DCT Fatou Fubini-Tonelli Hahn Jordan Lebesgue decomps RN inner outer regularity ulam tightness
 

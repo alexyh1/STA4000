@@ -260,7 +260,7 @@ Below is a convenient form of the chain rule when computing Lebesgue integrals a
 \end{proposition}
 
 \begin{proof}
-    The statement is true for indicator functions $h = \mathbf 1_{A}$ where $A$ is measurable and also true for simple functions by linearity; simple functions are dense in the space of non-negative measurable functions so it is true for $h \in L^+$ by the Monotone Convergence Theorem via simple approximations, and finally this can be extended to $h \in L^+$ by decomposing $h = h^+ - h^-$ into its positive and negative parts.
+    The statement is true for indicator functions $h = \mathbf 1_{A}$ where $A$ is measurable and also true for simple functions by linearity; simple functions are dense in the space of non-negative measurable functions so it is true for $h \in L^+$ by the Monotone Convergence Theorem via simple approximations, and finally this can be extended to $h \in L^1$ by decomposing $h = h^+ - h^-$ into its positive and negative parts.
 \end{proof}
 
 While in the optimal transport problem we commonly work with positive measures, the subtraction of two such measures $\mu - \nu$ can admit negative values. We cover a brief exposition of signed measures and extend several previously mentioned results. 
@@ -358,7 +358,7 @@ The following result is a consequence of the Radon Nikodym Theorem which allows 
 \begin{theorem}[Change of Variables for Relative Densities]
     Let $\mu, \nu$ have relative densities $\rho_\mu, \rho_\nu$ on $\mathbb{R}^d$, if $T$ is a $C^1$ diffeomorphism and $T$ pushes $\mu$ to $\nu$, then
     \[
-    \rho_\nu(y) = \rho_\mu(T^{-1}(y))\frac{1}{\det(T'(T^{-1}(y)))}.
+    \rho_\nu(y) = \rho_\mu(T^{-1}(y))\frac{1}{\lvert \det(T'(T^{-1}(y))) \rvert}.
     \]
 \end{theorem}
 
@@ -366,7 +366,7 @@ The following result is a consequence of the Radon Nikodym Theorem which allows 
     Using the Radon-Nikodym formulation of the relative densities (Definition 1.6) and setting $y = T(x)$ along with change of variables we get that
     \[
     \displaystyle \int_Y h(y)\rho_\nu(y)dy = \displaystyle \int_Y h(y) d\nu(y) = \displaystyle \int_X h(T(x))d\mu(x) \]
-    \[ = \displaystyle \int_X h(T(x)) \rho_\mu dx = \displaystyle \int_Y h(y) \rho_\mu(T^{-1}(y))\frac{dy}{\det(T'(T^{-1}(y)))}
+    \[ = \displaystyle \int_X h(T(x)) \rho_\mu dx = \displaystyle \int_Y h(y) \rho_\mu(T^{-1}(y))\frac{dy}{\lvert\det(T'(T^{-1}(y)))\rvert}
     \]
     for all $h$ therefore equality of the integrands hold. By bijectivity of $T$ we get $\rho_\mu(x) = \lvert \det(T'(x))\rvert \rho_\nu(T(x))$ completing the proof.
 \end{proof}
@@ -444,9 +444,9 @@ Once a feasible transport map is established, a natural question is to formulate
     \]
     Which leads to a contradiction. Therefore $\infty = \tilde{\mathcal W}_p(\mu, \nu) \leq \tilde{\mathcal W}_p(\mu, \gamma) + \tilde{\mathcal W}_p(\gamma, \nu)$. Analogously for the finite case i.e. $\tilde{\mathcal W}_p(\mu, \nu) < \infty$, pick $\varepsilon$ such that
     \[
-    \mathcal{E}_\mu(S)^\frac{1}{p} \leq \mathcal{W}_p(\mu, \gamma) + \varepsilon, \ \ \mathcal{E}_\nu(T)^\frac{1}{p} \leq \mathcal{W}_p(\gamma, \nu) + \varepsilon.
+    \mathcal{E}_\mu(S)^\frac{1}{p} = \bigg( \int d(x, S(x))^p \, d\mu(x)\bigg)^\frac{1}{p} \leq \tilde{\mathcal{W}}_p(\mu, \gamma) + \varepsilon, \ \ \mathcal{E}_\nu(T)^\frac{1}{p} \leq \tilde{\mathcal{W}}_p(\gamma, \nu) + \varepsilon.
     \]
-    The composed map is indeed feasible such that
+    The composed map is indeed feasible such that by Minkowski's and triangle inequality of $d$,
     \[
     \tilde{\mathcal{W}}_p (\mu, \nu) \leq \bigg(\displaystyle \int d(x, T(S(x))^pd\mu(x) \bigg)^\frac{1}{p} \leq \bigg(\displaystyle \int d(x, S(x))^pd\mu(x) \bigg)^\frac{1}{p} + \bigg(\displaystyle \int d(S(x), T(S(x))^pd\mu(x) \bigg)^\frac{1}{p}
     \]
@@ -479,11 +479,11 @@ In many cases Monge's distance is not well-defined; furthermore, $\tilde{\mathca
 \end{example}
 
 \begin{theorem}[Brenier's Polar Factorization]
-Let $\Omega \in \mathbb{R}^d$ be endowed with the normalized Lebesgue measure $\lambda$, and $u \in L^2(\Omega; \mathbb{R}^d)$; assume $v = u_\#\lambda$ has finite second moment. Then there exists a measure-preserving map $s: \Omega \rightarrow \Omega$ and convex function $\psi$ such that $u = \nabla \psi \circ s$ and $\nabla \psi$ is unique almost everywhere.
+Let $\Omega \in \mathbb{R}^d$ be endowed with the normalized Lebesgue measure $\lambda$, and $u \in L^2(\Omega; \mathbb{R}^d)$; assume $v = u_\#\lambda$ has finite second moment and is abs cts wrt Lebesgue measure. Then there exists a measure-preserving map $s: \Omega \rightarrow \Omega$ and convex function $\psi$ such that $u = \nabla \psi \circ s$ and $\nabla \psi$ is unique almost everywhere.
 \end{theorem}
 
 \begin{proof}
-    By Brenier's Theorem there exists a unique convex-gradient $T = \nabla \psi$ such that $T_\# \lambda = \nu$. Since $\nu$ is absolutely continuous then the reverse Brenier map $S$ from $\lambda$ to $\nu$ also exists and the two maps are inverses of each other almost everywhere, so $T \circ S = \text{Id}$ $\nu$-a.e. and $S \circ T = \text{Id}$ $\lambda$-a.e. Now let $s = S \circ u$, then we have
+    By Brenier's Theorem there exists a unique convex-gradient $T = \nabla \psi$ such that $T_\# \lambda = \nu$. Since $\nu$ is absolutely continuous then the reverse Brenier map $S$ from $\nu$ to $\lambda$ also exists and the two maps are inverses of each other almost everywhere, so $T \circ S = \text{Id}$ $\nu$-a.e. and $S \circ T = \text{Id}$ $\lambda$-a.e. Now let $s = S \circ u$, then we have
     \[
     s_\# \lambda = S_\#(u_\#\lambda) = S_\#\nu = \lambda, \ T \circ s = T \circ S \circ u = u \ \lambda\text{-a.e.}
     \]
@@ -491,7 +491,7 @@ Let $\Omega \in \mathbb{R}^d$ be endowed with the normalized Lebesgue measure $\
 \end{proof}
 
 \begin{remark}
-    Several applications of Brenier's Polar Factorization follows as the classical transportation problem records the final mass distribution but not the mapping of transported points; Polar Factorization creates identifiability such that $s$ rearranges labels but not mass, and the transformation $\nabla \psi$ is now tractable. Secondly, Theorem 1.18 can be thought of as a generalization of Polar Decomposition (Such that any real square matrix $A$ can be decomposed into $UP$ where $U$ is orthogonal and $P$ is symmetric PSD), where orthogonal matrices become measure-preserving transformations and matrices become maps.
+    Several applications of Brenier's Polar Factorization follows as the classical transportation problem records the final mass distribution but not the mapping of transported points; Polar Factorization creates identifiability such that $s$ rearranges labels but not mass, and the transformation $\nabla \psi$ is now tractable. Secondly, Theorem 2.9 can be thought of as a generalization of Polar Decomposition (Such that any real square matrix $A$ can be decomposed into $UP$ where $U$ is orthogonal and $P$ is symmetric PSD), where orthogonal matrices become measure-preserving transformations and matrices become maps.
 \end{remark}
 
 Monge's problem not only gives us the optimal transport map but also parametrizes the entire path between the two probability distributions. In fact, each point is transported at constant speed from its initial to its newly mapped position. 
@@ -501,7 +501,7 @@ Monge's problem not only gives us the optimal transport map but also parametrize
     \[
     T_t(x) = (1-t)x+tT(x), \ \mu_t = ({T_t})_\#\mu
     \]
-    Where $t \in [0, 1]$, and for quadratic cost when $T$ is the optimal transport map, this curve is known as McCann's displacement interpolation. 
+    where $t \in [0, 1]$, and for quadratic cost when $T$ is the optimal transport map, this curve is known as McCann's displacement interpolation. 
 \end{definition}
 
 For Monge formulations with a null constraint set, the displacement interpolation can be generated to Kantorovich solutions (See Section 2). Naturally, Monge's Displacement Interpolation constructs a geodesic for the set of probability measures on $\mathbb{R}^d$ wrt the directed Monge distance.
@@ -529,7 +529,7 @@ For Monge formulations with a null constraint set, the displacement interpolatio
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.8\linewidth]{McCann.png}
-    \caption*{{\footnotesize \textit{Figure 2.3.1:} McCann Displacement Interpolation between $N(0, 1)$ and $\Gamma(1, 1)$ source and target densities respectively. Distribution becomes increasingly left-skewed.}}
+    \caption*{{\footnotesize \textit{Figure 2.3.1:} McCann Displacement Interpolation between $N(0, 1)$ and $\Gamma(1, 1)$ / Exp(1) source and target densities respectively. Distribution becomes increasingly right-skewed.}}
     \label{fig:placeholder}
 \end{figure}
 
@@ -574,6 +574,8 @@ To solve 1.22 numerically it is possible to linearize the problem to a weighted 
 \end{proof}
 
 \subsection{1D Transport and Quantiles}
+Computing optimal transport problems is quite easy when working in one dimension as we admit a closed form solution for the Monge map for convex measurable costs as the quantile function of the target composed with the cdf of the source.
+
 \begin{definition}[Cumulative and Quantile Functions]
     Let $\mu \in \mathcal{M}_1^+(\mathbb{R})$ the cumulative distribution function and generalized inverse / quantile function are denoted
     \[
@@ -582,14 +584,14 @@ To solve 1.22 numerically it is possible to linearize the problem to a weighted 
     \[
     \mathcal{C}_\mu^{-1}(p) = \inf\{x \in \mathbb{R}: \mathcal{C}_\mu(x) \geq p\}
     \]
-    Respectively, where $p \in (0, 1)$.
+    respectively, where $p \in (0, 1)$.
 \end{definition}
 
 \begin{proposition}[Quantile Push-Forward]
     $(\mathcal{C}_\mu^{-1})_\#(\lambda_{[0, 1]}) = \mu$ where $\lambda$ denotes Lebesgue measure / Uniform distribution on $[0, 1]$. If $\mu$ is atomless then $(\mathcal{C}_\mu)_\#\mu = \lambda_{[0, 1]}$.
 \end{proposition}
 \begin{proof}
-    WLOG assume $\mu$ has strictly positive density such that $\mathcal{C}_\alpha$ is strictly increasing and continuous, and let $\gamma = (\mathcal{C}_\mu^{-1})_\#\lambda_{[0, 1]}$, it suffices to prove that $\mathcal{C}_\gamma = \mathcal{C}_\mu$. Then
+    Assume $\mu$ has strictly positive density such that $\mathcal{C}_\alpha$ is strictly increasing and continuous, and let $\gamma = (\mathcal{C}_\mu^{-1})_\#\lambda_{[0, 1]}$, it suffices to prove that $\mathcal{C}_\gamma = \mathcal{C}_\mu$. Then
     \[
     \mathcal{C}_\gamma(x) = \displaystyle \int_0^1 \mathds{1}_{(-\infty, x]}(\mathcal{C}_\mu^{-1}(z))dz = \int_0^1 \mathds{1}_{[0, \mathcal{C}_\mu(x)]}(z)dz = \mathcal{C}_\mu(x)
     \]
@@ -601,7 +603,7 @@ To solve 1.22 numerically it is possible to linearize the problem to a weighted 
 \end{proposition}
 
 \begin{proof}
-    Deferred to the proof of Prop 3.8 which gives the more general condition for Kantorovich 1D solutions.
+    Deferred to the proof of Proposition 3.8 which gives the more general condition for Kantorovich 1D solutions.
 \end{proof}
 
 \begin{remark}
@@ -611,7 +613,7 @@ To solve 1.22 numerically it is possible to linearize the problem to a weighted 
 \begin{proposition}[1D Monge Distance]
     For $\mu, \nu \in \mathcal{M}_1^+(\mathbb{R})$ with finite $p$-th moments, then for $p \geq 1$ we have
     \[
-    \mathcal{W}_p(\mu, \nu)^p = \displaystyle \int_0^1 \lvert \mathcal{C}_\mu^{-1}(r) - \mathcal{C}_\nu^{-1}(r) \rvert^p dr = \lvert \mathcal{C}_\mu^{-1} - \mathcal{C}_\nu^{-1} \rvert_{L^p[0, 1]}^p.
+    \tilde{\mathcal{W}}_p(\mu, \nu)^p = \displaystyle \int_0^1 \lvert \mathcal{C}_\mu^{-1}(r) - \mathcal{C}_\nu^{-1}(r) \rvert^p dr = \lvert \mathcal{C}_\mu^{-1} - \mathcal{C}_\nu^{-1} \rvert_{L^p[0, 1]}^p.
     \]
 \end{proposition}
 
@@ -657,10 +659,10 @@ Below is a simple numerical example for 2D anisotropic Gaussian distributions
     \label{fig:placeholder}
 \end{figure}
 
-\begin{figure}[H]
+\begin{figure}
     \centering
     \includegraphics[width=1\linewidth]{KR_ymove.png}
-    \caption*{\footnotesize \textit{Figure 1.5.2:} Vertical mass transport (y-move) by monotone rearrangement of conditional distributions.}
+    \caption{\footnotesize \textit{Figure 2.4.2:} Vertical mass transport (y-move) by monotone rearrangement of conditional distributions.}
     \label{fig:placeholder}
 \end{figure}
 
@@ -769,9 +771,9 @@ Under symmetry of Brenier's Theorem we have $A\Sigma_\mu A = \Sigma_\nu$. We pro
     Taking the infimum proves joint convexity.
 \end{proof}
 
-One can infer from Figures 1.5.1/2 that the mean of the Gaussian moves linearly and the covariance is interpolated wrt the Bures Wasserstein metric.
+One can reinterpret the transport problem from the measures in Figures 2.4.1/2 via the Bures metric instead of the Knothe-Rosenblatt rearrangement.
 
-\begin{example} Consider the distributions from Figures 1.5.1/2
+\begin{example} Consider the distributions from Figures 2.4.1/2
 \[
 \mu \sim N(\begin{bmatrix}
     -2 \\
@@ -791,14 +793,14 @@ such that the optimal transport map $T$ is given by $T \bigg (\begin{bmatrix}
     x_1 \\
     x_2
 \end{bmatrix} \bigg ) = \begin{bmatrix}
-    -2 \\
-    -2
+    4 \\
+    4
 \end{bmatrix} + A \bigg (\begin{bmatrix}
     x_1 \\
     x_2
 \end{bmatrix} - \begin{bmatrix}
-    4\\
-    4
+    -2\\
+    -2
 \end{bmatrix} \bigg )$
 where $A = \begin{bmatrix}
     \frac{5}{3} & -\frac{4}{3}\\
@@ -917,7 +919,7 @@ Even though the feasibility set is non-empty, the tensor coupling is almost neve
     \begin{enumerate}
         \item $\mu \otimes \nu = \text{argmin}_{\pi \in \Gamma(\mu, \nu)} \displaystyle \int c \ d\pi,$
         \item Every feasible coupling is optimal,
-        \item $c(x, y) = u(x) + v(y)$.
+        \item $c(x, y) = u(x) + v(y)$ on $\text{supp}(\mu) \times \text{supp}(\nu)$.
     \end{enumerate}
 \end{proposition}
 
@@ -953,11 +955,11 @@ Even though the feasibility set is non-empty, the tensor coupling is almost neve
 Kantorovich achieves an optimum under fairly generous regularity conditions compared to Monge; unlike Brenier's Theorem, restrictions are only imposed on the cost function and underlying spaces rather than on the measures themselves. 
 
 \begin{proposition}[Existence of Kantorovich Solution(s) under Compact Spaces]
-    Assume $X, Y$ are compact metric spaces and $c$ is lower semi-continuous, then the Kantorovich problem admits a minimizer.
+    Assume $X, Y$ are Polish spaces and $c$ is lower semi-continuous, then the Kantorovich problem admits a minimizer.
 \end{proposition}
 
 \begin{proof}
-    Non-emptiness of constraint set has been proven; $X \times Y$ is compact hence complete therefore Polish. Since $X, Y$ are individually Polish spaces, for every Borel probability measure $\mu$ and $\nu$ are tight respectively so for $\varepsilon > 0$ and any coupling $\pi \in \Gamma(\mu, \nu)$ there exist compact sets $K_X, K_Y$ such that $\mu(K_X), \nu(K_Y) > 1 -\frac{\varepsilon}{2}$. Then 
+    Non-emptiness of constraint set has been proven; since $X, Y$ are individually Polish spaces, $\mu$ and $\nu$ are Radon as they are finite so they are tight by inner regularity of compact sets; so for $\varepsilon > 0$ and any coupling $\pi \in \Gamma(\mu, \nu)$ there exist compact sets $K_X, K_Y$ such that $\mu(K_X), \nu(K_Y) > 1 -\frac{\varepsilon}{2}$ (cf. Theorem 1.7). Then 
     \[
     \pi((K_X \times K_Y)^c) \leq \pi(K_X^c \times Y) + \pi(X \times K_Y^c) = \mu(K_X^c) + \nu(K_Y^c) <\frac{\varepsilon}{2} + \frac{\varepsilon}{2} = \varepsilon
     \]
@@ -993,7 +995,7 @@ We take a detour back to Monge's formulation and realize that the induced Kantor
 Kantorovich's formulation mathematically allows for mass splitting as Definition 2.3 yields non-triviality of the constraint set, and Proposition 3.6 relaxes the problem to arbitrary measures (Assuming compact restricted domains), which bypasses the huge bottleneck in Monge-style problems. 
 
 \begin{example}
-    Recall that for the counterexample with $\mu \sim \delta_0$ (WLOG $X = \{0\}$) and $\nu \sim N(0, 1)$ yields no Monge solution; under Kantorovich's formulation the optimal coupling becomes $\pi = \delta_1 \otimes N(0, 1)$ with optimal loss
+    Recall that for the counterexample with $\mu \sim \delta_0$ (WLOG $X = \{0\}$) and $\nu \sim N(0, 1)$ yields no Monge solution; under Kantorovich's formulation the optimal coupling becomes $\pi = \delta_0 \otimes N(0, 1)$ with optimal loss
     \[
     \mathcal{L}_c(\mu, \nu) = \inf_{\pi \in \Gamma(\mu, \nu)} \displaystyle \int_{X \times \mathbb{R}} \lvert x - y \rvert^2 d\pi(x, y) = \int_{X \times \mathbb{R}} \lvert x - y \rvert^2 d\delta_0(x)d\nu(y) = \int_\mathbb{R} \lvert 0 - y \rvert^2 \phi(y)dy = \mathbb{E}(Y^2) = 1.
     \]
@@ -1079,7 +1081,7 @@ Kantorovich invented the first form of linear programming such that the transpor
     \[
     L_C((1-t)(a_0, b_0) + t(a_1, b_1)) \leq \langle C, (1-t)P_0 + tP_1 \rangle = (1-t)L_C(a_0, b_0) + tL_C(a_1, b_1)
     \]
-    Where the last equality follows from convexity of $L_C$.
+    Where the last equality follows from linearity and optimality of $P_0$ and $P_1$.
 
     For fixed marginals $a, b$, every $P \in U(a, b)$ satisfies
     \[
@@ -1098,7 +1100,7 @@ We will now restrict our attention to the special case $n = m$ and uniform weigh
     For a permutation $\sigma \in \text{Perm}(n)$, the permutation matrix $P_\sigma$ is given by $(P_\sigma)_{ij} = 1$ if $j = \sigma(i)$ and 0 otherwise. The set of all permutation matrices is $\mathcal{P}^\text{perm}_n = \{P_\sigma: \sigma \in \text{Perm}(n)\}$ which is non-convex.
 \end{definition}
 
-$\mathcal{P}^\text{Perm}_n$ can be made convex by relaxing the set to the finite set of all bistochastic matrices.
+$\mathcal{P}^\text{Perm}_n$ can be made convex by relaxing it to the set of all bistochastic matrices.
 
 \begin{definition}[Birkhoff Polytope]
     The Birkhoff polytope is the convex set of all bistochastic matrices \[
@@ -1154,13 +1156,13 @@ We take a detour and briefly cover the geometric mechanism of what makes Kantoro
 Intuitively, this is necessary for OT solutions as one should not be able to decrease the total transport cost by simply reshuffling transport allocations. One may consider the pedagogical example by Villani; imagine that you are have been hired by a large amount of bakeries and bread producers to be in charge of distributing produce across the city. Suppose you attempt to decrease total costs by redirecting some bread from bakery $y_1$ to $y_2$ instead, then the exccess bread at $y_2$ gets sent to $y_3$ and so on so forth, once a cycle is completed, then if this rearrangement reduces the total cost incurred, then the original plan was not optimal to begin with.
 
 \begin{theorem}[$c$-Cyclical Monotonicity of Optimal Plans]
-    Assume that $c: X \times Y \rightarrow [0, \infty]$ is cts and the Kantorovich value is finite, then any $\pi$ solving Definition 2.5 has a $c$-cyclically monotone support.
+    Assume that $c: X \times Y \rightarrow [0, \infty)$ is cts, $X, Y$ are Polish and the Kantorovich value is finite, then any $\pi$ solving Definition 3.4 has a $c$-cyclically monotone support.
 \end{theorem}
 
 \begin{proof}
     Suppose by contradiction that $S = \text{supp}(\pi)$ is not $c$-cyclically monotone i.e.$\exists k \geq 2$ and $(x_i, y_i)_{i = 1}^k \subset S$ such that $\sum_{i = 1}^k c(x_i, y_i) > \sum_{i = 1}^k c(x_{i + 1}, y_i)$ denoting $x_{k + 1} = x_1$. Then by cty of $c$ there exist neighborhoods $U_i, V_i$ of $x_i, y_i$ respectively for all $i$ such that $\pi(U_i \times V_i) > 0$ and $\sum_{i = 1}^k c(\tilde{x}_i, \tilde{y}_i) > \sum_{i = 1}^k c(\tilde{x}_{i + 1}', \tilde{y}_i')$ for all $i$, $\tilde{x}_i, \tilde{x}_{i}' \in U_i$, $\tilde{y}_i, \tilde{y}_i' \in V_i$. 
     \bigskip
-    Now let $\{\pi_i\}_{i = 1}^k$ be a family of probability measures on $\mathbb{R}^d \times \mathbb{R}^d$ such that $\pi_i(A) = \pi(A | U_i \times V_i)$ for any Borel $A$. Then $\pi_i^{(1)}, \pi_i^{(2)}$ denote the marginals of $\pi_i$ and define $\pi^* = \pi + \frac{M}{k} \sum_{i = 1}^k (\pi_{i + 1}^{(1)} \otimes \pi_i^{(2)} - \pi_i)$ with $M$ chosen post-hoc. Then for Borel $A \subset \mathbb{R}^d \times \mathbb{R}^d$,
+    Now let $\{\pi_i\}_{i = 1}^k$ be a family of probability measures on $\mathbb{R}^d \times \mathbb{R}^d$ such that $\pi_i(A) = \pi(A | U_i \times V_i)$ for any Borel $A$. Then $\pi_i^{(1)}, \pi_i^{(2)}$ denote the marginals of $\pi_i$ and define $\pi^* = \pi + \frac{M}{k} \sum_{i = 1}^k (\pi_{i + 1}^{(1)} \otimes \pi_i^{(2)} - \pi_i)$ with $M$ chosen post-hoc. Then for Borel $A \subset X \times Y$,
     
     \[
     \pi^*(A) \geq \pi(A) - \frac{M}{k} \sum_{i = 1}^k \pi_i^*(A) = \pi(A) - \frac{M}{k} \sum_{i = 1}^k \pi(A | U_i \times V_i)
@@ -1195,7 +1197,11 @@ We will cite, but not prove, a celebrated result in convex analysis given by Roc
 \end{theorem}
 
 \begin{proof}[Proof of Brenier's Theorem]
-    The corresponding problem has an optimal Kantorovich solution $\pi$ such that supp($\pi$) is $c$-cyclically monotone via 3.21; invoke Rockafellar such that supp($\pi$) $\subset \partial \psi$ so $\pi(\{(x, y): y \in \partial \psi(x)\} = 1$. However since $\psi$ is convex then it is locally Lipschitz on $int(dom(\psi))$ and the boundary has measure zero by convexity. Therefore $\psi$ is Lebesgue a.e. differentiable on $dom(\psi)$ by Rademacher's Theorem, and since $\mu$ has a density by the Radon-Nikodym Theorem, then $\psi$ is $\mu$-a.e. differentiable. Therefore $\partial \psi = \{\nabla \psi\}$ $\mu$-a.e. so $\pi(\{y = \nabla \psi(x)\} = 1$. Now define $T = \nabla \psi$ by extending to all of $\mathbb{R}^d$ on null sets so in particular supp($\pi$) $\subset$ graph($T$) and $\pi = (\text{Id}, T)_\# \mu $ since we know that $\pi$ is concentrated on the graph (Indeed, every optimal coupling is concentrated on the same graph) which proves existence and uniqueness of both the Monge map as well as the Kantorovich plan via Corollary 3.7. 
+    The corresponding problem has an optimal Kantorovich solution $\pi$ such that supp($\pi$) is $c$-cyclically monotone via 3.21; invoke Rockafellar such that supp($\pi$) $\subset \partial \psi$ so $\pi(\{(x, y): y \in \partial \psi(x)\} = 1$. However since $\psi$ is convex then it is locally Lipschitz on $int(dom(\psi))$ and the boundary has measure zero by convexity. Therefore $\psi$ is Lebesgue a.e. differentiable on $dom(\psi)$ by Rademacher's Theorem, and since $\mu$ has a density by the Radon-Nikodym Theorem, then $\psi$ is $\mu$-a.e. differentiable. Therefore $\partial \psi = \{\nabla \psi\}$ $\mu$-a.e. so $\pi(\{y = \nabla \psi(x)\} = 1$. Now define $T = \nabla \psi$ by extending to all of $\mathbb{R}^d$ on null sets which proves existence, and it remains to show that $\nabla \psi$ is unique. Now let $\pi_1$ and $\pi_2$ be two optimal couplings induced by the maps $T_1$ and $T_2$ respectively; we have
+    \[
+    \pi_1(\{Y = \psi_1(X)\}) = \pi_2 (Y = \psi_2(X))  = 1.
+    \]
+    Then consider the coupling $\bar{\pi} = \frac{\pi_1 + \pi_2}{2} \in \Gamma(\mu, \nu)$; by linearity in the measure of the objective we get that $\bar{\pi}$ is optimal. Since we proved existence we can invoke Corollary 3.7 without the proof being circular such that $\bar{\pi}$ is induced by a Monge map $\bar{T}$, hence if $(X, Y) \sim \bar{\pi}$ then $Y \, | \, X \sim \delta_{\bar{T}(X)}$ where $\delta$ is the Dirac probability function. But then by construction $\delta_{\bar{T}(X)} = \frac{\delta_{T_1(X)} + \delta_{T_2(X)}}{2}$ so it follows that $T_1(X) = T_2(X) = \bar{T}(X)$ almost surely. Hence $T = \nabla \psi$ is unique a.e. which completes the proof.
 \end{proof}
 
 \newpage
@@ -1273,7 +1279,7 @@ Monge distance can be generalized into the Kantorovich case via Wasserstein dist
 \end{remark}
 
 \begin{proposition}[Euclidean Mean-Bound and Quadratic Decomposition]
-    Let $p \geq 1$ and $\mu, \nu \in \mathcal{P}_p(\mathbb{R}^d)$, and $m_\mu = \displaystyle \int_{\mathbb{R^d}} x \ d\mu(x), \ m_\nu = \int_{\mathbb{R^d}} x \ d\nu(x)$. Then $\mathcal{W}_p(\mu, \nu) \geq \lvert m_\mu - m_\nu \rvert$. For $p = 2$ defined the translated measures $\mu_0 = (x \rightarrow x - m_\mu)_\# \mu$ and $\nu_0 = (x \rightarrow m_\nu)_\# \nu$, then the following decomposition holds;
+    Let $p \geq 1$ and $\mu, \nu \in \mathcal{P}_p(\mathbb{R}^d)$, and $m_\mu = \displaystyle \int_{\mathbb{R}^d} x \ d\mu(x), \ m_\nu = \int_{\mathbb{R}^d} y \ d\nu(y)$. Then $\mathcal{W}_p(\mu, \nu) \geq \lvert m_\mu - m_\nu \rvert$. For $p = 2$ defined the translated measures $\mu_0 = (x \rightarrow x - m_\mu)_\# \mu$ and $\nu_0 = (y \rightarrow y - m_\nu)_\# \nu$, then the following decomposition holds;
     \[
     \mathcal{W}_2^2(\mu, \nu) = \lvert m_\mu - m_\nu \rvert^2 + \mathcal{W}_2^2(\mu_0, \nu_0).
     \]
@@ -1339,7 +1345,7 @@ We take a short detour to examine the topological properties related to the Wass
     The first inequality follows from Jensen's, applied to any coupling $\pi$ and to the convex function $z \rightarrow (z)^\frac{q}{p}$, $\bigg ( \displaystyle \int d(x, y)^p d\pi(x, y)\bigg )^\frac{q}{p} \leq \int d(x, y)^q d\pi(x, y)$; taking the infimum completes the proof. The second inequality follows from $d(x, y)^q \leq \text{diam}(X)^{q - p} d(x, y)^p$ and take the infimum once again.
 \end{proof}
 
-For Proposition 4.9, all Wasserstein distances $\mathcal{W}_p$ for $p \geq 1$ induce the same topology, although not all distances are the same.
+For Proposition 4.9, all Wasserstein distances $\mathcal{W}_p$ for $p \geq 1$ induce the same topology on bounded spaces, although not all distances are the same.
 
 \begin{definition}[Weak Convergence of Measures]
     A sequence of probability measures $\mu_n \rightarrow \mu \in \mathcal{M}_1^+(X)$ converges weakly iff $\displaystyle \int_X f \ d\mu_n \rightarrow \int_X f \ d\mu$ for all bounded continuous functions $f: X \rightarrow \mathbb{R}$.
@@ -1427,27 +1433,6 @@ We arrive at one of the strongest results of Wasserstein distance that introduce
 
     The first and middle terms converge to 0 from weak convergence and uniform integrability respectively. Finally, $f_R(x)=d(x,x_0)^p\mathbf1_{\{d(x,x_0)>R\}}(x) \rightarrow 0$ pointwise as $R \rightarrow \infty$ and $\lvert f_R \rvert \leq h \in L^1(\mu)$ so the last term vanishes via the Dominated Convergence Theorem. Hence $\left|\displaystyle \int d(x,x_0)^p\,d\mu_n -\displaystyle \int d(x,x_0)^p\,d\mu\right| \rightarrow 0$ so (2) holds.
 \end{proof}
-
-\begin{example}
-    Let $(\mathbb{R}, \lvert \rvert)$ be a metric space and $\mu_n \sim N(0, 1 - \frac{1}{2n}), \mu \sim N(0, 1)$, via Proposition 1.29
-    \[
-    \mathcal{W}_2(\mu_n, \mu) = \sqrt{(0 - 0)^2 + (1 - \frac{1}{2n} - 1)^2} = \frac{1}{2n} \rightarrow 0 \ \text{as} \ n \rightarrow \infty \ (1).
-    \]
-
-\end{example}
-
-Then $\mu_n \rightarrow \mu$ weakly such that for continuous bounded $f: \mathbb{R} \rightarrow \mathbb{R}$ and $Z \sim N(0, 1), X_n = \sqrt{1 - \frac{1}{2n}}Z \sim N(0, 1 - \frac{1}{2n})$ such that $X_n\xrightarrow{\text{a.s.}}Z$, then $f(X_n) \leq \lVert f \rVert_\infty < \infty$, invoking continuity of $f$ and the Dominated Convergence Theorem we have $\mathbb{E}(f(X_n)) \rightarrow \mathbb{E}(f(Z))$ satisfying weak convergence. Then WLOG let $x_0 = 0$ such that by Radon-Nikodym
-\[
-\displaystyle \int z^2 \, d\mu_n(z) =  \mathbb{E}_{\mu_n}(Z^2) = \text{Var}_{\mu_n} (Z) + \mathbb{E}_{\mu_n}(Z)^2 = 1- \frac{1}{2n} \rightarrow 1
-\]
-\[
-= \text{Var}_{\mu}(Z) + \mathbb{E}_\mu(Z)^2 = \mathbb{E}_{\mu}(Z^2) = \int z^2 \, d\mu(z) \ (2). 
-\]
-To show uniform integrability, let $R > 0$, then
-\[
-\sup_n \displaystyle \int_{\lvert x \rvert > R} x^2 \, d\mu_n(x) \leq \int_{\lvert x \rvert > R} x^2 \phi(x) \, dx = 2 \int_R^\infty x^2\phi(x) \, dx = 2(R\phi(R) + 1 - \Phi(R)) \rightarrow 0
-\]
-as $R \rightarrow \infty$ such that (3) holds; thus all 3 formulations are equivalent. \hfill \(\square\) 
 
 \bigskip
 We finally conclude this chapter by bounding Wasserstein distances in finite spaces.
@@ -1543,14 +1528,14 @@ Then the dual function is given by $\phi(f, g) = \inf_{\pi \in \mathcal{P}(X \ti
 \]
 
 \begin{theorem}[Kantorovich Duality]
-    Let $X, Y$ be compact metric spaces, $\mu \in \mathcal{M}^+(X), \ \nu \in \mathcal{M}^+(Y), \ c: X \times Y \rightarrow (-\infty, \infty]$ be continuous, then
+    Let $X, Y$ be compact metric spaces, $\mu \in \mathcal{P}(X), \ \nu \in \mathcal{P}(Y), \ c: X \times Y \rightarrow [0, \infty)$ be continuous, then
     \[
     \inf_{\pi \in \Gamma(\mu, \nu)} \displaystyle \int_{X \times Y} c(x, y) \, d\pi(x, y) = \sup_{(f, g) \in \mathcal{R}(c)} \bigg( \int_X f \, d\mu + \int_Y g \,d\nu\bigg).
     \]
 \end{theorem}
 
 \begin{proof}
-    The following proof is adapted from the Optimal Transport Workshop through the Fields Institute. We use the Lagrangian Multiplier setup
+    The following proof is adapted from the Optimal Transport Summer School through the Fields Institute. We use the Lagrangian Multiplier setup
     \[
     L(\pi, f, g) = \displaystyle \int_X f(x) \,d\mu(x) + \int_Y g(y) \,d\nu(y) + \int_{X \times Y} (c(x, y)-f(x)-g(y)) \,d\pi(x, y)
     \]
@@ -1558,7 +1543,7 @@ Then the dual function is given by $\phi(f, g) = \inf_{\pi \in \mathcal{P}(X \ti
     \[
     \sup_{(f, g) \in \mathcal{C}(X) \times \mathcal{C}(Y)} L(\pi, f, g) = \displaystyle \int_{X \times Y} c \, d\pi + \sup_{f \in \mathcal{C}(X)} \bigg ( \int_X f \, d\mu - \int_X f \, d\pi \bigg ) + \sup_{g \in \mathcal{C}(Y)} \bigg ( \int_Y g \, d\nu - \int_Y g \, d\pi \bigg )
     \]
-    And the last two terms are 0 if $\pi_1 = \mu$ and $\pi_2 = \nu$ respectively otherwise one can find a divergent sequence of continuous functions $f$ or $g$ when $\pi_1 \neq \mu$ or $\pi_2 \neq \nu$ on a set of positive measure that blows up to infinity. Therefore
+    and the last two terms are 0 if $\pi_1 = \mu$ and $\pi_2 = \nu$ respectively otherwise one can find a divergent sequence of continuous functions $f$ or $g$ when $\pi_1 \neq \mu$ or $\pi_2 \neq \nu$ on a set of positive measure that blows up to infinity. Therefore
     \[
     \inf_{\pi \in \mathcal{P}(X \times Y)} \sup_{(f, g) \in \mathcal{C}(X) \times \mathcal{C}(Y)} L(\pi, f, g) = \inf_{\pi \in \Gamma(\mu, \nu)} \int c(x, y) \, d\pi(x, y)
     \]
@@ -1566,14 +1551,25 @@ Then the dual function is given by $\phi(f, g) = \inf_{\pi \in \mathcal{P}(X \ti
     \[
     \inf_{\pi \in \mathcal{P}(X \times Y)} L(\pi, f, g) = \inf_{\pi \in \mathcal{P}(X \times Y)} \int (c(x, y) - f(x) - g(y))\,d\pi(x, y) + \int f(x)\,d\mu(x) + \int g(y)\,d\nu(y)
     \]
-    Analogously the first term is 0 iff $f$ and $g$ are admissible otherwise one can construct a sequence blowing up to $-\infty$, so take the supremum over all continuous $f, g$ to get
+    Analogously the first term is equal to $a = \min_{(x, y) \in X \times Y} \{c(x, y) - f(x) - g(y)\}$ (by compactness and continuity so invoke EVT and take a Dirac measure). Hence for continuous $f, g$ take $\bar{f} = f + a$ such that $\bar{f} + g \leq c \Rightarrow (\bar{f}, g) \in \mathcal R_c$. Then since $\mu(X) = 1$ we have
+    \[
+    \inf_{\pi \in \mathcal P(X \times Y)} L(\pi, f, g) = a + \int f \, d\mu(x) + \int g \, d\nu(y) = \int f \, d\mu(x) + \int g \, d\nu(y) + a\mu(X)
+    \]
+    \[
+    = \int (f+a) \, d\mu(x) + \int g \, d\nu(y) = \int \bar{f} \, d\mu(x) + \int g\, d\nu(y).
+    \]
+    Conversely if $(f, g) \in \mathcal R_c$ then $a \geq 0$ which gives 
+    \[
+    \inf_{\pi \in \mathcal P(X, Y)} L(\pi, f, g) \geq \displaystyle \int f \, d\mu(x) + \int g \, d\nu(y).
+    \]
+    Hence taking the supremum over all continuous $f$ and $g$ gives
     \[
     \sup_{(f, g) \in \mathcal{C}(X) \times \mathcal{C}(Y)} \inf_{\pi \in \mathcal{P}(X \times Y)} L(\pi, f, g) = \sup_{(f, g) \in \mathcal{R}(c)} \bigg (\int f(x)\, d\mu(x) + \int g(y)\, d\nu(y) \bigg )
     \]
     which returns exactly the dual problem.
     
     \bigskip
-   Then $\mathcal{C}(X) \times \mathcal{C}(Y)$ is convex, and $L(\pi, f', g')$ is affine in $\pi$ for fixed potentials via linearity of integrals and $L(\pi', f, g)$ is affine in $(f, g)$ as well so continuity, convexity and concavity conditions hold therefore we can invoke the minimax theorem (See [Fields] for the full proof) such that
+   Then $\mathcal P(X \times Y)$ is compact (cf. Proposition 3.6), $\mathcal{C}(X) \times \mathcal{C}(Y)$ is convex, and $L(\pi, f', g')$ is affine in $\pi$ for fixed potentials and $L(\pi', f, g)$ is affine in $(f, g)$ as well so continuity, convexity and concavity conditions hold therefore we can invoke Sion's minimax theorem (See [Fields] for the full proof) such that
 
     \[
     LHS = \inf_{\pi \in \mathcal{P}(X \times Y)} \sup_{(f, g) \in \mathcal{C}(X) \times \mathcal{C}(Y)} L(\pi, f, g) = \sup_{(f, g) \in \mathcal{C}(X) \times \mathcal{C}(Y)} \inf_{\pi \in \mathcal{P}(X \times Y)} L(\pi, f, g)= RHS.
@@ -1690,7 +1686,7 @@ In fact, $c$-transforms are particularly the mechanism that gives us the optimal
     \displaystyle \int f \, d\mu + \int f^c \, d\nu \geq \int f \, d\mu + \int g \, d\nu \ \forall g \in \mathcal C (Y)
     \]
     When $f$ is fixed. The second claim follows since $\displaystyle \int (f^c - g) \, d\nu = 0 \Rightarrow f^c = g \ \nu$-a.e.
-    Then by symmetry of the argument, $f = g^{\bar c} \ \mu$-a.e. 
+    Then by symmetry of the argument, $f = g^{\bar c} \ \mu$-a.e for fixed $g$. 
 \end{proof}
 
 \begin{proposition}[Kantorovich Dual Attainment]
@@ -1757,7 +1753,7 @@ Similarly to the discrete Kantorovich problem, existence is always guaranteed, a
 We provide a brief description of the algorithm after establishing the following proposition.
 
 \begin{proposition}[Decomposition of Transport Matrix]
-    Suppose $P$ solves Proposition 6.3; then $P$ is unique iff there exists $(u, v) \in \mathbb{R}_{+}^n \times \mathbb{R}_+^m$ such that
+    $P \in U(a, b)$ is the unique solution to Proposition 6.3 iff there exists $(u, v) \in \mathbb{R}_{+}^n \times \mathbb{R}_+^m$ such that
     \[
     \forall i, j \in [n] \times [m], \ P_{i, j} = u_i K_{i, j} v_j, \ \ K_{i, j} = e^\frac{-C_{i, j}}{\varepsilon}.
     \]
@@ -1781,14 +1777,14 @@ L(P, f, g) = \langle P, C \rangle - \varepsilon H(P) + \langle f, a - P \mathbf{
 \[
 \Rightarrow P_{i, j} = e^{\frac{(f_i + g_j - C_{i, j})}{\varepsilon}-1}, u_i = e^{\frac{f_i}{\varepsilon}-1}, v_j = e^{\frac{g_j}{\varepsilon}}
 \]
-And the strict positivity of $P$ guarantees that the candidates above are maximizers.
+And the strict positivity of $P$ guarantees that the candidates above are minimizers.
 \end{proof}
 
-Then Sinkhorn's algorithm simultaneously solve two problems; after initializing arbitrary vectors $u_0, v_0$ we iterate
+Then Sinkhorn's algorithm simultaneously solves two problems; after initializing an arbitrary vector $v^{(0)}$ we iterate
 \[
 u^{(l+1)} = \frac{a}{Kv^{(l)}}, \ v^{(l+1)} = \frac{b}{K^T u^{(l+1)}}
 \]
-and terminate the algorithm when $u^{(l + 1)} \approx u^{(l)}, v^{(l+1)} \approx v^{(l)}$ therefore $P^{(l)} = u^{(l)} K v^{(l)} \approx P$.
+and terminate the algorithm when $u^{(l + 1)} \approx u^{(l)}, v^{(l+1)} \approx v^{(l)}$ and $P$ can be recovered above.
 
 \bigskip
 We will motivate the continuous problem shortly but the figure below is to give intuition. Below is a simple numerical example of comparing the original vs regularized OT problem for 1D symmetric $\text{Beta}(2, 5$) and $\text{Beta}(5, 2)$ distributions respectively. Notice that the graph becomes blurrier for larger $\varepsilon$ values and has strictly larger support which indeed avoids extreme solutions and reduces overfitting in statistical contexts (e.g. empirical measures).
@@ -1865,7 +1861,7 @@ Where $l_\varepsilon(f, g) = \varepsilon \displaystyle \iint ( e^{\frac{f(x) + g
 \end{lemma}
 
 \begin{proof}
-    First assume that $l = 0$ so $f(x) + g(y) \leq c(x, y)$ $\mu \otimes \nu$-a.e. Then $ \displaystyle \iint ( e^{\frac{f(x) + g(y) - c(x, y)}{\varepsilon}}-1) \, d\mu(x) d\nu(y)$ is bounded as $\varepsilon \downarrow 0$ so $l_\varepsilon \downarrow 0$. Now if $l = \infty$, there exists $\delta$ and a set $U$ with positive $\mu \otimes \nu$-measure such that $e^{\frac{f(x) + g(y) - c(x, y)}{\varepsilon}} \geq e^\frac{\delta}{\varepsilon}$ on $U$ ($f + g > c$ on $U$). Hence
+    First assume that $l = 0$ so $f(x) + g(y) \leq c(x, y)$ $\mu \otimes \nu$-a.e. Then $ \displaystyle \iint ( e^{\frac{f(x) + g(y) - c(x, y)}{\varepsilon}}-1) \, d\mu(x) d\nu(y)$ is bounded as $\varepsilon \downarrow 0$ so $l_\varepsilon \uparrow 0$. Now if $l = \infty$, there exists $\delta$ and a set $U$ with positive $\mu \otimes \nu$-measure such that $e^{\frac{f(x) + g(y) - c(x, y)}{\varepsilon}} \geq e^\frac{\delta}{\varepsilon}$ on $U$ ($f + g > c$ on $U$). Hence
     \[
     \varepsilon \displaystyle \iint ( e^{\frac{f(x) + g(y) - c(x, y)}{\varepsilon}}-1) \, d\mu(x) d\nu(y) \geq \varepsilon \int_U (e^\frac{\delta}{\varepsilon} - 1) d(\mu \otimes \nu) \geq \varepsilon e^\frac{\delta}{\varepsilon} (\mu \otimes \nu)(U) - \varepsilon \rightarrow \infty
     \]
@@ -1875,7 +1871,7 @@ Where $l_\varepsilon(f, g) = \varepsilon \displaystyle \iint ( e^{\frac{f(x) + g
 This $\varepsilon$-smoothing to the dual is precisely the key for establishing weak duality between the primal entropic Kantorovich problem and the dual formulation. We omit the proof above for brevity and refer the reader to the details in [Chewi] Section 4.1.
 
 \begin{theorem}[Weak Entropic Duality]
-    Let $X, Y$ be compact metric spaces, $\mu \in \mathcal{M}^+(X), \ \nu \in \mathcal{M}^+(Y), \ c: X \times Y \rightarrow [0, \infty]$ be continuous, then
+    Let $X, Y$ be compact metric spaces, $\mu \in \mathcal{P}(X), \ \nu \in \mathcal{P}(Y), \ c: X \times Y \rightarrow [0, \infty]$ be continuous, then
     \[
     \inf_{\pi \in \Gamma(\mu, \nu)}\displaystyle \int c(x, y) \, d\pi(x,y) + \varepsilon KL(\pi \, | \, \mu \otimes \nu) \geq \sup_{f \in \mathcal C(X), \ g \in \mathcal C(Y)} \bigg( \int f \, d\mu + \int g \, d\nu - l_\varepsilon(f, g)\bigg).
     \]
@@ -1944,10 +1940,10 @@ Furthermore, solutions to the primal problem can directly be identified conditio
 \begin{definition}[Soft c-transforms]
     For $f \in \mathcal C(X)$ and $g \in \mathcal C(Y)$ the corresponding soft $c$-transforms of $f$ and $g$ are respectively given by
     \[
-    f^{c, \varepsilon}(y) = -\varepsilon \log \displaystyle \int \exp \bigg( \frac{f^*(x) - c(x, y)}{\varepsilon}\bigg) \, d\mu(x),
+    f^{c, \varepsilon}(y) = -\varepsilon \log \displaystyle \int \exp \bigg( \frac{f(x) - c(x, y)}{\varepsilon}\bigg) \, d\mu(x),
     \]
     \[
-    g^{\bar{c}, \varepsilon}(x) = -\varepsilon \log \displaystyle \int \exp \bigg( \frac{g^*(y) - c(x, y)}{\varepsilon}\bigg) \, d\nu(y).
+    g^{\bar{c}, \varepsilon}(x) = -\varepsilon \log \displaystyle \int \exp \bigg( \frac{g(y) - c(x, y)}{\varepsilon}\bigg) \, d\nu(y).
     \]
 \end{definition}
 
@@ -2045,7 +2041,7 @@ For completeness we provide the definitions for the discrete soft $c$-transforms
 \begin{definition}[Discrete soft $c$-transform]
     Given probability histograms $a, b$ and cost matrix $C$, the discrete soft $c$-transforms are given by
     \[
-    (f^{c, \varepsilon})_j = -\varepsilon \log (\sum_{i = 1}^n a_i \exp (\frac{f_i - C_{i, j}}{\varepsilon})), \ (g^{\bar{c}, \varepsilon})_j = -\varepsilon \log (\sum_{i = 1}^m b_j \exp (\frac{g_j - C_{i, j}}{\varepsilon})).
+    (f^{c, \varepsilon})_j = -\varepsilon \log (\sum_{i = 1}^n a_i \exp (\frac{f_i - C_{i, j}}{\varepsilon})), \ (g^{\bar{c}, \varepsilon})_j = -\varepsilon \log (\sum_{j = 1}^m b_j \exp (\frac{g_j - C_{i, j}}{\varepsilon})).
     \]
 \end{definition}
 
@@ -2054,7 +2050,7 @@ Finally we end this chapter with a brief description of the Sinkhorn algorithm i
 k_\varepsilon(x, y) = \exp(-\frac{c(x, y)}{\varepsilon}),
 \]
 \[
-(\mathcal K_\varepsilon v)(x) = \int k_\varepsilon(x,y)v(y) \, d\nu(y), \ (\mathcal K_\varepsilon)(y) = \int k_\varepsilon(x, y) \mu(x) \, d\mu(x).
+(\mathcal K_\varepsilon v)(x) = \int k_\varepsilon(x,y)v(y) \, d\nu(y), \ (\mathcal K_\varepsilon^* u)(y) = \int k_\varepsilon(x, y) u(x) \, d\mu(x).
 \]
 The above propositions provide the existence of optimal dual potentials $(f_\varepsilon, g_\varepsilon)$. Then by letting $u_\varepsilon = e^{f_\varepsilon / \varepsilon}$ and $v_\varepsilon = e^{g_\varepsilon / \varepsilon}$ then the optimal probability law is given by
 \[
@@ -2062,7 +2058,7 @@ The above propositions provide the existence of optimal dual potentials $(f_\var
 \]
 Then the marginal constraints are exactly given by
 \[
-u_\varepsilon \mathcal K_\varepsilon v_\varepsilon = 1 \ \mu\text{-a.e. and } u_\varepsilon \mathcal K_\varepsilon^* v_\varepsilon = 1 \ \nu\text{-a.e.}
+u_\varepsilon \mathcal K_\varepsilon v_\varepsilon = 1 \ \mu\text{-a.e. and } v_\varepsilon \mathcal K_\varepsilon^* u_\varepsilon = 1 \ \nu\text{-a.e.}
 \]
 
 For the primal problem, supposing that $v^{(0)} = 1$, then Sinkhorn enforces the two identities
@@ -2104,7 +2100,7 @@ An alternative object of consideration is given by the Breakdown Point function 
 TD(u, Q) = \inf_{v \in \mathbb{S}^{d-1}}Q({x : \langle v, x - u \rangle \leq 0}),
 \]
 
-Where $\mathbb{S}^{d-1}$ is the unit sphere on $\mathbb{R}^d$, and $TD$ is geometrically the half-space centered around $u$ with the least $Q$-mass. The most striking result is the breakdown point of the Monge map $T$ does not depend on the intrinsic cost function whatsoever and only depends on the source measure $Q$. The authors in this paper extend their previous work and successfully generalize this result for the Gangbo-McCann family of cost functions instead of solely for quadratic $c$.
+Where $\mathbb{S}^{d-1}$ is the unit sphere on $\mathbb{R}^d$, and $TD$ is geometrically the minimizing mass of all half-spaces centered around $u$. The most striking result is the breakdown point of the Monge map $T$ does not depend on the intrinsic cost function whatsoever and only depends on the source measure $Q$. The authors in this paper extend their previous work and successfully generalize this result for the Gangbo-McCann family of cost functions instead of solely for quadratic $c$.
 
 \subsection{Main Results: Cost Invariance of Breakdown Points}
 We cover several preliminary definitions and theorems before we reach the main result of the paper. We first define the class of Gangbo-McCann cost functions and assume the following: Let $\lVert \cdot \rVert$ denote the Euclidean norm and $c(x, y) = h(x - y)$ such that
@@ -2176,7 +2172,7 @@ Such that $\partial^c f(x) = \{T_{Q \rightarrow P}(x)\}$ for $Q$-a.e. $x$. Hence
 Then for a fixed extended Monge map $\mathbf{T}_\varepsilon$, we try to contaminate the map by taking the most extreme point in the support $v \in \mathbf{T}_\varepsilon(u)$, and the breakdown point quantifies robustness under worst-case adversarial contamination, precisely the smallest proportion required to render an estimator arbitrary unusable. 
 
 \begin{theorem}[Cost-invariance of Robust Monge Maps]
-    Assume $c$ belongs to the family of Gangbo-McCann cost functions and $Q \ll \mathcal L^d$, fix $u$ such that $TD(u, Q) \in [0, \frac{1}{2}]$. Then
+    Assume $c$ belongs to the family of Gangbo-McCann cost functions and $Q \ll \mathcal L^d$, fix $u$ and $Q(bdry(supp(Q)) = 0$. Then
     \[
     BP(\mathbf{T}_{Q \rightarrow P}(u), P) = TD(u, Q).
     \]
@@ -2314,7 +2310,7 @@ The authors establish two clever contradiction arguments for both the lower and 
     \]
     As $k \rightarrow \infty$ which yields
     \[
-    -C \leq h(u - y_{n_k}) - h(x_{n_k} - y_{n_k}) \leq - \frac{n_k}{R} \leq -\infty.
+    -C \leq h(u - y_{n_k}) - h(x_{n_k} - y_{n_k}) \leq - \frac{n_k}{R} \rightarrow -\infty.
     \]
     So by contradiction we must have that $\lVert y_n \rVert \rightarrow \infty$. Hence $\sup_{\mathbf{T}_\varepsilon \in \Gamma_\varepsilon(P)} \sup_{v \in \mathbf{T_\varepsilon}(u)} \lVert v \rVert = \infty$ for $\varepsilon > TD(u, Q) = \varepsilon - \alpha$ so $BP(\mathbf{T}_{Q \rightarrow P}(u), P) \leq \varepsilon$ and letting $\alpha \downarrow 0$ yields 
     \[
@@ -2324,7 +2320,7 @@ The authors establish two clever contradiction arguments for both the lower and 
 
 \subsection{Proposed Extensions}
 
-Recall that the breakdown point is cost-invariant and solely depends on the geometric properties of the general topology on $\mathbb{R}^d$. One of the most natural continuations proposed by the authors is the extension of the conjecture to possibly Tukey Depth defined for arbitrary metric spaces in [Dai Pintado] such that for a metric space $(M, d)$, the metric halfspace is given by
+Recall that the breakdown point is cost-invariant and solely depends on the geometric properties of the geometry on $\mathbb{R}^d$. One of the most natural continuations proposed by the authors is the extension of the conjecture to possibly Tukey Depth defined for arbitrary metric spaces in [Dai Pintado] such that for a metric space $(M, d)$, the metric halfspace is given by
 \[
 H_{a,b}=\{z\in M:d(z,a)\leq d(z,b)\}, \ a\neq b.
 \]
@@ -2336,7 +2332,7 @@ MHD(u,Q) = \inf_{\substack{a,b\in M,\ a\neq b\\ d(u,a)\leq d(u,b)}} Q(H_{a,b}).
 The authors question whether for $P = Q$ (Transporting to itself) if $BP(\mathbf{T}_{Q \rightarrow Q}(u), Q) = MHD(u, Q)$ for the cost function $c(x, y) = d(x, y)^2$. Beyond this, one may wish to establish whether this holds for $Q \neq P$.
 
 \bigskip
-While the authors propose generalizing Tukey Depth to arbitrary measure spaces, another natural question is to extend the result beyond the Ganbo-McCann family of cost functions. In particular [Wong 2018] considers the logarithmic cost
+While the authors propose generalizing Tukey Depth to arbitrary metric spaces, another natural question is to extend the result beyond the Ganbo-McCann family of cost functions. In particular [Wong 2018] considers the logarithmic cost
 \[
 c^{(\alpha)}(x,y)
 =\frac{1}{\alpha}\log(1+\alpha\langle x,y\rangle),
@@ -2474,7 +2470,7 @@ As we previously mentioned that the original Kantorovich OT problem  suffers fro
     \[
     \mathcal {SW}_p(\mu, \nu) = \bigg( \displaystyle \int_{\mathbb{S}^{d-1}} \mathcal W_p((P_\theta)_\#\mu, (P_\theta)_\#\nu)^p \, d\sigma(\theta) \bigg)^\frac{1}{p}
     \]
-    where $P_\theta(x) = \theta^T x$ is the projection of $x$ in direction $\theta$ and $\mathcal W_p$ is computed via the quadratic cost $c(x, y) = \lvert x - y\rvert^p$.
+    where $P_\theta(x) = \theta^T x$ is the projection of $x$ in direction $\theta$ and $\mathcal W_p$ is computed via the cost $c(x, y) = h(x, y) = \lvert x - y\rvert^p$.
 \end{definition}
 
 Compared to high-dimensional optimal transport this is much cheaper to compute as for $Q = (P_\theta)_\#\mu$ and $P = (P_\theta)_\#\nu$, provided the regularity conditions hold, one can use Proposition 2.17 and Corollary 3.7 to compute the 1D Wasserstein distance and the integral over all such directions $\theta$ can be approximated via Monte Carlo simulations.
@@ -2585,7 +2581,7 @@ In fact analogously to classical Wasserstein distances, $\mathcal {SW}_p$ is a d
     \[
     \mathcal {SW}_2(\mu, \xi)^2 = \frac{1}{2\pi} \int_0^{2\pi} (\lvert \cos t \rvert - \lvert \sin t \rvert)^2 \, dt = 1 - \frac{2}{\pi} < \frac{1}{2}.
     \]
-    Hence $\mathcal W_p(\mu, \nu) < \mathcal W_p(\nu, \xi)$ but $\mathcal {SW}_p(\mu, \nu) > \mathcal {SW}_p(\mu, \xi)$, illustrating that using sliced Wasserstein distances as a computational heuristic without additional justification can lead to spurious findings downstream.
+    Hence $\mathcal W_p(\mu, \nu) < \mathcal W_p(\mu, \xi)$ but $\mathcal {SW}_p(\mu, \nu) > \mathcal {SW}_p(\mu, \xi)$, illustrating that using sliced Wasserstein distances as a computational heuristic without additional justification can lead to spurious findings downstream.
 
 \end{remark}
 
@@ -2596,7 +2592,10 @@ Wasserstein barycenters generalize Euclidean averages by taking a Fréchet mean 
 \begin{definition}[Wasserstein Barycenter]
     Given $S < \infty$ and a family of measures $\{\nu_s\}_{s = 1}^S$ on the same underlying space $X$ and $\lambda \in \Sigma_s$, then the optimal transport barycenter is
     \[
-    \mu^* = \min_{\mu \in \mathcal M_1^+(X)} \sum_{s = 1}^S \lambda_s \mathcal L_c(\mu, \nu_s) = \min_{\mu \in \mathcal M_1^+(X)} \sum_{s = 1}^S \lambda_s \mathcal W_p^p(\mu, \nu_s).
+    \mu^* \in \operatorname*{argmin}_{\mu \in \mathcal M_1^+(X)}
+\sum_{s=1}^S \lambda_s \mathcal L_c(\mu,\nu_s)
+= \operatorname*{argmin}_{\mu \in \mathcal M_1^+(X)}
+\sum_{s=1}^S \lambda_s \mathcal W_p^p(\mu,\nu_s).
     \]
 \end{definition}
 
@@ -2646,9 +2645,9 @@ We recall from Section 3 that $\mathcal L_c$ is convex in $\mu$ so the objective
      \mathcal W_2^2((1-t)\mu_1+t\mu_2 = \mathcal W_2^2(\nu_1, (1-t)\mu_1+t\mu_2 = \int \lVert x - y \rVert^2 \, d((\text{id}, T_t)_\#\nu_1)
     \]
     \[
-    = \int \lVert x - y \rVert^2 \, d\pi_t = (1-t) \int \lVert x - y \rVert^2 \, d\mu_1 + t \int \lVert x - y \rVert^2 \, d\mu_2 = (1-t)\mathcal W_2^2(\mu_1, \nu_1) + t\mathcal W_2^2(\mu_2, \nu_1)
+    \leq \int \lVert x - y \rVert^2 \, d\pi_t = (1-t) \int \lVert x - y \rVert^2 \, d\pi_1 + t \int \lVert x - y \rVert^2 \, d\pi_2 = (1-t)\mathcal W_2^2(\mu_1, \nu_1) + t\mathcal W_2^2(\mu_2, \nu_1)
     \]
-    iff $(\text{id}, T_t)_\#\nu_1 = \pi_t$ but $\pi_t$ is supported on the graphs of $\pi_1$ and $\pi_2$ at the same time $(T_{\mu_1})_\# \nu_1, (T_{\mu_2})_\# \nu_1$ which must imply that $T_{\mu_1} = T_{\mu_2}$ $\nu_1$-a.e. hence $\pi_1 = \pi_2$. Otherwise the inequality is strict when $\pi_1 = \pi_2$ which gives strict convexity such that at most one minimizer to the barycenter exists.
+    with equality iff $(\text{id}, T_t)_\#\nu_1 = \pi_t$ but $\pi_t$ is supported on the graphs of $\pi_1$ and $\pi_2$ at the same time $(T_{\mu_1})_\# \nu_1, (T_{\mu_2})_\# \nu_1$ which must imply that $T_{\mu_1} = T_{\mu_2}$ $\nu_1$-a.e. hence $\pi_1 = \pi_2$. Otherwise the inequality is strict when $\pi_1 = \pi_2$ which gives strict convexity such that at most one minimizer to the barycenter exists.
 \end{proof}
 
 Finally we show the special case that the entire family of Wasserstein geodesics are actually barycenters when $S = 2$.
@@ -2668,7 +2667,7 @@ In particular if $\pi$ is an optimal coupling between $\nu_1$ and $\nu_2$ then $
     \[
     = t(1-t)(A+B)^2 + ((1-t)A - tB)^2 \Rightarrow (1-t)A^2 + tB^2 \geq t(1-t)D^2
     \]
-    which the last inequality follows by the triangle inequality. Hence $\inf_\mu J(\mu) \geq (1-t)D^2$.
+    which the last inequality follows by the triangle inequality. Hence $\inf_\mu J(\mu) \geq t(1-t)D^2$.
 
     \bigskip
     Now let $\pi$ be an optimal coupling between $\nu_1$ and $\nu_2$, $\mu_t = ((1-t)x + ty)_\# \pi$ such that $\mathcal W_2(\mu_s, \mu_t) = \lvert s - t \rvert \mathcal W_2(\nu_1, \nu_2)$. Setting $\mu = \mu_t$ we get that $A = \mathcal W_2(\nu_1, \mu_t) = t\mathcal W_2(\nu_1, \nu_2) = tD$ and $B = (1-t)D$ so $J(\mu_t) = (1-t)t^2 D^2 + t(1-t)^2 D^2 = t(1-t)D^2$ which yields the first statement.
@@ -2938,8 +2937,6 @@ Alexander Tong, and Titouan Vayer.
 chewi statistical OT
 
 bogachev measure theory I and II
-
-billingsley probability and measure
 
 rockafellar convex analysis
 

@@ -1729,7 +1729,7 @@ In fact, $c$-transforms are particularly the mechanism that gives us the optimal
 
 \newpage
 \section{Sinkhorn Regularization}\label{sec:sinkhorn-regularization}
-Compared to the original Kantorovich formulation of the problem, the optimal coupling can be computationally difficult and furthermore suffers from the curse of dimensionality. Summarizing [Schiebinger], Sinkhorn regularization offers several benefits compared to the classical OT problem; firstly, we can avoid limits and extremities in the solution space prescribed by the linear programming problem especially important in biological contexts. Computationally the Sinkhorn algorithm via alternating projections is substantially faster than most linear programs as well as avoiding the curse of dimensionality in computation altogether (Although the rate of Sinkhorn convergence still suffers). Finally in statistical contexts, we avoid overfitting especially in the context of working with empirical measures or estimators.
+Compared to the original Kantorovich formulation of the problem, the optimal coupling can be computationally difficult and furthermore suffers from the curse of dimensionality. Summarizing Schiebinger's lecture notes \cite{schiebinger}, Sinkhorn regularization offers several benefits compared to the classical OT problem; firstly, we can avoid limits and extremities in the solution space prescribed by the linear programming problem especially important in biological contexts. Computationally the Sinkhorn algorithm via alternating projections is substantially faster than most linear programs as well as avoiding the curse of dimensionality in computation altogether (Although the rate of Sinkhorn convergence still suffers). Finally in statistical contexts, we avoid overfitting especially in the context of working with empirical measures or estimators.
 
 \bigskip
 Unlike previous sections, we first motivate the discrete problem to build intuition before introducing the general formulation.
@@ -1879,7 +1879,7 @@ Where $l_\varepsilon(f, g) = \varepsilon \displaystyle \iint ( e^{\frac{f(x) + g
     As $\varepsilon \rightarrow 0$ which completes the proof.
 \end{proof}
 
-This $\varepsilon$-smoothing to the dual is precisely the key for establishing weak duality between the primal entropic Kantorovich problem and the dual formulation. We omit the proof above for brevity and refer the reader to the details in [Chewi] Section 4.1.
+This $\varepsilon$-smoothing to the dual is precisely the key for establishing weak duality between the primal entropic Kantorovich problem and the dual formulation. We omit the proof above for brevity and refer the reader to the details in Chewi \cite{chewi} Section 4.1.
 
 \begin{theorem}[Weak Entropic Duality]\label{thm:weak-entropic-duality}
     Let $X, Y$ be compact metric spaces, $\mu \in \mathcal{P}(X), \ \nu \in \mathcal{P}(Y), \ c: X \times Y \rightarrow [0, \infty]$ be continuous, then
@@ -2189,13 +2189,13 @@ Then for a fixed extended Monge map $\mathbf{T}_\varepsilon$, we try to contamin
     \]
 \end{theorem}
 
-The authors establish equivalent results for finite samples / empirical measures; we skip this in the interest of time and refer the reader to [Medina] for the details.
+The authors establish equivalent results for finite samples / empirical measures; we skip this in the interest of time and refer the reader to \cite{medina2} for the details.
 
 \subsection{Selected Proofs from Main Results}\label{sec:selected-proofs-from-main-results}
 For notation's sake, we define the interior, boundary and closure of a set $S$ by $int(S), \ bdry(S)$ and $cl(S)$ respectively. Then $S_1 \subset \subset S_2$ if $cl(S_1)$ is compact and $cl(S_1) \subset int(S_2)$. A sequence $\{A_n\}_{n = 1}^\infty$ escapes to the horizon if for all $R > 0$, there exists $n_R$ such that $B_R(0) \cap A_n = \emptyset$ for $n \geq n_R$. In this case we abuse notation by writing $A_n \rightarrow \emptyset$.
 
 \bigskip
-To prove the above statement, the authors split the problem into upper and lower bounds and introduce two technical lemmas. The first one is quite involved and we refer the reader to the appendix of [Medina]; we will state the proof of Lemma~\reportref{lem:bounded-contact-point}.
+To prove the above statement, the authors split the problem into upper and lower bounds and introduce two technical lemmas. The first one is quite involved and we refer the reader to the appendix of \cite{medina2}; we will state the proof of Lemma~\reportref{lem:bounded-contact-point}.
 
 \begin{lemma}\label{lem:escape-to-horizon}
     Let $\{f_n\}_{n = 1}^\infty$ be a sequence of $c$-concave functions such that $\{ \partial^c f_n\}_{n = 1}^\infty$ does not escape to the horizon along any subsequence. Fix $(u_n, p_n) \in \partial^c f_n$ and assume that $\{u_n\}_{n = 1}^\infty \subset \subset int(\bigcap_{n = 1}^\infty dom(f_n))$ is bounded and $\lVert p_n \rVert \rightarrow \infty$. Then the following statements hold;
@@ -2877,13 +2877,6 @@ where $\mu_t = \text{Law}(X_t)$. The example below shows that the discrete JKO s
 
 \newpage
 
-\section{Appendix}\label{sec:appendix}
-We outline the select proofs of several major theorems in measure theory for completeness; most of these are found in the co-requisite course MAT1000 Real Analysis I.
-
-MCT DCT Fatou Fubini-Tonelli Hahn Jordan Lebesgue decomps RN inner outer regularity ulam tightness
-
-\newpage
-
 \bibliographystyle{amsplain}
 
 \begin{thebibliography}{99}
@@ -3005,7 +2998,7 @@ Janati, H., \& Bonet, C. \textit{Unbalanced Optimal Transport in 1D}. Python Opt
 Agueh, M., \& Carlier, G. (2011). \textit{Barycenters in the Wasserstein Space.} SIAM Journal on Mathematical Analysis, 43(2), 904–924. \url{https://doi.org/10.1137/100805741}
 
 \bibitem{lin}
-Lin, Z., Kong, D., \& Wang, L. (2023). \textit{Causal inference on distribution functions.} Journal of the Royal Statistical Society Series B: Statistical Methodology, 85(2), 378–398. https://doi.org/10.1093/jrsssb/qkad008
+Lin, Z., Kong, D., \& Wang, L. (2023). \textit{Causal inference on distribution functions.} Journal of the Royal Statistical Society Series B: Statistical Methodology, 85(2), 378–398. \url{https://doi.org/10.1093/jrsssb/qkad008}
 
 \bibitem{panaretos}
 Panaretos, V. M., \& Zemel, Y. (2020). An invitation to statistics in Wasserstein Space. Springer Nature.
@@ -3017,9 +3010,279 @@ Figalli, A., \& Glaudo, F. (2023). \textit{An invitation to optimal transport, W
 Chewi, S. (2026). \textit{Log-concave sampling}. \url{https://chewisinho.github.io/main.pdf}
 
 \end{thebibliography}
+
+\newpage
+
+\section{Appendix}\label{sec:appendix}
+We outline the select proofs of several major theorems in measure theory for completeness; most of these are taken from the co-requisite course MAT1000 Real Analysis I (cf. Folland \cite{folland}).
+
+\begin{theorem}[Monotone Convergence Theorem]
+    Let $(X, \mathcal M, \mu)$ be a measure space, $\{f_n\}_{n = 1}^\infty \subset L^+$ be a sequence such that $f_n \rightarrow f$ pointwise as $n \rightarrow \infty$ and $f_n \leq f_{n + 1}$ for all $n$. Then $f \in L^+$ such that
+    \[
+    \lim_{n \rightarrow \infty }\int f_n \, d\mu = \int \lim_{n \rightarrow \infty } f_n \, d\mu = \int f \, d\mu.
+    \]
+\end{theorem}
+
+\begin{proof}
+    We know that $f_n \leq f$ for all $n$ and by monotonicity of integrals we have $\displaystyle \int f_n \, d\mu \leq \int f \, d\mu$  so $ \displaystyle \lim_{n \rightarrow \infty} \int f_n \, d\mu \leq \int f \, d\mu$. For the converse, let $\alpha < 1$ and $\phi$ be a simple function satisfying $0 \leq \phi \leq f$ and consider the set
+    \[
+    E_n = \{x \in X: f_n(x) \geq \alpha \phi(x)\}; \ E_n \uparrow X.
+    \]
+    Using that $\lambda(E) = \int_E \phi \, d\mu$ is a measure, cty from below gives that 
+    \[
+    \int f_n \, d\mu \geq \int_{E_n} f_n \, d\mu \geq \int_{E_n} \alpha \phi \, d\mu \rightarrow \alpha \int \phi \, d\mu.
+    \]
+    Then letting $\alpha \rightarrow 1$ and taking the supremum over all $\phi$ yields the result.
+\end{proof}
+
+\begin{theorem}[Fatou's Lemma]
+    Let $(X, \mathcal M, \mu)$ be a measure space, for a sequence $\{f_n\}_{n = 1}^\infty \subset L^+$ we have
+    \[
+    \int \liminf_n f_n \, d\mu \leq \liminf_n \int f_n \, d\mu.
+    \]
+\end{theorem}
+
+\begin{proof}
+    For $k \geq 1$ we have $\inf_{n \geq k} f_n \leq f_j$ for $j \leq k$ so $\displaystyle \int \inf_{n \geq k} f_n \, d\mu \leq \int f_j \, d\mu$ so $\displaystyle \int \inf_{n \geq k} f_n \, d\mu \leq \inf_{j \geq k} \int f_j \, d\mu$. Then letting $k \rightarrow \infty$ and applying MCT gives
+    \[
+    \int \liminf f_n \, d\mu = \lim_{k \rightarrow \infty} \int \inf_{n \geq k} f_n \, d\mu \leq \liminf \int f_n \, d\mu
+    \]
+    which yields the result.
+\end{proof}
+
+\begin{theorem}[Dominated Convergence Theorem]
+    Let $(X, \mathcal M, \mu)$ be a measure space, $\{f_n\}_{n = 1}^\infty \subset L^1$ be a sequence such that $f_n \rightarrow f$ pointwise as $n \rightarrow \infty$ and $\lvert f_n \rvert \leq g$ for some $g \in L^1$ then $f \in L^1$ and
+    \[
+    \lim_{n \rightarrow \infty }\int f_n \, d\mu = \int \lim_{n \rightarrow \infty } f_n \, d\mu = \int f \, d\mu.
+    \]
+\end{theorem}
+
+\begin{proof}
+    Take Fatou's Lemma twice; $g - f_n, g + f_n \in L^+$ and $f = \displaystyle \lim f_n = \liminf f_n$ so
+    \[
+    \int g \, d\mu + \int f \, d\mu \leq \liminf \int (g + f_n) \, d\mu = \int g + \liminf \int f_n \, d\mu,
+    \]
+    \[
+    \int g \, d\mu - \int f \, d\mu \leq \liminf \int (g-f_n) \, d\mu = \int g \, d\mu - \limsup \int f_n \, d\mu
+    \]
+    so $\displaystyle \liminf \int f_n \, d\mu \geq \int f \, d\mu \geq \limsup \int f \, d\mu$ so all 3 are equal hence $\displaystyle \int f_n \, d\mu \rightarrow \int f \, d\mu$.
+\end{proof}
+
+\begin{theorem}[Fubini-Tonelli]
+    Suppose that $(X, \mathcal M, \mu)$ and $(Y, \mathcal N, \nu)$ are $\sigma$-finite measure spaces. (Tonelli) If $f \in L^+(X \times Y)$ then $g(x) = \displaystyle \int f_x \, d\nu \in L^+(X), \ h(y) = \int f^y \, d\mu \in L^+(Y)$ and 
+    \[
+    \int f \, d(\mu \otimes \nu) = \iint f \, d\mu d\nu = \iint f \, d\nu d\mu \quad (1)
+    \]
+    where $f_x$ and $f^y$ denote the $x$ and $y$-sections of $f$ respectively.
+
+    \bigskip
+    (Fubini) Respectively if $f \in L^1(\mu \times \nu)$ then $f_x \in L^1(\nu)$ a.e. $x$, $f^y \in L^1(\mu)$ a.e. $y$, $g(x) = \displaystyle \int f_x \, d\nu \in L^1(\mu), \ h(y) = \int f^y \, d\mu \in L^1(\nu)$ and
+    \[
+    \int f \, d(\mu \otimes \nu) = \iint f \, d\mu d\nu = \iint f \, d\nu d\mu.
+    \]
+\end{theorem}
+
+\begin{proof}
+    For brevity of this proof, we will assume the Monotone Class Lemma and the fact that sections of measurable functions remain measurable; see \cite{folland} Section 2.5 for the full details. 
+
+    \bigskip
+    We first prove that if $E \in \mathcal M \otimes \mathcal N$ then $f(x) = \nu(E_x)$ and $g(y) = \mu(E_y)$ are measurable and
+    \[
+    (\mu \times \nu)(E) = \int \nu(E_x) \, d\mu(x) = \int \mu(E^y) \, d\nu(y). \quad (2)
+    \]
+    First suppose that $\mu, \nu$ are finite measures; consider the set 
+    \[
+    \mathcal C = \{E \in \mathcal M \otimes \mathcal N: (\mu \times \nu)(E) = \displaystyle\int \nu(E_x) \, d\mu(x) = \int \mu(E^y) \, d\nu(y).\}
+    \]
+    If $E = A \times B$ then $\nu(E_x) = \mathbf{1}_A(x)\nu(B)$ and $\mu(E^y) = \mathbf{1}_B(y)\mu(A)$ so $E \in \mathcal C$. Consider the algebra of all finite disjoint unions of rectangles $A \times B$; by linearity of integrals we know that $\mathcal A \subset \mathcal C$, so it suffices to show that $\mathcal C$ is a monotone class and if so, by the Monotone Class Lemma $\mathcal C = \mathcal M \otimes \mathcal N$. Now if $\{E_n\}_{n = 1}^\infty$ is an increasing sequence in $\mathcal C$ and $E = \bigcup_{n = 1}^\infty E_n$ then $g_n(y) = \mu((E_n)^y)$ are measurable and $g_n(y) \uparrow g(y) = \mu(E^y)$ pointwise. Therefore $g$ is measurable so by MCT,
+    \[
+    \int \mu(E^y) \, d\nu(y) = \lim_{n \rightarrow \infty} \int \mu((E_n)^y) \, d\nu(y) = \lim_{n \rightarrow \infty} (\mu \times \nu)(E_n) = (\mu \otimes \nu)(E).
+    \]
+    Likewise $(\mu \times \nu)(E) = \displaystyle \int \nu(E_x) \, d\mu(x)$ so $E \in \mathcal C$.
+    Now if $\{E_n\}_{n = 1}^\infty$ is a decreasing sequence such that $E_n \downarrow E = \bigcap_{n = 1}^\infty E_n$ then $g_1(y) = \mu((E_1)^y) \in L^1(\nu)$ since $\mu$ and $\nu$ are finite so DCT yields the identical result that $E \in \mathcal C$. Hence we have shown (2) is true for finite measures.
+
+    \bigskip
+    To extend this to $\sigma$-finite measures then write $X \times Y = \bigcup_{j = 1}^\infty X_j \times Y_j$ where $X_j \times Y_j \uparrow X \times Y$ so apply the finite case that we proved such that 
+    \[
+    (\mu \times \nu)(E \cap (X_j \times Y_j)) = \int \mathbf{1}_{X_j}(x)\nu(E_x \cap Y_j) \, d\mu(x) = \int \mathbf{1}_{Y_j}(y) \mu(E^y \cap X_j) \, d\nu(y)
+    \]
+    and MCT gives that for $E \cap (X_j \times Y_j) \uparrow E$ then
+    \[
+    (\mu \times \nu)(E) = \int \nu(E_x) \, d\mu(x) = \int \lim_{j \rightarrow \infty} \mathbf{1}_{X_j}(x) \nu(E_x \cap Y_j) \, d\mu(x) = \lim_{j \rightarrow \infty}\int  \mathbf{1}_{X_j}(x) \nu(E_x \cap Y_j) \, d\mu(x)
+    \]
+    \[
+    = \lim_{j \rightarrow \infty} (\mu \times \nu)(E \cap (X_j \times Y_j))
+    \]
+    and likewise $(\mu \times \nu)(E) = \displaystyle\int \mu(E^y) \, d\nu(y)$.
+
+    \bigskip
+    Now we prove the main statement. If $f$ is an indicator function via (2) we have
+    \[
+    \int \mathbf{1}_A \, d(\mu \times \nu) = (\mu \times \nu)(A) = \int \nu(A_x) \, d\mu(x) = \iint \mathbf{1}_A \, d\nu d\mu = \iint \mathbf{1}_A \, d\mu d\nu = \int \mu(E^y) \, d\nu(y).
+    \]
+    Then for simple non-negative functions this is true by linearity of integrals, and simple functions are dense in the space $L^+(X \times Y)$ so for any $f \in L^1(X \times Y)$ we can pick a sequence of simple functions $f_n \uparrow f$ pointwise so by MCT we have
+    \[
+    \int g \, d\mu = \lim_{n \rightarrow \infty} \int g_n \, d\mu = \lim_{n \rightarrow \infty} \int f_n \, d(\mu \times \nu) = \int f \, d(\mu \times \nu)
+    \]
+    \[
+    = \lim_{n \rightarrow \infty} \int f_n \, d(\mu \times \nu) = \lim_{n \rightarrow \infty} \int h_n \, d\nu = \int h \, d\nu
+    \]
+    so Tonelli's Theorem is proven. Now if $f \in L^+(X \times Y)$ and $\displaystyle \int f \, d(\mu \times \nu) < \infty$ then $g, h < \infty$ a.e. so the claim follows for $f_x, f^y$ and if $f \in L^1(\mu \times \nu)$ then separate $f = f^+ - f^-$ into positive and negative parts and using Tonelli yields the result.
+\end{proof}
+
+\begin{theorem}[Hahn Decomposition Theorem]
+    For a signed measure $\nu$ then there exists a measurable partition of $X = P \sqcup N$ such that $\nu(A) \geq 0$ for $A \subset P$ and $\nu(B) \leq 0$ for $B \subset N$. Moreover, this decomposition is unique up to null sets.
+\end{theorem}
+
+\begin{proof}
+    We first prove a lemma that if $-\infty < \nu(E) < 0$ then there exists a negative measurable $F \subset E$ such that $\nu(F) \leq \nu(E)$. Notice that every measurable subset of $E$ has finite $\nu$-measure. Now we define a sequence with $E_0 = E$ and given $E_{n - 1}$ then define 
+    \[
+    a_n = \sup\{\nu(B): B \in \mathcal M, B \subset E_{n - 1}\} \in [0, \infty].
+    \]
+    If $a_n = 0$ then pick $B_n = \emptyset$ otherwise pick a measurable $B_{n} \subset E_{n - 1}$ such that $\nu(B_n) > \min\{\frac{a_n}{2}, 1\}$. Then take $E_n = E_{n - 1} \, \backslash B_n$; the sets $B_n$ are disjoint so their signed measures are non-negative and $\bigcup_{n = 1}^\infty B_n \subset E$ so $\sum_{n = 1}^\infty \nu(B_n) < \infty$. In particular $\nu(B_n) \rightarrow 0$ so $a_n \rightarrow 0$. Now take $F = \bigcap _{n = 1}^\infty E_n$ so for every measurable $A \subset F$ we have $\nu(A_n) \leq a_n$ for all $n$ so $\nu(A) \leq 0$ hence $F$ is negative. Finally disjoint additivity gives
+    \[
+    \nu(E) \leq \nu(F) + \sum_{n = 1}^\infty \nu(B_n) \Rightarrow \nu(F) \leq \nu(E).
+    \]
+    Now we prove the theorem. Assume WLOG that $\nu(A) \neq -\infty$ for all $A \in \mathcal M$. Let $b = \inf\{\nu(A): A \text{ is measurable and negative}\} \in [-\infty, 0]$. Now pick negative sets $N_j$ such that $\nu(N_j) \downarrow b$; notice that $\bigcup_{j = 1}^\infty N_j$ is negative and $\nu(N) \leq \nu(N_j)$ as $\nu(N \, \backslash N_j) \leq 0$. If $b = -\infty$ then $\nu(N) = -\infty$ contradicts our assumption hence $b > -\infty$ and
+    \[
+    b \leq \nu(N) \leq \lim_{j \rightarrow \infty} \nu(N_j) = b.
+    \]
+    Now let $P = X \, \backslash N$. If $P$ is not positive then there exists a measurable $E \subset P$ such that $\nu(E) < 0$. We assume that $\nu(E) > -\infty$ so the lemma gives the existence of some $F \subset E$ such that $\nu(F) < 0$. Then $N \cup F$ is negative and $\nu(N \cup F) = b + \nu(F) < b$ which is a contradiction so it follows that $P$ must be positive.
+
+    \bigskip
+    Analogously if $\nu$ takes $-\infty$ then it does not take $\infty$ so repeating the proof by flipping positive and negative components yields the result.
+
+    \bigskip
+    Finally if $X = P_1 \sqcup N_1 = P_2 \sqcup N_2$ are two Hahn decompositions then every measurable $A \subset P_1 \cap N_2$ has both $\nu(A) \leq 0$ and $\nu(A) \geq 0$ so $\nu(A) = 0$. This is also true for $B \subset P_2 \cap N_1$, and notice that $P_1 \Delta P_2 = (P_1 \cap N_2) \sqcup (P_2 \cap N_1)$ so if $E \subset P_1 \Delta P_2$ then $\nu(E) = \nu(E_1) + \nu(E_2) = 0$ where $E_1 \subset P_1 \cap N_2$ and $E_2 \subset P_2 \cap N_1$ and $E = E_1 \sqcup E_2$. Likewise this is true for $F \subset N_1 \Delta N_2$ which completes uniqueness up to null sets.
+\end{proof}
+
+\begin{theorem}[Jordan Decomposition Theorem]
+    Every signed measures admits the unique decomposition $\nu = \nu^+ - \nu^-$ where $\nu^+ \perp \nu^-$ and at least one is finite, defined by
+    \[
+    \nu^+(E) = \nu(E \cap P), \ \nu^-(E) = -\nu(E \cap N)
+    \]
+    where $P$ and $N$ are obtained from the Hahn decomposition.
+\end{theorem}
+
+\begin{proof}
+    $\nu^+$ and $\nu^-$ are positive measures and concentrated on $P$ and $N$ respectively so finite additivity gives $\nu(E) = \nu^+(E) - \nu^-(E)$. Now suppose $\nu = \alpha - \beta$ where $\alpha \perp \beta$ and at least one is finite; if both parts are infinite then $\nu$ admits both $\infty$ and $-\infty$ which contradicts that $\mu$ is a well-defined signed measure. Then pick a measurable $S$ such that $\alpha(X \, \backslash S) = \beta(S) = 0$ so $S$ is positive for $\nu$ and $X \, \backslash S$ is negative. For this Hahn decomposition we have $\alpha(E) = \nu(E \cap S), \beta(E) = -\nu(E \, \backslash S)$ and a.e. uniqueness of Hahn decomposition gives $\alpha = \nu^+$ and $\beta = \nu^-$.
+\end{proof}
+
+\begin{theorem}[Radon-Nikodym Theorem]
+    Let $\mu, \nu$ be $\sigma$-finite positive measures on $(X, \mathcal M)$ and $\nu \ll \mu$, then there exists $f \in L^+(\mu)$ such that $f$ is unique $\mu$-a.e. and $f < \infty$ $\mu$-a.e. and 
+    \[
+    \nu(E) = \int_E f \, d\mu \text{ for $E \in \mathcal M$}.
+    \]
+    If such an $f$ exists we call $f = \frac{d\nu}{d\mu}$ the Radon-Nikodym derivative.
+\end{theorem}
+
+\begin{proof}
+    First assume that $\mu$ and $\nu$ are both finite measures. Let 
+    \[
+    \mathcal F = \{g \in L^+: \displaystyle \int_E g \, d\mu \leq \nu(E) \text{ for all $E \in \mathcal M$}\} \Rightarrow M = \sup_{g \in \mathcal F} \int_E g \, d\mu \leq \nu(E).
+    \]
+    It is easy to show that if $g, h \in \mathcal F$ then $\max\{g, h\} \in \mathcal F$ so $\mathcal F$ is closed under finite maximums by induction. Now we pick a sequence $\{g_n\}_{n = 1}^\infty \subset \mathcal F$ such that $\displaystyle \int_E g_n \, d\mu \uparrow M$, set $h_n = \max\{g_1, ..., g_n\} \in \mathcal F$ and $f = \lim_{n \rightarrow \infty} h_n$. We have $h_n \uparrow f$ so by Monotone Convergence
+    \[
+    \displaystyle \int_E h_n \, d\mu \uparrow \int_E f \, d\mu \Rightarrow \displaystyle \int_X h_n \, d\mu \uparrow \int_X f \, d\mu
+    \]
+    hence $f \in \mathcal F$ and $\displaystyle \int_X f \, d\mu = M$. Notice that $f < \infty$ $\mu$-a.e. and take $\lambda(E) = \nu(E) - \displaystyle \int_E f \, d\mu$ which is a finite and positive measure, as well as $\lambda \ll \mu$.
+
+    \bigskip
+    We proceed by contradiction. If $\lambda(X) > 0$ then $\mu(X) > 0$ so we can pick some $c > 0$ such that $c\mu(X) < \lambda(X)$. Then the Hahn decomposition on the finite and signed measures measure $\tau = \lambda - c\mu$ gives us positive $P$ and negative $N$. Since $\tau(X) > 0$ and $\tau(N) \leq 0$ it follows that $\tau(P) > 0$. Therefore $\mu(P) > 0$ otherwise $\lambda \ll \mu$ gives that $\lambda(P) = 0 \Rightarrow \tau(P) = 0$. Now for all measurable $A \subset P$ we have $\lambda(A) \geq c\mu(A)$. Hence for any measurable $E$
+    \[
+    \int_E (f+c\mathbf{1}_P) \, d\mu = \int_E f \, d\mu + c\mu(E \cap P) \leq \int_E f \, d\mu + \lambda(E \cap P) \leq \int_E f \, d\mu + \lambda(E) = \nu(E).
+    \]
+    Then $f + c\mathbf{1}_P \in \mathcal F$ but $\displaystyle \int_E (f+c\mathbf{1}_P) \, d\mu = M + c\mu(P) > M$ which is a contradiction hence $\lambda(X) = 0$ and by monotonicity $\lambda(E) = 0$ for all measurable $E$ $\Rightarrow$ $\nu(E) = \displaystyle \int_E f \, d\mu$.
+
+    \bigskip
+    To show uniqueness, suppose both $f, g$ represent $\nu$; both are integrable functions so if $E_k = \{f \geq g + \frac{1}{k}\}$,
+    \[
+    0 = \int_{E_k} (f-g) \, d\mu \geq \frac{1}{k}\mu(E_k)
+    \]
+    so each $E_k$ is null hence $\mu(\{f > g \}) = 0$; by symmetry $\mu(\{g > f \}) = 0$ which gives uniqueness in the finite case.
+
+    \bigskip
+    For the passage to $\sigma$-finite measures, pick $A_n, B_n$ increasing such that $A_n \cup B_n = X, \mu(A_n) < \infty$ and $\nu(B_n) < \infty$. Then $C_n = A_n \cap B_n$ increases to $X$ and both measures are finite on $C_n$. Let $D_1 = C_1$ and disjointifying sets $D_n = C_n \, \backslash C_{n-1}$ which partitions $\bigcup_{n = 1}^\infty D_n = X$. Then the finite case on $D_n$ gives that $f_n \in L^+$ such that $\nu(E \cap D_n) = \displaystyle \int_{E \cap D_n} f_n \, d\mu$ so taking $f = f_n$ on $D_n$ and using the finite measure result we have $f < \infty$ and uniqueness $\mu$-a.e. on $D_n$. Then by MCT,
+    \[
+    \nu(E)= \sum_{n = 1}^\infty \nu(E \cap D_n) = \sum_{n = 1}^\infty \int_{E \cap D_n} f_n \, d\mu = \int_E f \, d\mu
+    \]
+    which yields the result, and finally we have uniqueness of $f$ $\mu$-a.e. as the countable union of null sets remain null.
+\end{proof}
+
+\begin{theorem}[Lebesgue Decomposition Theorem]
+    Let $\mu, \nu$ be positive $\sigma$-finite measures on $(X, \mathcal M)$, then there exists a unique decomposition
+    \[
+    \nu = \nu_{ac} + \nu_s, \text{where}\ \nu_{ac} \ll \mu, \ \nu_s \perp \mu.
+    \]
+\end{theorem}
+
+\begin{proof}
+    Consider the measure $\rho = \mu + \nu$ which is $\sigma$-finite. Since $\mu, \nu \ll p$ then via Radon-Nikodym Theorem we can take $g = \frac{d\mu}{d\rho}, f = \frac{d\nu}{d\rho}$ and both are finite $\rho$-a.e; now take $S = \{g = 0\}$ so $\mu(S) = \displaystyle \int_S g \, d\rho = 0$. Then define $\nu_s(E) = \nu(E \cap S), \nu_{ac}(E) = \nu(E \, \backslash S)$. Clearly $\nu_s \perp \mu$ on $X \, \backslash S$ so take the function $h = \frac{f}{g}$ on $X \, \backslash S$ and $h = 0$ on $S$. Then
+    \[
+    \int_E h \, d\mu = \int_E hg \, d\rho = \int_{E \, \backslash S} f \, d\rho = \nu_{ac}(E)
+    \]
+    so it follows that $\nu_{ac} \ll \mu$.
+
+    \bigskip
+    Finally to show uniqueness let $\nu = \alpha_1 + \beta_1 = \alpha_2 + \beta_2$ be two such Lebesgue decompositions where $\alpha_1, \alpha_2 \ll \mu$ and $\beta_1, \beta_2 \perp \mu$. Then we can pick two $\mu$-measurable sets $S_1, S_2$ such that
+    \[
+    \mu(S_1) = \mu(S_2) = \beta_1(X \, \backslash S_1) = \beta_2(X \, \backslash S_2) = 0.
+    \]
+    Now let $T = S_1 \cup S_2$; then by abs cty we get $\alpha_1(T) = \alpha_2(T) = 0$. Furthermore both singular measures $\beta_1, \beta_2$ vanish outside $T$ so
+    \[
+    \alpha_1(E) = \nu( E \, \backslash T) = \alpha_2(E), \ \beta_1(E) = \nu( E \cap T) = \beta_2(E)
+    \]
+    which avoids the $\infty - \infty$ edge case and completes the proof.
+\end{proof}
+
+\begin{theorem}[Inner-Outer Regularity of Borel Measures]
+    Every finite Borel measure $\mu$ on a metric space is outer regular by open sets and inner regular by closed sets. Additionally if $(X, d)$ is Polish then Ulam's Tightness Theorem gives that $\mu$ is inner regular by compact sets hence Radon.
+\end{theorem}
+
+\begin{proof}
+    We will first show that closed sets can be approximated by open sets and vice-versa. Let $F \neq \emptyset$ be closed; by continuity of the metric $d$ it follows that 
+    \[
+    U_n = \{x \in X: d(x, F) = \inf_{y \in F}d(x,y) < \frac{1}{n}\}
+    \]
+    are open sets for all $n$. Notice that $U_n \downarrow F$ so cty from above gives that $\mu(X) \geq \mu(U_1) \geq \mu(U_n) \downarrow \mu(F) \Rightarrow \mu(U_n \, \backslash F) \downarrow 0$, hence closed sets are outer-regular via open approximations.
+
+    \bigskip
+    By complements if $G$ is open then $X \, \backslash G$ is closed so approximate $X \, \backslash G$ by 
+    \[
+    V_n = \{x \in X: d(x, X \backslash G)< \frac{1}{n}\}
+    \]
+    such that $\mu(V_n) \downarrow \mu(X \, \backslash G) \Rightarrow \mu(V_j^c) \uparrow \mu(G)$ so $G$ is inner-regular by closed sets.
+
+    \bigskip
+    Consider the set 
+    \[
+    \mathcal R = \{A \in \mathcal B: \forall \varepsilon > 0, \ \exists E \text{ open, } F \text{ closed s.t. } \mu(E \, \backslash F) < \varepsilon\}.
+    \]
+    It suffices to show that $\mathcal R$ is precisely the Borel $\sigma$-algebra $\mathcal B$. We've shown that open and closed sets belong to $\mathcal R$ and we will show that $\mathcal R$ is closed under countable unions and intersections respectively. Suppose that $A_n \in \mathcal R$ for all $n \in \mathbb{N}$ and consider the set $A = \bigcup_{n = 1}^\infty A_n$. Then for each $A_n$ we can pick $E_n \supset A_n$ open such that $\mu(U_n \, \backslash A_n) < \frac{\varepsilon}{2^{n+2}}$ then for $U = \bigcup_{n = 1}^\infty U_n$ open we have $\mu(U \, \backslash A) \leq \sum_{n = 1}^\infty \mu(U_n \, \backslash A_n) < \frac{\varepsilon}{4}$ Since $\mu(\bigcup_{n = 1}^k A_n) \uparrow \mu(A)$ as $k \rightarrow \infty$ we can pick $N$ such that $\mu(A \, \backslash \bigcup_{n = 1}^N A_n) < \frac{\varepsilon}{4}$. Then for $n \geq N$ we can pick closed $F_n \subset A_n$ such that $\mu(A_n \, \backslash F_n) < \frac{\varepsilon}{4N}$. Then $F = \bigcup_{n = 1}^N F_n$ is closed and
+    \[
+    \mu(A \, \backslash F) \leq \mu((A \, \backslash \bigcup_{n = 1}^N A_n) \cup \bigcup_{n = 1}^N (A_n \, \backslash F_n)) \leq \mu(A \, \backslash \bigcup_{n = 1}^N A_n) + \sum_{n = 1}^N \mu(A_n \, \backslash F_n) < \frac{\varepsilon}{4} + N \frac{\varepsilon}{4N} = \frac{\varepsilon}{2}.
+    \]
+    Therefore it follows $\mu(E \, \backslash F) \leq \mu(E \, \backslash A) + \mu(A \backslash F) < \frac{\varepsilon}{4} + \frac{\varepsilon}{2} = \frac{3\varepsilon}{4} < \varepsilon$. Therefore countable unions are closed in $\mathcal R$ and $\mathcal R$ is a $\sigma$-algebra containing all open sets so $\mathcal B \subset \mathcal R$ but $\mathcal R \subset \mathcal B$ by definition so we get equality which completes the first claim.
+
+    \bigskip
+    Now suppose that $X$ is Polish; then there exists a countable dense subset $D = \{d_1, d_2, ...\}$ so for each $j \geq 1$ we have $\bigcup_{n = 1}^\infty B(x_n, \frac{1}{2^j}) \supset X$. Then for fixed $j$ consider the sets $U_{N, j} = \bigcup_{n = 1}^N B(x_n, \frac{1}{2^j}) \uparrow X$ as $N \rightarrow \infty$ so cty from below gives that there exists $N_j \in \mathbb{N}$ such that $\mu(X \, \backslash U_{N_j, j}) < \frac{\varepsilon}{2^{j + 1}}$. Now we consider the set 
+    \[
+    K  = \bigcap_{j = 1}^\infty K_j = \bigcap_{j = 1}^\infty \bigcup_{n = 1}^{N_j}\{x \in X: d(x, x_n) < \frac{1}{2^j}\}.
+    \]
+    $K$ is closed by construction and it is not hard to show that $K$ is totally bounded, so it follows that $K$ is compact via completeness as well. Also we have
+    \[
+    \mu(X \, \backslash K) \leq \sum_{j = 1}^\infty \mu(X \, \backslash K_j) \leq \sum_{j = 1}^\infty \frac{\varepsilon}{2^{j + 1}} = \frac{\varepsilon}{2} < \varepsilon.
+    \]
+    Then for any Borel $A$ via inner regularity of closed sets we can approximate by $F$, then $K \cap F$ is compact so 
+    \[
+    \mu(A \, \backslash (K \cap F)) \leq \mu(A \, \backslash K) + \mu(A \, \backslash F) \leq \mu(X \, \backslash K) + \mu(A \backslash F) < \frac{\varepsilon}{2} + \frac{\varepsilon}{2} < \varepsilon
+    \]
+    so $A$ can be inner-apprximated by compact $K \cap F$ which yields the result.
+\end{proof}
+
 % ============================================================
 
-% BIBLIOGRAPHY
+
 
 
 \end{spacing}
